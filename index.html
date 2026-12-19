@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0E13" />
+  <meta name="description" content="مدیریت مالی و حسابرسی شخصی امیررضا و سارا — Private Family Office" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="امیررضا و سارا" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>امیررضا و سارا | مدیریت مالی و حسابرسی شخصی</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    /* Luxury Obsidian & Champagne Gold (Default Dark) */
+    :root, [data-theme="dark"] {
+      --bg: #0B0E13;
+      --bg-glow: radial-gradient(circle at 85% 0%, rgba(212, 175, 55, 0.085) 0%, transparent 48%),
+                 radial-gradient(circle at 12% 90%, rgba(52, 199, 141, 0.045) 0%, transparent 42%);
+      --surface: rgba(18, 23, 33, 0.88);
+      --surface-solid: #121721;
+      --surface-2: rgba(25, 32, 46, 0.72);
+      --surface-hover: rgba(34, 43, 61, 0.85);
+      --text: #F6F2EA;
+      --text-muted: #B9B2A3;
+      --text-soft: #857E70;
+      --border: rgba(212, 175, 55, 0.16);
+      --border-strong: rgba(229, 199, 107, 0.38);
+      --border-subtle: rgba(246, 242, 234, 0.07);
+      --primary: #D4AF37;
+      --primary-light: #E5C76B;
+      --primary-hover: #E5C76B;
+      --primary-ink: #0B0E13;
+      --primary-soft: rgba(212, 175, 55, 0.13);
+      --income: #34C78D;
+      --income-soft: rgba(52, 199, 141, 0.12);
+      --expense: #E56B7A;
+      --expense-soft: rgba(229, 107, 122, 0.12);
+      --transfer: #8BA4F6;
+      --transfer-soft: rgba(139, 164, 246, 0.13);
+      --warning: #E5C76B;
+      --warning-soft: rgba(229, 199, 107, 0.13);
+      --amir: #6CC4E8;
+      --amir-soft: rgba(108, 196, 232, 0.13);
+      --sara: #C792EA;
+      --sara-soft: rgba(199, 146, 234, 0.13);
+      --topbar-bg: rgba(11, 14, 19, 0.82);
+      --metal-bg: linear-gradient(135deg, #171D29 0%, #0E1219 42%, #1A1710 100%);
+      --metal-sheen: linear-gradient(115deg, rgba(229,199,107,0.12) 0%, rgba(255,255,255,0.03) 36%, transparent 55%, rgba(212,175,55,0.07) 100%);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.48);
+      --gold-glow: 0 0 0 1px rgba(212,175,55,0.22), 0 12px 32px rgba(212,175,55,0.09);
+      --radius: 18px;
+      --radius-sm: 11px;
+      --sidebar-w: 272px;
+      --bottom-nav-h: 70px;
+      --font: 'Vazirmatn', 'Vazirmatn FD', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    /* Warm Ivory & Champagne (Daytime Light Mode) */
+    [data-theme="light"] {
+      --bg: #F6F2EA;
+      --bg-glow: radial-gradient(circle at 85% 0%, rgba(182, 141, 38, 0.10) 0%, transparent 48%),
+                 radial-gradient(circle at 12% 90%, rgba(212, 175, 55, 0.06) 0%, transparent 42%);
+      --surface: rgba(255, 253, 248, 0.92);
+      --surface-solid: #FFFDF8;
+      --surface-2: #F0EADF;
+      --surface-hover: #E7DFD1;
+      --text: #1B1813;
+      --text-muted: #5F5647;
+      --text-soft: #857B6A;
+      --border: rgba(154, 116, 24, 0.20);
+      --border-strong: rgba(154, 116, 24, 0.42);
+      --border-subtle: rgba(27, 24, 19, 0.07);
+      --primary: #9E7716;
+      --primary-light: #B88E24;
+      --primary-hover: #876511;
+      --primary-ink: #FFFDF8;
+      --primary-soft: rgba(158, 119, 22, 0.11);
+      --income: #0E7A55;
+      --income-soft: rgba(14, 122, 85, 0.10);
+      --expense: #B22E44;
+      --expense-soft: rgba(178, 46, 68, 0.10);
+      --transfer: #3E52A8;
+      --transfer-soft: rgba(62, 82, 168, 0.10);
+      --warning: #9E6E10;
+      --warning-soft: rgba(196, 145, 36, 0.14);
+      --amir: #136B91;
+      --amir-soft: rgba(19, 107, 145, 0.11);
+      --sara: #7C3FA0;
+      --sara-soft: rgba(124, 63, 160, 0.11);
+      --topbar-bg: rgba(246, 242, 234, 0.85);
+      --metal-bg: linear-gradient(135deg, #1B212D 0%, #11151E 50%, #241E12 100%);
+      --metal-sheen: linear-gradient(115deg, rgba(229,199,107,0.16) 0%, rgba(255,255,255,0.05) 36%, transparent 56%, rgba(212,175,55,0.09) 100%);
+      --shadow-sm: 0 3px 12px rgba(27, 24, 19, 0.05);
+      --shadow-md: 0 14px 36px rgba(27, 24, 19, 0.09);
+      --gold-glow: 0 0 0 1px rgba(158,119,22,0.22), 0 12px 28px rgba(158,119,22,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea { font-family: var(--font); font-size: 0.9rem; color: inherit; letter-spacing: 0; }
+    a { color: var(--primary); text-decoration: none; }
+
+    /* Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 24px 16px 20px;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 4px 8px 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .monogram {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #171D29, #0B0E13);
+      border: 1px solid rgba(229, 199, 107, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(229, 199, 107, 0.25);
+    }
+    .monogram svg { width: 32px; height: 32px; }
+
+    .brand-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--primary);
+      letter-spacing: 0;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      text-align: right;
+      width: 100%;
+    }
+    .nav-item:hover {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-subtle);
+    }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--border);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .nav-item svg { width: 19px; height: 19px; flex-shrink: 0; opacity: 0.92; }
+    .nav-badge {
+      margin-right: auto;
+      font-size: 0.7rem;
+      padding: 1px 8px;
+      border-radius: 99px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .active-user-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .active-user-label { font-size: 0.72rem; color: var(--text-soft); font-weight: 600; }
+    .user-switcher { display: flex; gap: 4px; }
+    .user-pill {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+    .user-pill.active-amir { background: var(--amir-soft); color: var(--amir); border-color: rgba(108,196,232,0.3); }
+    .user-pill.active-sara { background: var(--sara-soft); color: var(--sara); border-color: rgba(199,146,234,0.3); }
+
+    .main-area {
+      flex: 1;
+      margin-right: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .page-title { font-size: 1.18rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; }
+    .topbar-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+
+    .content {
+      padding: 24px 28px 44px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Sample banner */
+    .sample-banner {
+      background: var(--warning-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+    .sample-banner > div { flex: 1; min-width: 240px; }
+    .sample-banner strong { color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      border-color: var(--primary-light);
+      color: var(--primary-ink);
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.24);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #F0D67E, var(--primary-light));
+      border-color: #F0D67E;
+      box-shadow: 0 6px 22px rgba(212, 175, 55, 0.34);
+    }
+    .btn-danger {
+      background: var(--expense-soft);
+      border-color: rgba(229, 107, 122, 0.30);
+      color: var(--expense);
+    }
+    .btn-danger:hover { background: var(--expense); color: #fff; border-color: var(--expense); }
+    .btn-sm { padding: 6px 12px; font-size: 0.77rem; border-radius: 9px; }
+    .btn-icon { padding: 8px; width: 38px; height: 38px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Metal Card Hero (Private Family Office Signature) */
+    .metal-hero {
+      position: relative;
+      background: var(--metal-bg);
+      border: 1px solid rgba(229, 199, 107, 0.42);
+      border-radius: 22px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md), inset 0 1px 0 rgba(246, 242, 234, 0.14);
+      color: #F6F2EA;
+    }
+    .metal-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--metal-sheen);
+      pointer-events: none;
+    }
+    .metal-hero::after {
+      content: '';
+      position: absolute;
+      top: -60px;
+      left: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .metal-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.12fr 1.18fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .metal-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #E5C76B;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .metal-chip {
+      width: 34px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid rgba(229, 199, 107, 0.6);
+      background: linear-gradient(135deg, rgba(229,199,107,0.36), rgba(184,147,40,0.12));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .metal-label { font-size: 0.84rem; color: #C9C1B0; font-weight: 500; }
+    .metal-value {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0 8px;
+      background: linear-gradient(90deg, #F6F2EA 0%, #E5C76B 65%, #D4AF37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .metal-sub { font-size: 0.82rem; color: #B9B2A3; display: flex; gap: 16px; flex-wrap: wrap; }
+    .metal-sub strong { color: #F6F2EA; }
+
+    .metal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metal-stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(229, 199, 107, 0.2);
+      border-radius: 14px;
+      padding: 14px 13px;
+      backdrop-filter: blur(8px);
+    }
+    .metal-stat-label { font-size: 0.72rem; color: #B9B2A3; margin-bottom: 6px; }
+    .metal-stat-val { font-size: 0.94rem; font-weight: 800; color: #F6F2EA; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .metal-stat-val.gold { color: #E5C76B; }
+    .metal-stat-val.jade { color: #34C78D; }
+    .metal-stat-val.rose { color: #E56B7A; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .grid-main-side { display: grid; grid-template-columns: 1.62fr 1fr; gap: 18px; margin-bottom: 20px; }
+
+    .chart-wrap { position: relative; height: 278px; width: 100%; }
+    .chart-wrap-sm { position: relative; height: 230px; width: 100%; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-income { background: var(--income-soft); color: var(--income); border-color: rgba(52,199,141,0.22); }
+    .badge-expense { background: var(--expense-soft); color: var(--expense); border-color: rgba(229,107,122,0.22); }
+    .badge-transfer { background: var(--transfer-soft); color: var(--transfer); border-color: rgba(139,164,246,0.22); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); border-color: var(--border); }
+    .badge-amir { background: var(--amir-soft); color: var(--amir); border-color: rgba(108,196,232,0.24); }
+    .badge-sara { background: var(--sara-soft); color: var(--sara); border-color: rgba(199,146,234,0.24); }
+    .badge-shared { background: var(--primary-soft); color: var(--primary); border-color: var(--border); }
+    .badge-muted { background: var(--surface-2); color: var(--text-muted); border-color: var(--border-subtle); }
+
+    /* Account Mini Cards */
+    .account-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 13px;
+    }
+    .acc-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .acc-card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--gold-glow); }
+    .acc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .acc-name { font-weight: 700; font-size: 0.9rem; }
+    .acc-digits { font-size: 0.72rem; color: var(--text-soft); direction: ltr; display: inline-block; letter-spacing: 0.08em; }
+    .acc-bal { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* Progress bars */
+    .progress-track { height: 7px; background: var(--border-subtle); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.45s cubic-bezier(.22,.61,.36,1); }
+
+    /* Spouse comparison */
+    .spouse-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+    .spouse-row:last-child { margin-bottom: 0; }
+    .spouse-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 12px 13px; text-align: right; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    th {
+      font-size: 0.75rem;
+      color: var(--primary);
+      font-weight: 700;
+      background: var(--surface-2);
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr { transition: background 0.15s ease; }
+    tbody tr:hover { background: var(--surface-2); }
+    .text-income { color: var(--income); font-weight: 700; }
+    .text-expense { color: var(--expense); font-weight: 700; }
+    .text-transfer { color: var(--transfer); font-weight: 700; }
+    .text-muted { color: var(--text-muted); }
+    .nowrap { white-space: nowrap; }
+
+    /* Mobile transaction cards */
+    .tx-cards { display: none; flex-direction: column; gap: 11px; }
+    .tx-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .tx-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tx-card-title { font-weight: 700; font-size: 0.92rem; }
+    .tx-card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.75rem; color: var(--text-muted); }
+    .tx-card-actions { display: flex; gap: 6px; justify-content: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 9px; }
+
+    /* Filters bar */
+    .filters-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+    .input, .select, .textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .search-input { flex: 1; min-width: 180px; }
+
+    /* Sub-tabs */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 8px 17px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .tab-btn.active {
+      background: var(--surface-solid);
+      color: var(--primary);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Financial Statement */
+    .stmt-section { margin-bottom: 20px; }
+    .stmt-section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .stmt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+    .stmt-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--primary);
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-top: 10px;
+    }
+
+    /* Code block */
+    .code-box {
+      background: #080B0F;
+      color: #E7DFCE;
+      border-radius: 12px;
+      padding: 15px;
+      font-family: 'Courier New', Consolas, monospace;
+      font-size: 0.77rem;
+      line-height: 1.58;
+      direction: ltr;
+      text-align: left;
+      overflow: auto;
+      max-height: 360px;
+      border: 1px solid var(--border);
+      white-space: pre;
+    }
+
+    /* Views */
+    .view { display: none; animation: fadeUp 0.24s ease; }
+    .view.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 550px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      animation: modalIn 0.2s ease;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    .modal-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { font-weight: 800; font-size: 1.04rem; color: var(--primary); }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 9px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 0.79rem; font-weight: 700; color: var(--text-muted); }
+    .form-hint { font-size: 0.72rem; color: var(--text-soft); }
+
+    .type-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .type-btn {
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.83rem;
+      transition: all 0.16s;
+    }
+    .type-btn.active-expense { background: var(--expense-soft); border-color: var(--expense); color: var(--expense); }
+    .type-btn.active-income { background: var(--income-soft); border-color: var(--income); color: var(--income); }
+    .type-btn.active-transfer { background: var(--transfer-soft); border-color: var(--transfer); color: var(--transfer); }
+
+    /* Toast */
+    .toast-container { position: fixed; bottom: 24px; left: 24px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 12px 17px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.2s ease;
+    }
+    .toast.success { border-color: var(--income); color: var(--income); }
+    .toast.error { border-color: var(--expense); color: var(--expense); }
+
+    /* Bottom nav for mobile */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      height: var(--bottom-nav-h);
+      background: var(--surface-solid);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+      padding: 5px 6px env(safe-area-inset-bottom, 0);
+      justify-content: space-around;
+      align-items: center;
+    }
+    .bnav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .bnav-item svg { width: 20px; height: 20px; }
+    .bnav-item.active { color: var(--primary); background: var(--primary-soft); }
+
+    /* Sync status pill */
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      padding: 4px 11px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-soft); }
+    .dot.ok { background: var(--income); box-shadow: 0 0 8px var(--income); }
+    .dot.warn { background: var(--warning); }
+
+    /* Step list */
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 11px; counter-reset: st; }
+    .step-list li { counter-increment: st; display: flex; gap: 11px; align-items: flex-start; font-size: 0.85rem; }
+    .step-list li::before {
+      content: counter(st);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 0.88rem; }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .metal-inner { grid-template-columns: 1fr; }
+      .grid-main-side { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .main-area { margin-right: 0; padding-bottom: calc(var(--bottom-nav-h) + 20px); }
+      .bottom-nav { display: flex; }
+      .content { padding: 16px 14px 28px; }
+      .topbar { padding: 11px 14px; }
+      .metal-hero { padding: 20px 18px; border-radius: 18px; }
+      .metal-stats { grid-template-columns: 1fr 1fr; }
+      .metal-stats .metal-stat-box:last-child { grid-column: 1 / -1; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .tx-table-wrap { display: none; }
+      .tx-cards { display: flex; }
+      .toast-container { bottom: calc(var(--bottom-nav-h) + 12px); left: 12px; right: 12px; }
+      .hide-mobile { display: none !important; }
+    }
+
+    @media print {
+      .sidebar, .topbar, .bottom-nav, .sample-banner, .tabs, .no-print, .toast-container { display: none !important; }
+      .main-area { margin-right: 0 !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; background: #fff; color: #000; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="منوی اصلی">
+      <div class="brand">
+        <div class="monogram" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F0D67E"/>
+                <stop offset="50%" stop-color="#D4AF37"/>
+                <stop offset="100%" stop-color="#9E7716"/>
+              </linearGradient>
+            </defs>
+            <polygon points="32,6 58,32 32,58 6,32" stroke="url(#goldGrad)" stroke-width="2.2"/>
+            <rect x="16" y="16" width="32" height="32" stroke="url(#goldGrad)" stroke-width="1.3" opacity="0.65"/>
+            <path d="M22 41 L32 20 L42 41" stroke="#F6F2EA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="32,33 35.5,36.5 32,40 28.5,36.5" fill="url(#goldGrad)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">امیررضا و سارا</div>
+          <div class="brand-sub">مدیریت مالی و حسابرسی شخصی</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>داشبورد</span>
+        </button>
+        <button class="nav-item" data-view="transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+          <span>تراکنش‌ها</span>
+          <span class="nav-badge" id="nav-pending-badge" style="display:none">۰</span>
+        </button>
+        <button class="nav-item" data-view="statements">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>صورت‌های مالی</span>
+        </button>
+        <button class="nav-item" data-view="audit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>حسابرسی و مغایرت‌گیری</span>
+        </button>
+        <button class="nav-item" data-view="sync">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>همگام‌سازی و تنظیمات</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="active-user-box">
+          <span class="active-user-label">کاربر فعال:</span>
+          <div class="user-switcher">
+            <button class="user-pill" data-set-user="امیررضا" id="pill-amir">امیررضا</button>
+            <button class="user-pill" data-set-user="سارا" id="pill-sara">سارا</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="currency-toggle-btn" style="flex:1;">واحد: تومان</button>
+          <button class="btn btn-sm btn-icon" id="theme-toggle-btn" title="تغییر تم روشن/تاریک" aria-label="تغییر تم">
+            <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <h1 class="page-title" id="topbar-title">داشبورد ثروت</h1>
+          <span class="sync-status hide-mobile" id="topbar-sync-status">
+            <span class="dot" id="topbar-sync-dot"></span>
+            <span id="topbar-sync-text">ذخیره‌سازی محلی</span>
+          </span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm btn-icon" id="mobile-theme-btn" style="display:none;" title="تغییر تم">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
+          </button>
+          <button class="btn btn-sm hide-mobile" id="quick-sync-btn" title="همگام‌سازی سریع با گوگل شیت">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>همگام‌سازی</span>
+          </button>
+          <button class="btn btn-primary" id="new-tx-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>ثبت تراکنش</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Sample Data Banner -->
+        <div class="sample-banner" id="sample-banner" style="display:none;">
+          <div>
+            <strong>داده‌های نمونه فعال هستند:</strong> برای آشنایی با امکانات، حساب‌ها و تراکنش‌های فرضی بارگذاری شده‌اند. هر زمان آماده بودید می‌توانید آن‌ها را پاک کرده و اطلاعات واقعی خودتان را ثبت کنید.
+          </div>
+          <button class="btn btn-danger btn-sm" id="clear-sample-banner-btn">پاک کردن داده‌های نمونه</button>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <!-- Metal Card Net Worth Hero -->
+          <div class="metal-hero">
+            <div class="metal-inner">
+              <div>
+                <div class="metal-eyebrow">
+                  <span class="metal-chip" aria-hidden="true"></span>
+                  <span>PRIVATE FAMILY OFFICE · <span style="letter-spacing:0;">ا &amp; س</span></span>
+                </div>
+                <div class="metal-label">خالص دارایی مشترک (Net Worth)</div>
+                <div class="metal-value" id="kpi-networth">۰</div>
+                <div class="metal-sub">
+                  <span>کل دارایی‌ها: <strong id="hero-assets">۰</strong></span>
+                  <span>کل بدهی‌ها: <strong id="hero-liabilities">۰</strong></span>
+                </div>
+              </div>
+              <div class="metal-stats">
+                <div class="metal-stat-box">
+                  <div class="metal-stat-label">کل درآمد ثبت‌شده</div>
+                  <div class="metal-stat-val jade" id="kpi-income">۰</div>
+                </div>
+                <div class="metal-stat-box">
+                  <div class="metal-stat-label">کل هزینه‌ها</div>
+                  <div class="metal-stat-val rose" id="kpi-expense">۰</div>
+                </div>
+                <div class="metal-stat-box">
+                  <div class="metal-stat-label">نرخ پس‌انداز</div>
+                  <div class="metal-stat-val gold" id="kpi-savings-rate">۰٪</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">جریان نقدی ماهانه</div>
+                  <div class="card-sub">مقایسه درآمد و هزینه به تفکیک ماه</div>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="chart-cashflow"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">سهم امیررضا و سارا</div>
+                  <div class="card-sub">شفافیت کامل در درآمدها و هزینه‌ها</div>
+                </div>
+              </div>
+              <div id="spouse-breakdown"></div>
+            </div>
+          </div>
+
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">مانده حساب‌ها و کارت‌ها</div>
+                  <div class="card-sub">موجودی دفتری بر اساس تراکنش‌های ثبت‌شده</div>
+                </div>
+                <button class="btn btn-sm" id="dash-go-audit-btn">مدیریت و مغایرت‌گیری</button>
+              </div>
+              <div class="account-grid" id="dash-accounts"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">هزینه‌ها بر اساس دسته‌بندی</div>
+                  <div class="card-sub">سهم اصلی مخارج</div>
+                </div>
+              </div>
+              <div class="chart-wrap-sm">
+                <canvas id="chart-categories"></canvas>
+              </div>
+              <div id="category-legend" style="margin-top:12px; display:flex; flex-direction:column; gap:7px; font-size:0.8rem;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: TRANSACTIONS -->
+        <section class="view" id="view-transactions">
+          <div class="card">
+            <div class="filters-bar">
+              <input type="text" class="input search-input" id="tx-search" placeholder="جستجو در شرح، دسته‌بندی یا مبلغ..." />
+              <select class="select" id="tx-filter-type">
+                <option value="all">همه انواع</option>
+                <option value="income">درآمد</option>
+                <option value="expense">هزینه</option>
+                <option value="transfer">انتقال</option>
+              </select>
+              <select class="select" id="tx-filter-user">
+                <option value="all">همه کاربران</option>
+                <option value="امیررضا">امیررضا</option>
+                <option value="سارا">سارا</option>
+              </select>
+              <select class="select" id="tx-filter-status">
+                <option value="all">همه وضعیت‌ها</option>
+                <option value="verified">تایید شده</option>
+                <option value="pending">در انتظار بررسی</option>
+              </select>
+              <select class="select" id="tx-filter-account">
+                <option value="all">همه حساب‌ها</option>
+              </select>
+              <button class="btn btn-sm" id="export-csv-top-btn">خروجی CSV</button>
+            </div>
+
+            <div class="table-wrap tx-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>تاریخ</th>
+                    <th>نوع</th>
+                    <th>دسته‌بندی</th>
+                    <th>شرح</th>
+                    <th>حساب</th>
+                    <th>مبلغ</th>
+                    <th>ثبت‌کننده</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="tx-cards" id="tx-cards"></div>
+            <div id="tx-empty" class="empty-state" style="display:none;">تراکنشی با این فیلترها یافت نشد.</div>
+          </div>
+        </section>
+
+        <!-- VIEW: FINANCIAL STATEMENTS -->
+        <section class="view" id="view-statements">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div class="tabs" style="margin-bottom:0;">
+              <button class="tab-btn active" data-stmt="balance">ترازنامه شخصی</button>
+              <button class="tab-btn" data-stmt="pnl">صورت سود و زیان</button>
+              <button class="tab-btn" data-stmt="cashflow">صورت جریان نقدی</button>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;" class="no-print">
+              <select class="select" id="stmt-period">
+                <option value="all">کل دوره</option>
+              </select>
+              <button class="btn btn-sm" id="print-stmt-btn">چاپ / PDF</button>
+            </div>
+          </div>
+
+          <div class="card" id="stmt-content"></div>
+        </section>
+
+        <!-- VIEW: AUDIT & RECONCILIATION -->
+        <section class="view" id="view-audit">
+          <div class="tabs">
+            <button class="tab-btn active" data-audit-tab="reconcile">مغایرت‌گیری حساب‌ها</button>
+            <button class="tab-btn" data-audit-tab="log">تاریخچه تغییرات (لاگ حسابرسی)</button>
+          </div>
+
+          <div id="audit-tab-reconcile">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">مقایسه مانده دفتری با موجودی واقعی بانک</div>
+                  <div class="card-sub">موجودی واقعی کارت/حساب بانکی را وارد کنید تا مغایرت به‌صورت خودکار محاسبه شود.</div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="new-acc-btn">+ افزودن حساب / بدهی جدید</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>نام حساب</th>
+                      <th>نوع / مالک</th>
+                      <th>مانده دفتری</th>
+                      <th>مانده واقعی بانک</th>
+                      <th>مغایرت</th>
+                      <th>وضعیت</th>
+                      <th>عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reconcile-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="audit-tab-log" style="display:none;">
+            <div class="card">
+              <div class="filters-bar">
+                <input type="text" class="input search-input" id="log-search" placeholder="جستجو در جزئیات لاگ..." />
+                <select class="select" id="log-filter-user">
+                  <option value="all">همه کاربران</option>
+                  <option value="امیررضا">امیررضا</option>
+                  <option value="سارا">سارا</option>
+                  <option value="سیستم">سیستم</option>
+                </select>
+                <select class="select" id="log-filter-action">
+                  <option value="all">همه عملیات‌ها</option>
+                  <option value="create">ثبت جدید</option>
+                  <option value="edit">ویرایش</option>
+                  <option value="delete">حذف</option>
+                  <option value="verify">تایید/بررسی</option>
+                  <option value="reconcile">مغایرت‌گیری</option>
+                  <option value="sync">همگام‌سازی</option>
+                  <option value="system">سیستم</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>تاریخ و ساعت</th>
+                      <th>کاربر</th>
+                      <th>عملیات</th>
+                      <th>شرح و جزئیات تغییر</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-log-tbody"></tbody>
+                </table>
+              </div>
+              <div id="log-empty" class="empty-state" style="display:none;">موردی در لاگ حسابرسی یافت نشد.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SYNC & SETTINGS -->
+        <section class="view" id="view-sync">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">تنظیمات عمومی برنامه</div></div>
+              <div class="form-group" style="margin-bottom:13px;">
+                <label class="form-label">کاربر فعال این دستگاه</label>
+                <select class="select" id="settings-user">
+                  <option value="امیررضا">امیررضا</option>
+                  <option value="سارا">سارا</option>
+                </select>
+                <span class="form-hint">تمام تراکنش‌ها، تاییدها و لاگ‌های جدید به نام این کاربر ثبت می‌شوند.</span>
+              </div>
+              <div class="form-group" style="margin-bottom:13px;">
+                <label class="form-label">واحد پول نمایش پیش‌فرض</label>
+                <select class="select" id="settings-currency">
+                  <option value="IRT">تومان</option>
+                  <option value="IRR">ریال (۱۰ برابر تومان)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">مدیریت داده‌های نمونه</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                  <button class="btn btn-danger btn-sm" id="clear-sample-btn">پاک کردن داده‌های نمونه / شروع از صفر</button>
+                  <button class="btn btn-sm" id="load-sample-btn">بارگذاری مجدد داده‌های نمونه</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">پشتیبان‌گیری و انتقال داده (Excel / CSV / JSON)</div></div>
+              <p class="card-sub" style="margin-bottom:13px;">
+                فایل CSV با رمزنگاری UTF-8 (همراه با BOM) تولید می‌شود تا حروف فارسی در Microsoft Excel و Google Sheets کاملاً خوانا باز شوند.
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+                <button class="btn btn-primary btn-sm" id="export-json-btn">دانلود پشتیبان کامل (JSON)</button>
+                <button class="btn btn-sm" id="export-csv-btn">خروجی تراکنش‌ها (CSV)</button>
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label">بازیابی پشتیبان JSON</label>
+                <input type="file" class="input" id="import-json-input" accept=".json" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">ورود تراکنش‌ها از فایل CSV</label>
+                <input type="file" class="input" id="import-csv-input" accept=".csv" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">همگام‌سازی مشترک با Google Sheets</div>
+                <div class="card-sub">اتصال دوطرفه تا امیررضا و سارا دقیقاً روی یک پایگاه داده مشترک کار کنند.</div>
+              </div>
+              <span class="sync-status" id="sync-panel-status">
+                <span class="dot" id="sync-panel-dot"></span>
+                <span id="sync-panel-text">متصل نشده</span>
+              </span>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:13px;">
+              <div class="form-group full">
+                <label class="form-label">آدرس Web App اسکریپت گوگل (Google Apps Script URL)</label>
+                <input type="url" class="input" id="sync-url-input" dir="ltr" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">رمز امنیتی اختیاری (Secret Token)</label>
+                <input type="text" class="input" id="sync-token-input" dir="ltr" placeholder="مثال: amir-sara-2026" />
+              </div>
+              <div class="form-group" style="justify-content:flex-end;">
+                <span class="form-hint" id="last-sync-info">آخرین همگام‌سازی: هنوز انجام نشده</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-primary btn-sm" id="save-sync-btn">ذخیره تنظیمات اتصال</button>
+              <button class="btn btn-sm" id="test-sync-btn">تست اتصال</button>
+              <button class="btn btn-sm" id="push-sync-btn">ارسال به گوگل شیت (Push)</button>
+              <button class="btn btn-sm" id="pull-sync-btn">دریافت از گوگل شیت (Pull)</button>
+            </div>
+            <p class="form-hint" style="margin-top:10px;">
+              نکته: پس از اجرای اپ از طریق پکیج نصب ویندوز یا میزبانی روی HTTPS شخصی (مانند GitHub Pages یا Netlify)، همگام‌سازی دوطرفه با Google Sheets به‌صورت کامل عمل می‌کند.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">مراحل راه‌اندازی Google Sheets مشترک</div></div>
+              <ol class="step-list" style="margin-bottom:16px;">
+                <li>یک فایل جدید در <strong>Google Sheets</strong> با نام «مالی مشترک امیررضا و سارا» بسازید و با ایمیل سارا (دسترسی Editor) به اشتراک بگذارید.</li>
+                <li>از منوی بالا وارد <strong>Extensions &gt; Apps Script</strong> شوید.</li>
+                <li>کد آماده <code>Code.gs</code> را کپی کرده، محتوای قبلی ویرایشگر را پاک کنید و جایگذاری نمایید (در صورت نیاز <code>SECRET_TOKEN</code> را تنظیم کنید).</li>
+                <li>روی <strong>Deploy &gt; New deployment</strong> بزنید، نوع را <strong>Web app</strong> انتخاب کنید، Execute as را <strong>Me</strong> و Who has access را <strong>Anyone</strong> بگذارید.</li>
+                <li>آدرس <code>.../exec</code> تولیدشده را در کادر بالا وارد و ذخیره کنید و یک‌بار «ارسال به گوگل شیت» بزنید تا تب‌ها خودکار ساخته شوند.</li>
+              </ol>
+
+              <div class="card-title" style="font-size:0.86rem; margin-bottom:8px;">ساختار تب‌ها و ستون‌ها</div>
+              <div class="table-wrap">
+                <table style="font-size:0.78rem;">
+                  <thead><tr><th>نام تب</th><th>ستون‌ها</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>Transactions</code></td><td dir="ltr">id, date, type, amount, currency, amountToman, category, accountId, toAccountId, description, user, status, createdAt, updatedAt</td></tr>
+                    <tr><td><code>Accounts</code></td><td dir="ltr">id, name, type, owner, digits, openingBalance, actualBalance, lastReconciled</td></tr>
+                    <tr><td><code>AuditLog</code></td><td dir="ltr">id, timestamp, user, action, details</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">کد آماده <code>Code.gs</code></div>
+                <button class="btn btn-primary btn-sm" id="copy-codegs-btn">کپی کد</button>
+              </div>
+              <pre class="code-box" id="codegs-content"></pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">راهنمای نصب روی ویندوز و اندروید</div></div>
+            <div class="grid-3" style="margin-bottom:0;">
+              <div style="background:var(--surface-2); padding:15px; border-radius:14px; border:1px solid var(--border-subtle);">
+                <div style="font-weight:800; margin-bottom:6px; color:var(--primary);">نصب یک‌کلیک ویندوز</div>
+                <p style="font-size:0.82rem; color:var(--text-muted);">
+                  فایل <code>Install-Windows-App.bat</code> داخل بسته دانلودی را اجرا کنید تا میانبر دسکتاپ «امیررضا و سارا» ساخته شود و برنامه در پنجره مستقل و بدون نوار آدرس (Edge/Chrome App Mode) باز گردد.
+                </p>
+              </div>
+              <div style="background:var(--surface-2); padding:15px; border-radius:14px; border:1px solid var(--border-subtle);">
+                <div style="font-weight:800; margin-bottom:6px; color:var(--primary);">نصب روی اندروید (PWA)</div>
+                <p style="font-size:0.82rem; color:var(--text-muted);">
+                  فایل‌ها را روی یک هاست HTTPS رایگان (مانند GitHub Pages یا Netlify) آپلود کنید، با <strong>Chrome</strong> گوشی باز کرده و گزینه <strong>Install app / Add to Home screen</strong> را بزنید.
+                </p>
+              </div>
+              <div style="background:var(--surface-2); padding:15px; border-radius:14px; border:1px solid var(--border-subtle);">
+                <div style="font-weight:800; margin-bottom:6px; color:var(--primary);">ساخت فایل APK / MSIX</div>
+                <p style="font-size:0.82rem; color:var(--text-muted);">
+                  برای خروجی نصبی امضاشده (<code>.apk</code> اندروید یا <code>.msix</code> ویندوز)، پس از آپلود روی HTTPS می‌توانید آدرس سایت را در <strong>PWABuilder.com</strong> وارد و پکیج آماده را دانلود کنید.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="ناوبری موبایل">
+    <button class="bnav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>داشبورد</span>
+    </button>
+    <button class="bnav-item" data-view="transactions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      <span>تراکنش‌ها</span>
+    </button>
+    <button class="bnav-item" data-view="statements">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>گزارش‌ها</span>
+    </button>
+    <button class="bnav-item" data-view="audit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>حسابرسی</span>
+    </button>
+    <button class="bnav-item" data-view="sync">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>تنظیمات</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Add/Edit Transaction -->
+  <div class="modal-backdrop" id="tx-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+      <div class="modal-header">
+        <div class="modal-title" id="tx-modal-title">ثبت تراکنش جدید</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="tx-modal" aria-label="بستن">✕</button>
+      </div>
+      <form id="tx-form">
+        <div class="modal-body">
+          <input type="hidden" id="tx-id" />
+          <div class="form-group">
+            <label class="form-label">نوع تراکنش</label>
+            <div class="type-selector">
+              <button type="button" class="type-btn active-expense" data-tx-type="expense">هزینه</button>
+              <button type="button" class="type-btn" data-tx-type="income">درآمد</button>
+              <button type="button" class="type-btn" data-tx-type="transfer">انتقال بین حساب‌ها</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="tx-amount">مبلغ</label>
+              <input type="number" step="any" min="1" class="input" id="tx-amount" required placeholder="مثال: 1500000" />
+              <span class="form-hint" id="tx-amount-preview">۰ تومان</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-currency">واحد پول ورودی</label>
+              <select class="select" id="tx-currency">
+                <option value="IRT">تومان</option>
+                <option value="IRR">ریال</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-date">تاریخ</label>
+              <input type="date" class="input" id="tx-date" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-category">دسته‌بندی</label>
+              <select class="select" id="tx-category" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-account" id="tx-account-label">حساب / کارت</label>
+              <select class="select" id="tx-account" required></select>
+            </div>
+            <div class="form-group" id="tx-to-account-group" style="display:none;">
+              <label class="form-label" for="tx-to-account">حساب مقصد</label>
+              <select class="select" id="tx-to-account"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-user">ثبت‌کننده</label>
+              <select class="select" id="tx-user">
+                <option value="امیررضا">امیررضا</option>
+                <option value="سارا">سارا</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-status">وضعیت بررسی</label>
+              <select class="select" id="tx-status">
+                <option value="verified">تایید شده</option>
+                <option value="pending">در انتظار بررسی</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="tx-desc">شرح تراکنش</label>
+              <input type="text" class="input" id="tx-desc" placeholder="توضیح کوتاه (مثلاً خرید میوه و سبزیجات)" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="tx-modal">انصراف</button>
+          <button type="submit" class="btn btn-primary">ذخیره تراکنش</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Account -->
+  <div class="modal-backdrop" id="acc-modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="acc-modal-title">افزودن حساب جدید</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="acc-modal" aria-label="بستن">✕</button>
+      </div>
+      <form id="acc-form">
+        <div class="modal-body">
+          <input type="hidden" id="acc-id" />
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="acc-name">نام حساب / کارت / بدهی</label>
+              <input type="text" class="input" id="acc-name" required placeholder="مثال: بانک ملت - مشترک" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="acc-type">نوع حساب</label>
+              <select class="select" id="acc-type">
+                <option value="bank">حساب بانکی / جاری</option>
+                <option value="cash">وجه نقد / کیف پول</option>
+                <option value="investment">پس‌انداز / سرمایه‌گذاری</option>
+                <option value="liability">بدهی / وام / کارت اعتباری</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="acc-owner">مالکیت</label>
+              <select class="select" id="acc-owner">
+                <option value="مشترک">مشترک</option>
+                <option value="امیررضا">امیررضا</option>
+                <option value="سارا">سارا</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="acc-digits">۴ رقم آخر کارت (اختیاری)</label>
+              <input type="text" maxlength="4" class="input" id="acc-digits" dir="ltr" placeholder="4821" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="acc-opening">مانده اولیه (تومان)</label>
+              <input type="number" step="any" class="input" id="acc-opening" required value="0" />
+              <span class="form-hint">در ترازنامه به‌عنوان بدهی یا دارایی بر اساس نوع حساب محاسبه می‌شود.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="acc-modal">انصراف</button>
+          <button type="submit" class="btn btn-primary">ذخیره حساب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Action -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal" style="max-width:420px;" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="confirm-title">تایید عملیات</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="confirm-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="font-size:0.9rem; color:var(--text-muted);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="confirm-modal">انصراف</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">تایید</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'amir_sara_finance_v2';
+      const LEGACY_KEY = 'amir_sara_finance_v1';
+      const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+      const CATEGORIES = {
+        income: ['حقوق و دستمزد', 'پاداش و عیدی', 'درآمد جانبی / فریلنس', 'سود سرمایه‌گذاری', 'هدیه و سایر درآمدها'],
+        expense: ['خوراک و سوپرمارکت', 'مسکن و اجاره', 'قبوض و اینترنت', 'حمل‌ونقل و خودرو', 'سلامت و درمان', 'پوشاک و شخصی', 'تفریح، رستوران و سفر', 'آموزش و کتاب', 'اقساط و بازپرداخت وام', 'خرید و پس‌انداز طلا/ارز', 'تعدیل مغایرت حسابرسی', 'سایر هزینه‌ها'],
+        transfer: ['انتقال داخلی بین حساب‌ها', 'شارژ کیف پول / پس‌انداز']
+      };
+
+      const INVESTMENT_CATS = ['خرید و پس‌انداز طلا/ارز', 'سود سرمایه‌گذاری'];
+      const FINANCING_CATS = ['اقساط و بازپرداخت وام'];
+
+      const APPS_SCRIPT_CODE = `// Code.gs — پایگاه داده مشترک گوگل شیت برای اپلیکیشن امیررضا و سارا
+const SECRET_TOKEN = ''; // اختیاری: اگر در تنظیمات اپ رمز گذاشتید اینجا هم همان را وارد کنید
+
+const SHEETS = {
+  Transactions: ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status','createdAt','updatedAt'],
+  Accounts: ['id','name','type','owner','digits','openingBalance','actualBalance','lastReconciled'],
+  AuditLog: ['id','timestamp','user','action','details']
+};
+
+function ensureSheet(ss, name) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(SHEETS[name]);
+  }
+  return sh;
+}
+
+function readSheet(ss, name) {
+  const sh = ensureSheet(ss, name);
+  const values = sh.getDataRange().getValues();
+  if (values.length <= 1) return [];
+  const headers = values[0];
+  return values.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = row[i]);
+    return obj;
+  });
+}
+
+function writeSheet(ss, name, rows) {
+  const sh = ensureSheet(ss, name);
+  const headers = SHEETS[name];
+  sh.clearContents();
+  sh.appendRow(headers);
+  if (rows && rows.length) {
+    const matrix = rows.map(r => headers.map(h => r[h] !== undefined ? r[h] : ''));
+    sh.getRange(2, 1, matrix.length, headers.length).setValues(matrix);
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  if (SECRET_TOKEN && (!e.parameter || e.parameter.token !== SECRET_TOKEN)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' });
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return jsonResponse({
+    ok: true,
+    syncedAt: new Date().toISOString(),
+    data: {
+      transactions: readSheet(ss, 'Transactions'),
+      accounts: readSheet(ss, 'Accounts'),
+      auditLog: readSheet(ss, 'AuditLog')
+    }
+  });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    if (SECRET_TOKEN && body.token !== SECRET_TOKEN) {
+      return jsonResponse({ ok: false, error: 'Unauthorized' });
+    }
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (Array.isArray(body.transactions)) writeSheet(ss, 'Transactions', body.transactions);
+    if (Array.isArray(body.accounts)) writeSheet(ss, 'Accounts', body.accounts);
+    if (Array.isArray(body.auditLog)) writeSheet(ss, 'AuditLog', body.auditLog);
+    return jsonResponse({ ok: true, syncedAt: new Date().toISOString() });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err) });
+  }
+}`;
+
+      function toFa(str) { return String(str).replace(/\d/g, d => FA_DIGITS[Number(d)]); }
+
+      function formatMoney(amountToman, showUnit = true) {
+        const isIrr = state.settings.currency === 'IRR';
+        const val = Math.round((Number(amountToman) || 0) * (isIrr ? 10 : 1));
+        const abs = Math.abs(val).toLocaleString('en-US');
+        const sign = val < 0 ? '−' : '';
+        const unit = showUnit ? (isIrr ? ' ریال' : ' تومان') : '';
+        return sign + toFa(abs) + unit;
+      }
+
+      function formatJalali(isoDate) {
+        if (!isoDate) return '—';
+        try {
+          const d = new Date(isoDate + (isoDate.length === 10 ? 'T12:00:00' : ''));
+          return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+        } catch (e) { return toFa(isoDate); }
+      }
+
+      function formatJalaliMonth(ym) {
+        try {
+          const d = new Date(ym + '-15T12:00:00');
+          return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long' }).format(d);
+        } catch (e) { return toFa(ym); }
+      }
+
+      function formatDateTimeFa(iso) {
+        try {
+          const d = new Date(iso);
+          return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d);
+        } catch (e) { return toFa(iso); }
+      }
+
+      function uid(prefix = 'id') {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+      }
+
+      function showToast(msg, type = 'info') {
+        const c = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => { el.remove(); }, 3200);
+      }
+
+      function buildSampleData() {
+        const now = new Date();
+        const ym = (offset) => {
+          const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+          return d.toISOString().slice(0, 7);
+        };
+        const m0 = ym(0), m1 = ym(-1), m2 = ym(-2);
+
+        const accounts = [
+          { id: 'acc_mellat', name: 'بانک ملت - حساب مشترک', type: 'bank', owner: 'مشترک', digits: '4821', openingBalance: 38000000, actualBalance: null, lastReconciled: '' },
+          { id: 'acc_saman', name: 'بانک سامان - امیررضا', type: 'bank', owner: 'امیررضا', digits: '1934', openingBalance: 22500000, actualBalance: null, lastReconciled: '' },
+          { id: 'acc_blu', name: 'بلوبانک - سارا', type: 'bank', owner: 'سارا', digits: '7702', openingBalance: 16400000, actualBalance: null, lastReconciled: '' },
+          { id: 'acc_gold', name: 'صندوق پس‌انداز و طلا', type: 'investment', owner: 'مشترک', digits: '', openingBalance: 85000000, actualBalance: null, lastReconciled: '' },
+          { id: 'acc_loan', name: 'وام مسکن (باقیمانده)', type: 'liability', owner: 'مشترک', digits: '', openingBalance: 110000000, actualBalance: null, lastReconciled: '' }
+        ];
+
+        const transactions = [
+          { id: 'tx_1', date: `${m2}-02`, type: 'income', amount: 42000000, currency: 'IRT', amountToman: 42000000, category: 'حقوق و دستمزد', accountId: 'acc_saman', toAccountId: '', description: 'حقوق ماهانه امیررضا', user: 'امیررضا', status: 'verified', createdAt: `${m2}-02T10:00:00Z`, updatedAt: `${m2}-02T10:00:00Z` },
+          { id: 'tx_2', date: `${m2}-03`, type: 'income', amount: 28000000, currency: 'IRT', amountToman: 28000000, category: 'حقوق و دستمزد', accountId: 'acc_blu', toAccountId: '', description: 'حقوق ماهانه سارا', user: 'سارا', status: 'verified', createdAt: `${m2}-03T11:30:00Z`, updatedAt: `${m2}-03T11:30:00Z` },
+          { id: 'tx_3', date: `${m2}-05`, type: 'expense', amount: 18000000, currency: 'IRT', amountToman: 18000000, category: 'مسکن و اجاره', accountId: 'acc_mellat', toAccountId: '', description: 'اجاره خانه', user: 'امیررضا', status: 'verified', createdAt: `${m2}-05T09:00:00Z`, updatedAt: `${m2}-05T09:00:00Z` },
+          { id: 'tx_4', date: `${m2}-12`, type: 'expense', amount: 11500000, currency: 'IRT', amountToman: 11500000, category: 'خوراک و سوپرمارکت', accountId: 'acc_blu', toAccountId: '', description: 'خرید ماهانه هایپرمارکت', user: 'سارا', status: 'verified', createdAt: `${m2}-12T18:20:00Z`, updatedAt: `${m2}-12T18:20:00Z` },
+          { id: 'tx_5', date: `${m2}-20`, type: 'expense', amount: 8500000, currency: 'IRT', amountToman: 8500000, category: 'اقساط و بازپرداخت وام', accountId: 'acc_mellat', toAccountId: '', description: 'قسط ماهانه وام مسکن', user: 'امیررضا', status: 'verified', createdAt: `${m2}-20T12:00:00Z`, updatedAt: `${m2}-20T12:00:00Z` },
+
+          { id: 'tx_6', date: `${m1}-02`, type: 'income', amount: 44000000, currency: 'IRT', amountToman: 44000000, category: 'حقوق و دستمزد', accountId: 'acc_saman', toAccountId: '', description: 'حقوق ماهانه امیررضا', user: 'امیررضا', status: 'verified', createdAt: `${m1}-02T10:15:00Z`, updatedAt: `${m1}-02T10:15:00Z` },
+          { id: 'tx_7', date: `${m1}-04`, type: 'income', amount: 30000000, currency: 'IRT', amountToman: 30000000, category: 'حقوق و دستمزد', accountId: 'acc_blu', toAccountId: '', description: 'حقوق ماهانه سارا', user: 'سارا', status: 'verified', createdAt: `${m1}-04T09:40:00Z`, updatedAt: `${m1}-04T09:40:00Z` },
+          { id: 'tx_8', date: `${m1}-06`, type: 'expense', amount: 18000000, currency: 'IRT', amountToman: 18000000, category: 'مسکن و اجاره', accountId: 'acc_mellat', toAccountId: '', description: 'اجاره خانه', user: 'امیررضا', status: 'verified', createdAt: `${m1}-06T08:50:00Z`, updatedAt: `${m1}-06T08:50:00Z` },
+          { id: 'tx_9', date: `${m1}-11`, type: 'expense', amount: 6200000, currency: 'IRT', amountToman: 6200000, category: 'حمل‌ونقل و خودرو', accountId: 'acc_saman', toAccountId: '', description: 'سرویس دوره‌ای و بنزین', user: 'امیررضا', status: 'verified', createdAt: `${m1}-11T17:00:00Z`, updatedAt: `${m1}-11T17:00:00Z` },
+          { id: 'tx_10', date: `${m1}-15`, type: 'expense', amount: 12800000, currency: 'IRT', amountToman: 12800000, category: 'خوراک و سوپرمارکت', accountId: 'acc_blu', toAccountId: '', description: 'خرید سوپرمارکت و پروتئین', user: 'سارا', status: 'verified', createdAt: `${m1}-15T19:10:00Z`, updatedAt: `${m1}-15T19:10:00Z` },
+          { id: 'tx_11', date: `${m1}-19`, type: 'transfer', amount: 15000000, currency: 'IRT', amountToman: 15000000, category: 'انتقال داخلی بین حساب‌ها', accountId: 'acc_saman', toAccountId: 'acc_gold', description: 'انتقال به صندوق پس‌انداز مشترک', user: 'امیررضا', status: 'verified', createdAt: `${m1}-19T14:00:00Z`, updatedAt: `${m1}-19T14:00:00Z` },
+          { id: 'tx_12', date: `${m1}-22`, type: 'expense', amount: 4600000, currency: 'IRT', amountToman: 4600000, category: 'تفریح، رستوران و سفر', accountId: 'acc_mellat', toAccountId: '', description: 'شام آخر هفته و سینما', user: 'سارا', status: 'verified', createdAt: `${m1}-22T21:00:00Z`, updatedAt: `${m1}-22T21:00:00Z` },
+
+          { id: 'tx_13', date: `${m0}-02`, type: 'income', amount: 46000000, currency: 'IRT', amountToman: 46000000, category: 'حقوق و دستمزد', accountId: 'acc_saman', toAccountId: '', description: 'حقوق ماه جاری امیررضا', user: 'امیررضا', status: 'verified', createdAt: `${m0}-02T10:00:00Z`, updatedAt: `${m0}-02T10:00:00Z` },
+          { id: 'tx_14', date: `${m0}-03`, type: 'income', amount: 31500000, currency: 'IRT', amountToman: 31500000, category: 'حقوق و دستمزد', accountId: 'acc_blu', toAccountId: '', description: 'حقوق ماه جاری سارا', user: 'سارا', status: 'verified', createdAt: `${m0}-03T10:30:00Z`, updatedAt: `${m0}-03T10:30:00Z` },
+          { id: 'tx_15', date: `${m0}-05`, type: 'income', amount: 12000000, currency: 'IRT', amountToman: 12000000, category: 'درآمد جانبی / فریلنس', accountId: 'acc_mellat', toAccountId: '', description: 'پروژه طراحی مشترک', user: 'سارا', status: 'pending', createdAt: `${m0}-05T15:00:00Z`, updatedAt: `${m0}-05T15:00:00Z` },
+          { id: 'tx_16', date: `${m0}-06`, type: 'expense', amount: 18000000, currency: 'IRT', amountToman: 18000000, category: 'مسکن و اجاره', accountId: 'acc_mellat', toAccountId: '', description: 'اجاره خانه', user: 'امیررضا', status: 'verified', createdAt: `${m0}-06T09:00:00Z`, updatedAt: `${m0}-06T09:00:00Z` },
+          { id: 'tx_17', date: `${m0}-08`, type: 'expense', amount: 2350000, currency: 'IRT', amountToman: 2350000, category: 'قبوض و اینترنت', accountId: 'acc_saman', toAccountId: '', description: 'اینترنت، برق و گاز', user: 'امیررضا', status: 'verified', createdAt: `${m0}-08T12:40:00Z`, updatedAt: `${m0}-08T12:40:00Z` },
+          { id: 'tx_18', date: `${m0}-10`, type: 'expense', amount: 9400000, currency: 'IRT', amountToman: 9400000, category: 'خوراک و سوپرمارکت', accountId: 'acc_blu', toAccountId: '', description: 'خرید مواد غذایی هفته اول', user: 'سارا', status: 'pending', createdAt: `${m0}-10T18:05:00Z`, updatedAt: `${m0}-10T18:05:00Z` },
+          { id: 'tx_19', date: `${m0}-11`, type: 'expense', amount: 5800000, currency: 'IRT', amountToman: 5800000, category: 'پوشاک و شخصی', accountId: 'acc_blu', toAccountId: '', description: 'خرید لباس فصل', user: 'سارا', status: 'verified', createdAt: `${m0}-11T16:15:00Z`, updatedAt: `${m0}-11T16:15:00Z` },
+          { id: 'tx_20', date: `${m0}-13`, type: 'expense', amount: 8500000, currency: 'IRT', amountToman: 8500000, category: 'اقساط و بازپرداخت وام', accountId: 'acc_mellat', toAccountId: '', description: 'قسط وام مسکن', user: 'امیررضا', status: 'verified', createdAt: `${m0}-13T09:20:00Z`, updatedAt: `${m0}-13T09:20:00Z` }
+        ];
+
+        const auditLog = [
+          { id: 'log_1', timestamp: `${m0}-02T10:00:00Z`, user: 'امیررضا', action: 'create', details: 'ثبت درآمد «حقوق ماه جاری امیررضا» به مبلغ ۴۶,۰۰۰,۰۰۰ تومان' },
+          { id: 'log_2', timestamp: `${m0}-05T15:00:00Z`, user: 'سارا', action: 'create', details: 'ثبت درآمد «پروژه طراحی مشترک» به مبلغ ۱۲,۰۰۰,۰۰۰ تومان (در انتظار بررسی)' },
+          { id: 'log_3', timestamp: `${m0}-10T18:05:00Z`, user: 'سارا', action: 'create', details: 'ثبت هزینه «خرید مواد غذایی هفته اول» به مبلغ ۹,۴۰۰,۰۰۰ تومان (در انتظار بررسی)' },
+          { id: 'log_4', timestamp: `${m0}-13T09:20:00Z`, user: 'سیستم', action: 'system', details: 'بارگذاری داده‌های نمونه برای شروع سریع اپلیکیشن امیررضا و سارا' }
+        ];
+
+        return {
+          isSampleData: true,
+          accounts,
+          transactions,
+          auditLog,
+          settings: {
+            activeUser: 'امیررضا',
+            currency: 'IRT',
+            theme: 'dark',
+            syncUrl: '',
+            syncToken: '',
+            lastSyncedAt: ''
+          }
+        };
+      }
+
+      let state = loadState();
+      let currentView = 'dashboard';
+      let currentStmt = 'balance';
+      let currentAuditTab = 'reconcile';
+      let currentTxType = 'expense';
+      let pendingConfirmAction = null;
+      let cashflowChart = null;
+      let categoryChart = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions)) {
+              parsed.settings = Object.assign({
+                activeUser: 'امیررضا', currency: 'IRT', theme: 'dark', syncUrl: '', syncToken: '', lastSyncedAt: ''
+              }, parsed.settings || {});
+              parsed.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return buildSampleData();
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function addAudit(action, details, userOverride) {
+        state.auditLog.unshift({
+          id: uid('log'),
+          timestamp: new Date().toISOString(),
+          user: userOverride || state.settings.activeUser,
+          action,
+          details
+        });
+        if (state.auditLog.length > 500) state.auditLog.length = 500;
+      }
+
+      function getAccountBalance(accId) {
+        const acc = state.accounts.find(a => a.id === accId);
+        if (!acc) return 0;
+        let bal = Number(acc.openingBalance) || 0;
+        const isLiability = acc.type === 'liability';
+        for (const tx of state.transactions) {
+          const amt = Number(tx.amountToman) || 0;
+          if (tx.type === 'income' && tx.accountId === accId) bal += isLiability ? -amt : amt;
+          else if (tx.type === 'expense' && tx.accountId === accId) bal += isLiability ? amt : -amt;
+          else if (tx.type === 'transfer') {
+            if (tx.accountId === accId) bal += isLiability ? amt : -amt;
+            if (tx.toAccountId === accId) bal += isLiability ? -amt : amt;
+          }
+        }
+        return bal;
+      }
+
+      function getAccountName(id) {
+        const a = state.accounts.find(x => x.id === id);
+        return a ? a.name : 'حساب حذف‌شده';
+      }
+
+      function computeNetWorth() {
+        let assets = 0, liabilities = 0;
+        for (const a of state.accounts) {
+          const bal = getAccountBalance(a.id);
+          if (a.type === 'liability') liabilities += Math.max(0, bal);
+          else assets += bal;
+        }
+        return { assets, liabilities, netWorth: assets - liabilities };
+      }
+
+      function applyTheme() {
+        const t = state.settings.theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        const icon = document.getElementById('theme-icon');
+        if (icon) {
+          icon.innerHTML = t === 'dark'
+            ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
+      function updateUserPills() {
+        const u = state.settings.activeUser;
+        document.getElementById('pill-amir').className = 'user-pill' + (u === 'امیررضا' ? ' active-amir' : '');
+        document.getElementById('pill-sara').className = 'user-pill' + (u === 'سارا' ? ' active-sara' : '');
+        document.getElementById('settings-user').value = u;
+        document.getElementById('settings-currency').value = state.settings.currency;
+        document.getElementById('currency-toggle-btn').textContent = 'واحد: ' + (state.settings.currency === 'IRR' ? 'ریال' : 'تومان');
+      }
+
+      function updateSyncIndicators() {
+        const hasUrl = !!state.settings.syncUrl;
+        const tDot = document.getElementById('topbar-sync-dot');
+        const tTxt = document.getElementById('topbar-sync-text');
+        const pDot = document.getElementById('sync-panel-dot');
+        const pTxt = document.getElementById('sync-panel-text');
+        const lastEl = document.getElementById('last-sync-info');
+
+        if (hasUrl) {
+          tDot.className = 'dot ok'; tTxt.textContent = 'متصل به گوگل شیت';
+          pDot.className = 'dot ok'; pTxt.textContent = 'آدرس Web App ثبت شده';
+        } else {
+          tDot.className = 'dot warn'; tTxt.textContent = 'ذخیره‌سازی محلی';
+          pDot.className = 'dot warn'; pTxt.textContent = 'متصل نشده (ذخیره محلی)';
+        }
+        lastEl.textContent = state.settings.lastSyncedAt
+          ? 'آخرین همگام‌سازی: ' + formatDateTimeFa(state.settings.lastSyncedAt)
+          : 'آخرین همگام‌سازی: هنوز انجام نشده';
+      }
+
+      const VIEW_TITLES = {
+        dashboard: 'داشبورد ثروت',
+        transactions: 'مدیریت تراکنش‌ها',
+        statements: 'صورت‌های مالی',
+        audit: 'حسابرسی و مغایرت‌گیری',
+        sync: 'همگام‌سازی و تنظیمات'
+      };
+
+      function switchView(view) {
+        currentView = view;
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + view).classList.add('active');
+        document.querySelectorAll('.nav-item, .bnav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === view);
+        });
+        document.getElementById('topbar-title').textContent = VIEW_TITLES[view] || '';
+        renderAll();
+      }
+
+      function renderDashboard() {
+        const nw = computeNetWorth();
+        const totalIncome = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amountToman || 0), 0);
+        const totalExpense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amountToman || 0), 0);
+        const netSavings = totalIncome - totalExpense;
+        const savingsRate = totalIncome > 0 ? Math.round((netSavings / totalIncome) * 100) : 0;
+
+        document.getElementById('kpi-networth').textContent = formatMoney(nw.netWorth);
+        document.getElementById('hero-assets').textContent = formatMoney(nw.assets);
+        document.getElementById('hero-liabilities').textContent = formatMoney(nw.liabilities);
+        document.getElementById('kpi-income').textContent = formatMoney(totalIncome);
+        document.getElementById('kpi-expense').textContent = formatMoney(totalExpense);
+        document.getElementById('kpi-savings-rate').textContent = toFa(savingsRate) + '٪';
+
+        const accEl = document.getElementById('dash-accounts');
+        if (state.accounts.length === 0) {
+          accEl.innerHTML = '<div class="empty-state">هنوز حسابی تعریف نشده است.</div>';
+        } else {
+          accEl.innerHTML = state.accounts.map(a => {
+            const bal = getAccountBalance(a.id);
+            const isLiab = a.type === 'liability';
+            const ownerBadge = a.owner === 'امیررضا' ? 'badge-amir' : a.owner === 'سارا' ? 'badge-sara' : 'badge-shared';
+            const hasDisc = a.actualBalance !== null && a.actualBalance !== '' && Math.abs(Number(a.actualBalance) - bal) > 0;
+            return `<div class="acc-card">
+              <div class="acc-top">
+                <div>
+                  <div class="acc-name">${escapeHtml(a.name)}</div>
+                  ${a.digits ? `<span class="acc-digits">•••• ${escapeHtml(a.digits)}</span>` : `<span class="card-sub">${isLiab ? 'بدهی / وام' : a.type === 'investment' ? 'پس‌انداز / طلا' : 'حساب'}</span>`}
+                </div>
+                <span class="badge ${ownerBadge}">${escapeHtml(a.owner)}</span>
+              </div>
+              <div class="acc-bal ${isLiab ? 'text-expense' : ''}">${isLiab ? '−' : ''}${formatMoney(bal)}</div>
+              ${hasDisc ? '<span class="badge badge-warning">دارای مغایرت حسابرسی</span>' : ''}
+            </div>`;
+          }).join('');
+        }
+
+        const spouseEl = document.getElementById('spouse-breakdown');
+        const spouses = [
+          { name: 'امیررضا', color: 'var(--amir)', badge: 'badge-amir' },
+          { name: 'سارا', color: 'var(--sara)', badge: 'badge-sara' }
+        ];
+        spouseEl.innerHTML = spouses.map(sp => {
+          const inc = state.transactions.filter(t => t.type === 'income' && t.user === sp.name).reduce((s, t) => s + Number(t.amountToman || 0), 0);
+          const exp = state.transactions.filter(t => t.type === 'expense' && t.user === sp.name).reduce((s, t) => s + Number(t.amountToman || 0), 0);
+          const incPct = totalIncome > 0 ? Math.round((inc / totalIncome) * 100) : 0;
+          const expPct = totalExpense > 0 ? Math.round((exp / totalExpense) * 100) : 0;
+          const pending = state.transactions.filter(t => t.user === sp.name && t.status === 'pending').length;
+          return `<div class="spouse-row">
+            <div class="spouse-meta">
+              <span class="badge ${sp.badge}">${sp.name}</span>
+              <span class="card-sub">${toFa(pending)} در انتظار بررسی</span>
+            </div>
+            <div class="spouse-meta"><span>درآمد (${toFa(incPct)}٪)</span><strong class="text-income">${formatMoney(inc)}</strong></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${incPct}%; background:var(--income);"></div></div>
+            <div class="spouse-meta"><span>هزینه (${toFa(expPct)}٪)</span><strong class="text-expense">${formatMoney(exp)}</strong></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${expPct}%; background:${sp.color};"></div></div>
+          </div>`;
+        }).join('');
+
+        renderCharts();
+      }
+
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        const chartFont = "'Vazirmatn', 'Vazirmatn FD', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif";
+        Chart.defaults.font.family = chartFont;
+        Chart.defaults.font.weight = '500';
+        const isLight = state.settings.theme === 'light';
+        const textColor = isLight ? '#5F5647' : '#B9B2A3';
+        const gridColor = isLight ? 'rgba(154,116,24,0.12)' : 'rgba(212,175,55,0.10)';
+        const isIrr = state.settings.currency === 'IRR';
+        const mult = isIrr ? 10 : 1;
+
+        const monthMap = {};
+        for (const t of state.transactions) {
+          if (t.type !== 'income' && t.type !== 'expense') continue;
+          const m = (t.date || '').slice(0, 7);
+          if (!m) continue;
+          if (!monthMap[m]) monthMap[m] = { income: 0, expense: 0 };
+          monthMap[m][t.type] += Number(t.amountToman || 0) * mult;
+        }
+        const months = Object.keys(monthMap).sort();
+        const labels = months.map(formatJalaliMonth);
+        const incData = months.map(m => monthMap[m].income);
+        const expData = months.map(m => monthMap[m].expense);
+
+        const cfCanvas = document.getElementById('chart-cashflow');
+        if (cashflowChart) cashflowChart.destroy();
+        cashflowChart = new Chart(cfCanvas, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['بدون داده'],
+            datasets: [
+              { label: 'درآمد', data: incData.length ? incData : [0], backgroundColor: isLight ? '#9E7716' : '#D4AF37', borderRadius: 8 },
+              { label: 'هزینه', data: expData.length ? expData : [0], backgroundColor: isLight ? '#B22E44' : 'rgba(229, 107, 122, 0.85)', borderRadius: 8 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: textColor, font: { family: chartFont, size: 12, weight: '600' } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${toFa(Math.round(ctx.raw).toLocaleString('en-US'))} ${isIrr ? 'ریال' : 'تومان'}`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: textColor, font: { family: chartFont, size: 12 } }, grid: { display: false } },
+              y: {
+                ticks: { color: textColor, font: { family: chartFont, size: 11 }, callback: v => toFa((v / 1000000).toFixed(0)) + 'م' },
+                grid: { color: gridColor }
+              }
+            }
+          }
+        });
+
+        const catMap = {};
+        for (const t of state.transactions) {
+          if (t.type !== 'expense') continue;
+          catMap[t.category] = (catMap[t.category] || 0) + Number(t.amountToman || 0);
+        }
+        const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+        const palette = ['#D4AF37', '#34C78D', '#E56B7A', '#8BA4F6', '#6CC4E8', '#C792EA', '#B89328', '#E5C76B'];
+
+        const catCanvas = document.getElementById('chart-categories');
+        if (categoryChart) categoryChart.destroy();
+        categoryChart = new Chart(catCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: sortedCats.length ? sortedCats.map(x => x[0]) : ['بدون هزینه'],
+            datasets: [{
+              data: sortedCats.length ? sortedCats.map(x => x[1] * mult) : [1],
+              backgroundColor: sortedCats.length ? palette.slice(0, sortedCats.length) : [gridColor],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                enabled: sortedCats.length > 0,
+                callbacks: {
+                  label: ctx => `${ctx.label}: ${toFa(Math.round(ctx.raw).toLocaleString('en-US'))} ${isIrr ? 'ریال' : 'تومان'}`
+                }
+              }
+            }
+          }
+        });
+
+        const totalExp = sortedCats.reduce((s, x) => s + x[1], 0);
+        const legEl = document.getElementById('category-legend');
+        legEl.innerHTML = sortedCats.slice(0, 5).map(([cat, amt], i) => {
+          const pct = totalExp > 0 ? Math.round((amt / totalExp) * 100) : 0;
+          return `<div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="display:flex; align-items:center; gap:7px;">
+              <span style="width:10px; height:10px; border-radius:3px; background:${palette[i % palette.length]}; display:inline-block;"></span>
+              ${escapeHtml(cat)}
+            </span>
+            <span class="nowrap"><strong>${toFa(pct)}٪</strong> · ${formatMoney(amt, false)}</span>
+          </div>`;
+        }).join('') || '<div class="card-sub" style="text-align:center;">هزینه‌ای ثبت نشده است.</div>';
+      }
+
+      function populateAccountFilter() {
+        const sel = document.getElementById('tx-filter-account');
+        const prev = sel.value;
+        sel.innerHTML = '<option value="all">همه حساب‌ها</option>' +
+          state.accounts.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');
+        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      }
+
+      function getFilteredTransactions() {
+        const q = (document.getElementById('tx-search').value || '').trim().toLowerCase();
+        const type = document.getElementById('tx-filter-type').value;
+        const user = document.getElementById('tx-filter-user').value;
+        const status = document.getElementById('tx-filter-status').value;
+        const acc = document.getElementById('tx-filter-account').value;
+
+        return state.transactions.filter(t => {
+          if (type !== 'all' && t.type !== type) return false;
+          if (user !== 'all' && t.user !== user) return false;
+          if (status !== 'all' && t.status !== status) return false;
+          if (acc !== 'all' && t.accountId !== acc && t.toAccountId !== acc) return false;
+          if (q) {
+            const hay = `${t.description} ${t.category} ${t.amountToman} ${t.user} ${getAccountName(t.accountId)}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+      }
+
+      function renderTransactions() {
+        populateAccountFilter();
+        const list = getFilteredTransactions();
+        const tbody = document.getElementById('tx-tbody');
+        const cards = document.getElementById('tx-cards');
+        const empty = document.getElementById('tx-empty');
+
+        if (list.length === 0) {
+          tbody.innerHTML = ''; cards.innerHTML = ''; empty.style.display = 'block'; return;
+        }
+        empty.style.display = 'none';
+
+        const typeLabel = { income: 'درآمد', expense: 'هزینه', transfer: 'انتقال' };
+        const typeClass = { income: 'badge-income', expense: 'badge-expense', transfer: 'badge-transfer' };
+        const amtClass = { income: 'text-income', expense: 'text-expense', transfer: 'text-transfer' };
+        const amtPrefix = { income: '+', expense: '−', transfer: '⇄ ' };
+
+        tbody.innerHTML = list.map(t => {
+          const accText = t.type === 'transfer'
+            ? `${escapeHtml(getAccountName(t.accountId))} ← ${escapeHtml(getAccountName(t.toAccountId))}`
+            : escapeHtml(getAccountName(t.accountId));
+          const uBadge = t.user === 'امیررضا' ? 'badge-amir' : 'badge-sara';
+          const sBadge = t.status === 'verified' ? '<span class="badge badge-income">تایید شده</span>' : '<span class="badge badge-warning">در انتظار بررسی</span>';
+          return `<tr>
+            <td class="nowrap">${formatJalali(t.date)}</td>
+            <td><span class="badge ${typeClass[t.type]}">${typeLabel[t.type]}</span></td>
+            <td>${escapeHtml(t.category)}</td>
+            <td>${escapeHtml(t.description)}</td>
+            <td>${accText}</td>
+            <td class="nowrap ${amtClass[t.type]}">${amtPrefix[t.type]}${formatMoney(t.amountToman)}</td>
+            <td><span class="badge ${uBadge}">${escapeHtml(t.user)}</span></td>
+            <td>${sBadge}</td>
+            <td class="nowrap">
+              <button class="btn btn-sm" data-toggle-verify="${t.id}">${t.status === 'verified' ? 'لغو تایید' : 'تایید'}</button>
+              <button class="btn btn-sm" data-edit-tx="${t.id}">ویرایش</button>
+              <button class="btn btn-sm btn-danger" data-del-tx="${t.id}">حذف</button>
+            </td>
+          </tr>`;
+        }).join('');
+
+        cards.innerHTML = list.map(t => {
+          const accText = t.type === 'transfer'
+            ? `${escapeHtml(getAccountName(t.accountId))} ← ${escapeHtml(getAccountName(t.toAccountId))}`
+            : escapeHtml(getAccountName(t.accountId));
+          const uBadge = t.user === 'امیررضا' ? 'badge-amir' : 'badge-sara';
+          return `<div class="tx-card">
+            <div class="tx-card-top">
+              <div>
+                <div class="tx-card-title">${escapeHtml(t.description)}</div>
+                <div class="card-sub">${escapeHtml(t.category)} · ${formatJalali(t.date)}</div>
+              </div>
+              <div class="${amtClass[t.type]} nowrap" style="font-size:0.95rem;">${amtPrefix[t.type]}${formatMoney(t.amountToman)}</div>
+            </div>
+            <div class="tx-card-meta">
+              <span class="badge ${typeClass[t.type]}">${typeLabel[t.type]}</span>
+              <span class="badge ${uBadge}">${escapeHtml(t.user)}</span>
+              <span class="badge ${t.status === 'verified' ? 'badge-income' : 'badge-warning'}">${t.status === 'verified' ? 'تایید شده' : 'در انتظار بررسی'}</span>
+              <span>${accText}</span>
+            </div>
+            <div class="tx-card-actions">
+              <button class="btn btn-sm" data-toggle-verify="${t.id}">${t.status === 'verified' ? 'بررسی مجدد' : 'تایید'}</button>
+              <button class="btn btn-sm" data-edit-tx="${t.id}">ویرایش</button>
+              <button class="btn btn-sm btn-danger" data-del-tx="${t.id}">حذف</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function populateStmtPeriods() {
+        const sel = document.getElementById('stmt-period');
+        const prev = sel.value;
+        const months = [...new Set(state.transactions.map(t => (t.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+        sel.innerHTML = '<option value="all">کل دوره</option>' +
+          months.map(m => `<option value="${m}">${formatJalaliMonth(m)}</option>`).join('');
+        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      }
+
+      function renderStatements() {
+        populateStmtPeriods();
+        const period = document.getElementById('stmt-period').value;
+        const container = document.getElementById('stmt-content');
+        const txs = period === 'all' ? state.transactions : state.transactions.filter(t => (t.date || '').startsWith(period));
+        const periodLabel = period === 'all' ? 'کل دوره ثبت‌شده' : formatJalaliMonth(period);
+
+        if (currentStmt === 'balance') {
+          const nw = computeNetWorth();
+          const assetAccs = state.accounts.filter(a => a.type !== 'liability');
+          const liabAccs = state.accounts.filter(a => a.type === 'liability');
+          container.innerHTML = `
+            <div class="card-header">
+              <div>
+                <div class="card-title">ترازنامه شخصی (Balance Sheet)</div>
+                <div class="card-sub">وضعیت دارایی‌ها، بدهی‌ها و خالص دارایی امیررضا و سارا — تا امروز</div>
+              </div>
+              <span class="badge badge-shared">دارایی‌ها = بدهی‌ها + خالص دارایی</span>
+            </div>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div class="stmt-section">
+                <div class="stmt-section-title"><span>دارایی‌ها (Assets)</span><span>${formatMoney(nw.assets)}</span></div>
+                ${assetAccs.map(a => `<div class="stmt-row"><span>${escapeHtml(a.name)} <span class="card-sub">(${escapeHtml(a.owner)})</span></span><strong>${formatMoney(getAccountBalance(a.id))}</strong></div>`).join('') || '<div class="empty-state">دارایی ثبت نشده است.</div>'}
+                <div class="stmt-total"><span>جمع کل دارایی‌ها</span><span>${formatMoney(nw.assets)}</span></div>
+              </div>
+              <div>
+                <div class="stmt-section">
+                  <div class="stmt-section-title"><span>بدهی‌ها (Liabilities)</span><span>${formatMoney(nw.liabilities)}</span></div>
+                  ${liabAccs.map(a => `<div class="stmt-row"><span>${escapeHtml(a.name)}</span><strong class="text-expense">${formatMoney(getAccountBalance(a.id))}</strong></div>`).join('') || '<div class="stmt-row"><span class="text-muted">بدهی فعالی ثبت نشده است</span><strong>۰</strong></div>'}
+                </div>
+                <div class="stmt-section">
+                  <div class="stmt-section-title"><span>حقوق صاحبان سرمایه / خالص دارایی</span><span>${formatMoney(nw.netWorth)}</span></div>
+                  <div class="stmt-row"><span>خالص دارایی (دارایی منهای بدهی)</span><strong class="text-income">${formatMoney(nw.netWorth)}</strong></div>
+                  <div class="stmt-total"><span>جمع بدهی‌ها و خالص دارایی</span><span>${formatMoney(nw.liabilities + nw.netWorth)}</span></div>
+                </div>
+              </div>
+            </div>`;
+        } else if (currentStmt === 'pnl') {
+          const incMap = {}, expMap = {};
+          let totInc = 0, totExp = 0;
+          for (const t of txs) {
+            const amt = Number(t.amountToman || 0);
+            if (t.type === 'income') { incMap[t.category] = (incMap[t.category] || 0) + amt; totInc += amt; }
+            if (t.type === 'expense') { expMap[t.category] = (expMap[t.category] || 0) + amt; totExp += amt; }
+          }
+          const net = totInc - totExp;
+          const sr = totInc > 0 ? Math.round((net / totInc) * 100) : 0;
+          container.innerHTML = `
+            <div class="card-header">
+              <div>
+                <div class="card-title">صورت سود و زیان (Income Statement)</div>
+                <div class="card-sub">دوره: ${periodLabel}</div>
+              </div>
+              <span class="badge ${net >= 0 ? 'badge-income' : 'badge-expense'}">نرخ پس‌انداز: ${toFa(sr)}٪</span>
+            </div>
+            <div class="stmt-section">
+              <div class="stmt-section-title"><span>درآمدها</span><span class="text-income">${formatMoney(totInc)}</span></div>
+              ${Object.entries(incMap).map(([k, v]) => `<div class="stmt-row"><span>${escapeHtml(k)}</span><strong class="text-income">${formatMoney(v)}</strong></div>`).join('') || '<div class="stmt-row text-muted">درآمدی در این دوره ثبت نشده است.</div>'}
+            </div>
+            <div class="stmt-section">
+              <div class="stmt-section-title"><span>هزینه‌ها</span><span class="text-expense">${formatMoney(totExp)}</span></div>
+              ${Object.entries(expMap).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="stmt-row"><span>${escapeHtml(k)}</span><strong class="text-expense">${formatMoney(v)}</strong></div>`).join('') || '<div class="stmt-row text-muted">هزینه‌ای در این دوره ثبت نشده است.</div>'}
+            </div>
+            <div class="stmt-total" style="${net < 0 ? 'background:var(--expense-soft);color:var(--expense);border-color:var(--expense);' : ''}">
+              <span>${net >= 0 ? 'مازاد (سود خالص) دوره' : 'کسری (زیان خالص) دوره'}</span>
+              <span>${formatMoney(net)}</span>
+            </div>`;
+        } else {
+          let opIn = 0, opOut = 0, invIn = 0, invOut = 0, finOut = 0;
+          for (const t of txs) {
+            const amt = Number(t.amountToman || 0);
+            if (t.type === 'income') { if (INVESTMENT_CATS.includes(t.category)) invIn += amt; else opIn += amt; }
+            else if (t.type === 'expense') {
+              if (INVESTMENT_CATS.includes(t.category)) invOut += amt;
+              else if (FINANCING_CATS.includes(t.category)) finOut += amt;
+              else opOut += amt;
+            }
+          }
+          const opNet = opIn - opOut, invNet = invIn - invOut, finNet = -finOut;
+          container.innerHTML = `
+            <div class="card-header">
+              <div>
+                <div class="card-title">صورت جریان نقدی (Cash Flow Statement)</div>
+                <div class="card-sub">دوره: ${periodLabel} (انتقالات داخلی خنثی می‌شوند)</div>
+              </div>
+            </div>
+            <div class="stmt-section">
+              <div class="stmt-section-title"><span>۱. فعالیت‌های عملیاتی (جاری زندگی)</span><span>${formatMoney(opNet)}</span></div>
+              <div class="stmt-row"><span>ورودی نقدی (حقوق و درآمدهای جاری)</span><strong class="text-income">+${formatMoney(opIn)}</strong></div>
+              <div class="stmt-row"><span>خروجی نقدی (مخارج روزمره و قبوض)</span><strong class="text-expense">−${formatMoney(opOut)}</strong></div>
+            </div>
+            <div class="stmt-section">
+              <div class="stmt-section-title"><span>۲. فعالیت‌های سرمایه‌گذاری</span><span>${formatMoney(invNet)}</span></div>
+              <div class="stmt-row"><span>سود و دریافتی سرمایه‌گذاری</span><strong class="text-income">+${formatMoney(invIn)}</strong></div>
+              <div class="stmt-row"><span>خرید طلا، ارز و پس‌انداز بلندمدت</span><strong class="text-expense">−${formatMoney(invOut)}</strong></div>
+            </div>
+            <div class="stmt-section">
+              <div class="stmt-section-title"><span>۳. فعالیت‌های تامین مالی</span><span>${formatMoney(finNet)}</span></div>
+              <div class="stmt-row"><span>بازپرداخت اقساط و وام‌ها</span><strong class="text-expense">−${formatMoney(finOut)}</strong></div>
+            </div>
+            <div class="stmt-total"><span>خالص تغییر وجه نقد در دوره</span><span>${formatMoney(opNet + invNet + finNet)}</span></div>`;
+        }
+      }
+
+      function renderAudit() {
+        const tbody = document.getElementById('reconcile-tbody');
+        const typeLabel = { bank: 'حساب بانکی', cash: 'وجه نقد', investment: 'سرمایه‌گذاری', liability: 'بدهی / وام' };
+
+        tbody.innerHTML = state.accounts.map(a => {
+          const book = getAccountBalance(a.id);
+          const actual = a.actualBalance !== null && a.actualBalance !== '' ? Number(a.actualBalance) : null;
+          const diff = actual === null ? null : actual - book;
+          let statusBadge = '<span class="badge badge-muted">بررسی نشده</span>';
+          if (diff !== null) {
+            statusBadge = diff === 0 ? '<span class="badge badge-income">مطابق ✓</span>' : `<span class="badge badge-warning">مغایرت: ${formatMoney(diff)}</span>`;
+          }
+          return `<tr>
+            <td><strong>${escapeHtml(a.name)}</strong>${a.digits ? `<div class="acc-digits">•••• ${escapeHtml(a.digits)}</div>` : ''}</td>
+            <td><span class="badge badge-muted">${typeLabel[a.type] || a.type}</span> <span class="badge ${a.owner === 'امیررضا' ? 'badge-amir' : a.owner === 'سارا' ? 'badge-sara' : 'badge-shared'}">${escapeHtml(a.owner)}</span></td>
+            <td class="nowrap"><strong>${formatMoney(book)}</strong></td>
+            <td><input type="number" step="any" class="input" style="width:150px;" data-actual-input="${a.id}" value="${actual !== null ? actual : ''}" placeholder="مانده واقعی (تومان)" /></td>
+            <td class="nowrap ${diff && diff !== 0 ? 'text-expense' : 'text-income'}">${diff === null ? '—' : formatMoney(diff)}</td>
+            <td>${statusBadge}</td>
+            <td class="nowrap">
+              <button class="btn btn-sm btn-primary" data-reconcile-save="${a.id}">ثبت حسابرسی</button>
+              ${diff && diff !== 0 ? `<button class="btn btn-sm" data-adjust-acc="${a.id}" data-adjust-diff="${diff}">ثبت تعدیل</button>` : ''}
+              <button class="btn btn-sm" data-edit-acc="${a.id}">ویرایش</button>
+              <button class="btn btn-sm btn-danger" data-del-acc="${a.id}">حذف</button>
+            </td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="7" class="empty-state">حسابی ثبت نشده است.</td></tr>';
+
+        const q = (document.getElementById('log-search').value || '').trim().toLowerCase();
+        const uFilter = document.getElementById('log-filter-user').value;
+        const aFilter = document.getElementById('log-filter-action').value;
+        const actionLabels = { create: 'ثبت جدید', edit: 'ویرایش', delete: 'حذف', verify: 'تایید/بررسی', reconcile: 'مغایرت‌گیری', sync: 'همگام‌سازی', system: 'سیستم' };
+
+        const logs = state.auditLog.filter(l => {
+          if (uFilter !== 'all' && l.user !== uFilter) return false;
+          if (aFilter !== 'all' && l.action !== aFilter) return false;
+          if (q && !(`${l.details} ${l.user} ${actionLabels[l.action] || l.action}`).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const logTbody = document.getElementById('audit-log-tbody');
+        const logEmpty = document.getElementById('log-empty');
+        if (!logs.length) { logTbody.innerHTML = ''; logEmpty.style.display = 'block'; }
+        else {
+          logEmpty.style.display = 'none';
+          logTbody.innerHTML = logs.map(l => {
+            const uCls = l.user === 'امیررضا' ? 'badge-amir' : l.user === 'سارا' ? 'badge-sara' : 'badge-muted';
+            return `<tr>
+              <td class="nowrap">${formatDateTimeFa(l.timestamp)}</td>
+              <td><span class="badge ${uCls}">${escapeHtml(l.user)}</span></td>
+              <td><span class="badge badge-muted">${actionLabels[l.action] || l.action}</span></td>
+              <td>${escapeHtml(l.details)}</td>
+            </tr>`;
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        applyTheme();
+        updateUserPills();
+        updateSyncIndicators();
+        document.getElementById('sample-banner').style.display = state.isSampleData ? 'flex' : 'none';
+        const pendingCount = state.transactions.filter(t => t.status === 'pending').length;
+        const pBadge = document.getElementById('nav-pending-badge');
+        pBadge.textContent = toFa(pendingCount);
+        pBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+        document.getElementById('sync-url-input').value = state.settings.syncUrl || '';
+        document.getElementById('sync-token-input').value = state.settings.syncToken || '';
+        if (currentView === 'dashboard') renderDashboard();
+        if (currentView === 'transactions') renderTransactions();
+        if (currentView === 'statements') renderStatements();
+        if (currentView === 'audit') renderAudit();
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      function askConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        pendingConfirmAction = onConfirm;
+        openModal('confirm-modal');
+      }
+
+      function setTxTypeUI(type) {
+        currentTxType = type;
+        document.querySelectorAll('.type-btn').forEach(btn => {
+          btn.className = 'type-btn';
+          if (btn.dataset.txType === type) btn.classList.add('active-' + type);
+        });
+        document.getElementById('tx-category').innerHTML = (CATEGORIES[type] || []).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        const toGroup = document.getElementById('tx-to-account-group');
+        const fromLabel = document.getElementById('tx-account-label');
+        if (type === 'transfer') { toGroup.style.display = 'flex'; fromLabel.textContent = 'حساب مبدا'; }
+        else { toGroup.style.display = 'none'; fromLabel.textContent = 'حساب / کارت'; }
+      }
+
+      function updateTxAmountPreview() {
+        const raw = Number(document.getElementById('tx-amount').value) || 0;
+        const cur = document.getElementById('tx-currency').value;
+        const toman = cur === 'IRR' ? raw / 10 : raw;
+        document.getElementById('tx-amount-preview').textContent = cur === 'IRR'
+          ? `${toFa(Math.round(raw).toLocaleString('en-US'))} ریال (معادل ${toFa(Math.round(toman).toLocaleString('en-US'))} تومان)`
+          : `${toFa(Math.round(toman).toLocaleString('en-US'))} تومان`;
+      }
+
+      function openTxModal(tx = null) {
+        if (state.accounts.length === 0) {
+          showToast('ابتدا حداقل یک حساب در بخش حسابرسی اضافه کنید.', 'error');
+          switchView('audit'); openAccModal(); return;
+        }
+        const accOpts = state.accounts.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');
+        document.getElementById('tx-account').innerHTML = accOpts;
+        document.getElementById('tx-to-account').innerHTML = accOpts;
+        if (tx) {
+          document.getElementById('tx-modal-title').textContent = 'ویرایش تراکنش';
+          document.getElementById('tx-id').value = tx.id;
+          setTxTypeUI(tx.type);
+          document.getElementById('tx-amount').value = tx.amount;
+          document.getElementById('tx-currency').value = tx.currency || 'IRT';
+          document.getElementById('tx-date').value = tx.date;
+          document.getElementById('tx-category').value = tx.category;
+          document.getElementById('tx-account').value = tx.accountId;
+          if (tx.toAccountId) document.getElementById('tx-to-account').value = tx.toAccountId;
+          document.getElementById('tx-user').value = tx.user;
+          document.getElementById('tx-status').value = tx.status;
+          document.getElementById('tx-desc').value = tx.description;
+        } else {
+          document.getElementById('tx-modal-title').textContent = 'ثبت تراکنش جدید';
+          document.getElementById('tx-id').value = '';
+          setTxTypeUI('expense');
+          document.getElementById('tx-amount').value = '';
+          document.getElementById('tx-currency').value = state.settings.currency;
+          document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
+          document.getElementById('tx-user').value = state.settings.activeUser;
+          document.getElementById('tx-status').value = 'verified';
+          document.getElementById('tx-desc').value = '';
+          if (state.accounts.length > 1) document.getElementById('tx-to-account').selectedIndex = 1;
+        }
+        updateTxAmountPreview();
+        openModal('tx-modal');
+      }
+
+      function openAccModal(acc = null) {
+        if (acc) {
+          document.getElementById('acc-modal-title').textContent = 'ویرایش حساب';
+          document.getElementById('acc-id').value = acc.id;
+          document.getElementById('acc-name').value = acc.name;
+          document.getElementById('acc-type').value = acc.type;
+          document.getElementById('acc-owner').value = acc.owner;
+          document.getElementById('acc-digits').value = acc.digits || '';
+          document.getElementById('acc-opening').value = acc.openingBalance || 0;
+        } else {
+          document.getElementById('acc-modal-title').textContent = 'افزودن حساب جدید';
+          document.getElementById('acc-id').value = '';
+          document.getElementById('acc-name').value = '';
+          document.getElementById('acc-type').value = 'bank';
+          document.getElementById('acc-owner').value = 'مشترک';
+          document.getElementById('acc-digits').value = '';
+          document.getElementById('acc-opening').value = '0';
+        }
+        openModal('acc-modal');
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportJson() {
+        downloadFile(`amirreza-sara-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+        showToast('فایل پشتیبان JSON دانلود شد.', 'success');
+      }
+
+      function exportCsv() {
+        const headers = ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status'];
+        const csvRows = [headers.join(',')];
+        for (const t of state.transactions) csvRows.push(headers.map(h => `"${String(t[h] ?? '').replace(/"/g, '""')}"`).join(','));
+        downloadFile(`amirreza-sara-transactions-${new Date().toISOString().slice(0, 10)}.csv`, '\uFEFF' + csvRows.join('\r\n'), 'text/csv;charset=utf-8');
+        showToast('فایل CSV آماده باز شدن در Excel و Google Sheets دانلود شد.', 'success');
+      }
+
+      function parseCsvLine(line) {
+        const res = []; let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = !inQ;
+          else if (ch === ',' && !inQ) { res.push(cur); cur = ''; }
+          else cur += ch;
+        }
+        res.push(cur); return res;
+      }
+
+      async function syncPush() {
+        const url = (state.settings.syncUrl || '').trim();
+        if (!url) { showToast('ابتدا آدرس Web App گوگل شیت را در تنظیمات وارد کنید.', 'error'); switchView('sync'); return; }
+        if (!url.startsWith('https://')) { showToast('آدرس باید با https:// شروع شود.', 'error'); return; }
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ token: state.settings.syncToken || '', transactions: state.transactions, accounts: state.accounts, auditLog: state.auditLog })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            state.settings.lastSyncedAt = data.syncedAt || new Date().toISOString();
+            addAudit('sync', 'ارسال موفق داده‌ها به گوگل شیت (Push)');
+            saveState(); renderAll();
+            showToast('اطلاعات با موفقیت به گوگل شیت ارسال شد.', 'success');
+          } else showToast('پاسخ نامعتبر از اسکریپت گوگل: ' + (data?.error || 'خطا'), 'error');
+        } catch (err) {
+          showToast('اتصال برقرار نشد. آدرس اسکریپت، دسترسی Anyone یا اینترنت را بررسی کنید.', 'error');
+        }
+      }
+
+      async function syncPull(testOnly = false) {
+        const url = (state.settings.syncUrl || '').trim();
+        if (!url) { showToast('ابتدا آدرس Web App گوگل شیت را وارد کنید.', 'error'); return; }
+        if (!url.startsWith('https://')) { showToast('آدرس باید با https:// شروع شود.', 'error'); return; }
+        try {
+          const q = state.settings.syncToken ? `?token=${encodeURIComponent(state.settings.syncToken)}` : '';
+          const res = await fetch(url + q);
+          const json = await res.json();
+          if (json && json.ok && json.data) {
+            if (testOnly) { showToast('اتصال به گوگل شیت موفق بود ✓', 'success'); return; }
+            if (Array.isArray(json.data.accounts) && json.data.accounts.length) {
+              state.accounts = json.data.accounts.map(a => ({ ...a, openingBalance: Number(a.openingBalance) || 0, actualBalance: a.actualBalance === '' || a.actualBalance === null ? null : Number(a.actualBalance) }));
+            }
+            if (Array.isArray(json.data.transactions)) {
+              state.transactions = json.data.transactions.map(t => ({ ...t, amount: Number(t.amount) || 0, amountToman: Number(t.amountToman) || Number(t.amount) || 0, date: String(t.date || '').slice(0, 10) }));
+            }
+            if (Array.isArray(json.data.auditLog)) state.auditLog = json.data.auditLog;
+            state.isSampleData = false;
+            state.settings.lastSyncedAt = json.syncedAt || new Date().toISOString();
+            addAudit('sync', 'دریافت موفق داده‌ها از گوگل شیت (Pull)');
+            saveState(); renderAll();
+            showToast('آخرین اطلاعات مشترک از گوگل شیت دریافت شد.', 'success');
+          } else showToast('خطا در دریافت داده: ' + (json?.error || 'Unauthorized'), 'error');
+        } catch (err) {
+          showToast('اتصال برقرار نشد. از فعال بودن HTTPS و دسترسی Anyone مطمئن شوید.', 'error');
+        }
+      }
+
+      function clearAllData() {
+        askConfirm('پاک کردن داده‌های نمونه', 'آیا مطمئن هستید که تمام تراکنش‌ها، حساب‌ها و لاگ‌های فعلی پاک شوند تا از صفر شروع کنید؟ پیشنهاد می‌شود قبل از پاک کردن یک نسخه پشتیبان JSON دانلود کنید.', () => {
+          state.accounts = []; state.transactions = [];
+          state.auditLog = [{ id: uid('log'), timestamp: new Date().toISOString(), user: state.settings.activeUser, action: 'system', details: 'پاکسازی کامل داده‌های نمونه و شروع استفاده واقعی' }];
+          state.isSampleData = false; saveState(); renderAll();
+          showToast('داده‌های نمونه پاک شدند. حالا حساب‌ها و تراکنش‌های واقعی خود را ثبت کنید.', 'success');
+        });
+      }
+
+      function reloadSampleData() {
+        askConfirm('بارگذاری مجدد داده‌های نمونه', 'داده‌های فعلی با داده‌های نمونه جایگزین می‌شوند. ادامه می‌دهید؟', () => {
+          const keptSettings = state.settings;
+          state = buildSampleData(); state.settings = keptSettings;
+          saveState(); renderAll();
+          showToast('داده‌های نمونه بارگذاری شدند.', 'success');
+        });
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
+        } else fallbackCopy(text, successMsg);
+      }
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(successMsg, 'success'); }
+        catch (e) { showToast('کپی خودکار انجام نشد؛ لطفاً متن را دستی کپی کنید.', 'error'); }
+        ta.remove();
+      }
+
+      function initEvents() {
+        document.getElementById('codegs-content').textContent = APPS_SCRIPT_CODE;
+        document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+        document.getElementById('dash-go-audit-btn').addEventListener('click', () => switchView('audit'));
+        document.querySelectorAll('[data-set-user]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.settings.activeUser = btn.dataset.setUser; saveState(); updateUserPills();
+            showToast(`کاربر فعال به «${state.settings.activeUser}» تغییر کرد.`, 'success');
+          });
+        });
+        document.getElementById('currency-toggle-btn').addEventListener('click', () => {
+          state.settings.currency = state.settings.currency === 'IRT' ? 'IRR' : 'IRT'; saveState(); renderAll();
+        });
+        const toggleTheme = () => { state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; saveState(); renderAll(); };
+        document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+        document.getElementById('mobile-theme-btn').addEventListener('click', toggleTheme);
+        const checkMobileBtn = () => { document.getElementById('mobile-theme-btn').style.display = window.innerWidth <= 820 ? 'inline-flex' : 'none'; };
+        checkMobileBtn(); window.addEventListener('resize', checkMobileBtn);
+
+        document.getElementById('new-tx-btn').addEventListener('click', () => openTxModal());
+        document.getElementById('quick-sync-btn').addEventListener('click', () => syncPush());
+        document.getElementById('new-acc-btn').addEventListener('click', () => openAccModal());
+        document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+        document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); }));
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+          closeModal('confirm-modal');
+          if (typeof pendingConfirmAction === 'function') { const fn = pendingConfirmAction; pendingConfirmAction = null; fn(); }
+        });
+
+        document.querySelectorAll('.type-btn').forEach(btn => btn.addEventListener('click', () => setTxTypeUI(btn.dataset.txType)));
+        document.getElementById('tx-amount').addEventListener('input', updateTxAmountPreview);
+        document.getElementById('tx-currency').addEventListener('change', updateTxAmountPreview);
+
+        document.getElementById('tx-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = document.getElementById('tx-id').value;
+          const amount = Number(document.getElementById('tx-amount').value);
+          const currency = document.getElementById('tx-currency').value;
+          const amountToman = currency === 'IRR' ? Math.round(amount / 10) : Math.round(amount);
+          const accountId = document.getElementById('tx-account').value;
+          const toAccountId = currentTxType === 'transfer' ? document.getElementById('tx-to-account').value : '';
+          if (currentTxType === 'transfer' && accountId === toAccountId) { showToast('حساب مبدا و مقصد نمی‌توانند یکسان باشند.', 'error'); return; }
+          const payload = {
+            id: id || uid('tx'), date: document.getElementById('tx-date').value, type: currentTxType,
+            amount, currency, amountToman, category: document.getElementById('tx-category').value,
+            accountId, toAccountId, description: document.getElementById('tx-desc').value.trim(),
+            user: document.getElementById('tx-user').value, status: document.getElementById('tx-status').value,
+            updatedAt: new Date().toISOString()
+          };
+          if (id) {
+            const idx = state.transactions.findIndex(t => t.id === id);
+            if (idx >= 0) {
+              const old = state.transactions[idx]; payload.createdAt = old.createdAt; state.transactions[idx] = payload;
+              addAudit('edit', `ویرایش «${payload.description}» (مبلغ قبلی: ${formatMoney(old.amountToman)} ← جدید: ${formatMoney(payload.amountToman)})`);
+              showToast('تراکنش ویرایش شد.', 'success');
+            }
+          } else {
+            payload.createdAt = new Date().toISOString(); state.transactions.push(payload);
+            addAudit('create', `ثبت ${currentTxType === 'income' ? 'درآمد' : currentTxType === 'expense' ? 'هزینه' : 'انتقال'} «${payload.description}» به مبلغ ${formatMoney(payload.amountToman)}`);
+            showToast('تراکنش جدید ثبت شد.', 'success');
+          }
+          saveState(); closeModal('tx-modal'); renderAll();
+        });
+
+        document.getElementById('acc-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = document.getElementById('acc-id').value;
+          const payload = {
+            id: id || uid('acc'), name: document.getElementById('acc-name').value.trim(),
+            type: document.getElementById('acc-type').value, owner: document.getElementById('acc-owner').value,
+            digits: document.getElementById('acc-digits').value.trim(), openingBalance: Number(document.getElementById('acc-opening').value) || 0,
+            actualBalance: null, lastReconciled: ''
+          };
+          if (id) {
+            const idx = state.accounts.findIndex(a => a.id === id);
+            if (idx >= 0) {
+              payload.actualBalance = state.accounts[idx].actualBalance; payload.lastReconciled = state.accounts[idx].lastReconciled;
+              state.accounts[idx] = payload; addAudit('edit', `ویرایش حساب «${payload.name}»`); showToast('حساب به‌روزرسانی شد.', 'success');
+            }
+          } else {
+            state.accounts.push(payload); addAudit('create', `ایجاد حساب جدید «${payload.name}» با مانده اولیه ${formatMoney(payload.openingBalance)}`); showToast('حساب جدید اضافه شد.', 'success');
+          }
+          saveState(); closeModal('acc-modal'); renderAll();
+        });
+
+        document.getElementById('view-transactions').addEventListener('click', e => {
+          const verifyBtn = e.target.closest('[data-toggle-verify]');
+          if (verifyBtn) {
+            const tx = state.transactions.find(t => t.id === verifyBtn.dataset.toggleVerify);
+            if (tx) {
+              tx.status = tx.status === 'verified' ? 'pending' : 'verified'; tx.updatedAt = new Date().toISOString();
+              addAudit('verify', `تغییر وضعیت «${tx.description}» به ${tx.status === 'verified' ? 'تایید شده' : 'در انتظار بررسی'}`);
+              saveState(); renderAll(); showToast(tx.status === 'verified' ? 'تراکنش تایید شد.' : 'تراکنش به حالت در انتظار بررسی برگشت.', 'success');
+            }
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-tx]');
+          if (editBtn) { const tx = state.transactions.find(t => t.id === editBtn.dataset.editTx); if (tx) openTxModal(tx); return; }
+          const delBtn = e.target.closest('[data-del-tx]');
+          if (delBtn) {
+            const tx = state.transactions.find(t => t.id === delBtn.dataset.delTx);
+            if (tx) {
+              askConfirm('حذف تراکنش', `آیا از حذف «${tx.description}» به مبلغ ${formatMoney(tx.amountToman)} مطمئن هستید؟`, () => {
+                state.transactions = state.transactions.filter(x => x.id !== tx.id);
+                addAudit('delete', `حذف تراکنش «${tx.description}» به مبلغ ${formatMoney(tx.amountToman)}`);
+                saveState(); renderAll(); showToast('تراکنش حذف شد.', 'success');
+              });
+            }
+          }
+        });
+
+        ['tx-search', 'tx-filter-type', 'tx-filter-user', 'tx-filter-status', 'tx-filter-account'].forEach(id => {
+          document.getElementById(id).addEventListener('input', renderTransactions);
+          document.getElementById(id).addEventListener('change', renderTransactions);
+        });
+
+        document.querySelectorAll('[data-stmt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentStmt = btn.dataset.stmt;
+            document.querySelectorAll('[data-stmt]').forEach(b => b.classList.toggle('active', b === btn));
+            renderStatements();
+          });
+        });
+        document.getElementById('stmt-period').addEventListener('change', renderStatements);
+        document.getElementById('print-stmt-btn').addEventListener('click', () => window.print());
+
+        document.querySelectorAll('[data-audit-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentAuditTab = btn.dataset.auditTab;
+            document.querySelectorAll('[data-audit-tab]').forEach(b => b.classList.toggle('active', b === btn));
+            document.getElementById('audit-tab-reconcile').style.display = currentAuditTab === 'reconcile' ? 'block' : 'none';
+            document.getElementById('audit-tab-log').style.display = currentAuditTab === 'log' ? 'block' : 'none';
+          });
+        });
+
+        document.getElementById('view-audit').addEventListener('click', e => {
+          const recBtn = e.target.closest('[data-reconcile-save]');
+          if (recBtn) {
+            const accId = recBtn.dataset.reconcileSave;
+            const inp = document.querySelector(`[data-actual-input="${accId}"]`);
+            const acc = state.accounts.find(a => a.id === accId);
+            if (!acc || !inp) return;
+            if (inp.value === '') acc.actualBalance = null;
+            else {
+              acc.actualBalance = Number(inp.value); acc.lastReconciled = new Date().toISOString();
+              const diff = acc.actualBalance - getAccountBalance(accId);
+              addAudit('reconcile', `حسابرسی «${acc.name}»: مانده واقعی ${formatMoney(acc.actualBalance)} — مغایرت: ${formatMoney(diff)}`);
+            }
+            saveState(); renderAudit(); showToast('نتیجه مغایرت‌گیری ثبت شد.', 'success'); return;
+          }
+          const adjBtn = e.target.closest('[data-adjust-acc]');
+          if (adjBtn) {
+            const accId = adjBtn.dataset.adjustAcc, diff = Number(adjBtn.dataset.adjustDiff);
+            const acc = state.accounts.find(a => a.id === accId);
+            if (!acc || !diff) return;
+            state.transactions.push({
+              id: uid('tx'), date: new Date().toISOString().slice(0, 10), type: diff > 0 ? 'income' : 'expense',
+              amount: Math.abs(diff), currency: 'IRT', amountToman: Math.abs(diff), category: 'تعدیل مغایرت حسابرسی',
+              accountId: accId, toAccountId: '', description: `تراکنش تعدیل مغایرت حساب «${acc.name}»`,
+              user: state.settings.activeUser, status: 'verified', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+            });
+            addAudit('reconcile', `ثبت تعدیل خودکار ${formatMoney(diff)} برای رفع مغایرت «${acc.name}»`);
+            saveState(); renderAll(); showToast('تراکنش تعدیل ثبت شد و مانده‌ها مطابق شدند.', 'success'); return;
+          }
+          const editAcc = e.target.closest('[data-edit-acc]');
+          if (editAcc) { const acc = state.accounts.find(a => a.id === editAcc.dataset.editAcc); if (acc) openAccModal(acc); return; }
+          const delAcc = e.target.closest('[data-del-acc]');
+          if (delAcc) {
+            const acc = state.accounts.find(a => a.id === delAcc.dataset.delAcc);
+            if (acc) {
+              askConfirm('حذف حساب', `حساب «${acc.name}» حذف شود؟ (تراکنش‌های قبلی آن پاک نمی‌شوند.)`, () => {
+                state.accounts = state.accounts.filter(a => a.id !== acc.id);
+                addAudit('delete', `حذف حساب «${acc.name}»`);
+                saveState(); renderAll(); showToast('حساب حذف شد.', 'success');
+              });
+            }
+          }
+        });
+
+        ['log-search', 'log-filter-user', 'log-filter-action'].forEach(id => {
+          document.getElementById(id).addEventListener('input', renderAudit);
+          document.getElementById(id).addEventListener('change', renderAudit);
+        });
+
+        document.getElementById('settings-user').addEventListener('change', e => { state.settings.activeUser = e.target.value; saveState(); updateUserPills(); });
+        document.getElementById('settings-currency').addEventListener('change', e => { state.settings.currency = e.target.value; saveState(); renderAll(); });
+        document.getElementById('clear-sample-btn').addEventListener('click', clearAllData);
+        document.getElementById('clear-sample-banner-btn').addEventListener('click', clearAllData);
+        document.getElementById('load-sample-btn').addEventListener('click', reloadSampleData);
+        document.getElementById('export-json-btn').addEventListener('click', exportJson);
+        document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
+        document.getElementById('export-csv-top-btn').addEventListener('click', exportCsv);
+
+        document.getElementById('import-json-input').addEventListener('change', e => {
+          const file = e.target.files[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!Array.isArray(parsed.accounts) || !Array.isArray(parsed.transactions)) throw new Error('bad');
+              askConfirm('بازیابی پشتیبان JSON', 'داده‌های فعلی با فایل انتخاب‌شده جایگزین می‌شوند. ادامه می‌دهید؟', () => {
+                state = parsed;
+                state.settings = Object.assign({ activeUser: 'امیررضا', currency: 'IRT', theme: 'dark', syncUrl: '', syncToken: '', lastSyncedAt: '' }, parsed.settings || {});
+                addAudit('system', 'بازیابی موفق اطلاعات از فایل پشتیبان JSON');
+                saveState(); renderAll(); showToast('پشتیبان با موفقیت بازیابی شد.', 'success');
+              });
+            } catch (err) { showToast('فرمت فایل JSON معتبر نیست.', 'error'); }
+          };
+          reader.readAsText(file); e.target.value = '';
+        });
+
+        document.getElementById('import-csv-input').addEventListener('change', e => {
+          const file = e.target.files[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const text = String(reader.result).replace(/^\uFEFF/, '');
+              const lines = text.split(/\r?\n/).filter(Boolean);
+              if (lines.length < 2) throw new Error('empty');
+              const headers = parseCsvLine(lines[0]); let added = 0;
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i]); const row = {};
+                headers.forEach((h, idx) => row[h.trim()] = cols[idx] ?? '');
+                if (!row.description && !row.amount) continue;
+                const amt = Number(row.amount) || Number(row.amountToman) || 0;
+                const cur = row.currency === 'IRR' ? 'IRR' : 'IRT';
+                state.transactions.push({
+                  id: row.id || uid('tx'), date: (row.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
+                  type: ['income', 'expense', 'transfer'].includes(row.type) ? row.type : 'expense',
+                  amount: amt, currency: cur, amountToman: Number(row.amountToman) || (cur === 'IRR' ? Math.round(amt / 10) : Math.round(amt)),
+                  category: row.category || 'سایر هزینه‌ها', accountId: row.accountId || (state.accounts[0]?.id || ''),
+                  toAccountId: row.toAccountId || '', description: row.description || 'ورودی از CSV',
+                  user: row.user === 'سارا' ? 'سارا' : 'امیررضا', status: row.status === 'pending' ? 'pending' : 'verified',
+                  createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+                });
+                added++;
+              }
+              addAudit('system', `ورود ${toFa(added)} تراکنش از فایل CSV`);
+              saveState(); renderAll(); showToast(`${toFa(added)} تراکنش از فایل CSV اضافه شد.`, 'success');
+            } catch (err) { showToast('خطا در خواندن فایل CSV.', 'error'); }
+          };
+          reader.readAsText(file); e.target.value = '';
+        });
+
+        document.getElementById('save-sync-btn').addEventListener('click', () => {
+          state.settings.syncUrl = document.getElementById('sync-url-input').value.trim();
+          state.settings.syncToken = document.getElementById('sync-token-input').value.trim();
+          saveState(); updateSyncIndicators(); showToast('تنظیمات همگام‌سازی ذخیره شد.', 'success');
+        });
+        document.getElementById('test-sync-btn').addEventListener('click', () => {
+          state.settings.syncUrl = document.getElementById('sync-url-input').value.trim();
+          state.settings.syncToken = document.getElementById('sync-token-input').value.trim();
+          saveState(); syncPull(true);
+        });
+        document.getElementById('push-sync-btn').addEventListener('click', () => {
+          state.settings.syncUrl = document.getElementById('sync-url-input').value.trim();
+          state.settings.syncToken = document.getElementById('sync-token-input').value.trim();
+          saveState(); syncPush();
+        });
+        document.getElementById('pull-sync-btn').addEventListener('click', () => {
+          state.settings.syncUrl = document.getElementById('sync-url-input').value.trim();
+          state.settings.syncToken = document.getElementById('sync-token-input').value.trim();
+          saveState(); syncPull(false);
+        });
+        document.getElementById('copy-codegs-btn').addEventListener('click', () => copyText(APPS_SCRIPT_CODE, 'کد Code.gs کپی شد.'));
+      }
+
+      // PWA setup: uses external manifest.json & sw.js when hosted on HTTP/HTTPS, with inline fallback
+      function initPwa() {
+        try {
+          if (location.protocol === 'https:' || location.protocol === 'http:') {
+            const mLink = document.createElement('link');
+            mLink.rel = 'manifest';
+            mLink.href = './manifest.json';
+            document.head.appendChild(mLink);
+            if ('serviceWorker' in navigator) {
+              navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+          } else {
+            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0B0E13" stroke="#D4AF37" stroke-width="6"/><polygon points="96,34 158,96 96,158 34,96" fill="none" stroke="#D4AF37" stroke-width="5"/><path d="M68 122 L96 64 L124 122" fill="none" stroke="#F6F2EA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            const manifest = {
+              name: 'امیررضا و سارا - مدیریت مالی و حسابرسی',
+              short_name: 'امیررضا و سارا',
+              start_url: '.',
+              display: 'standalone',
+              background_color: '#0B0E13',
+              theme_color: '#0B0E13',
+              lang: 'fa-IR',
+              dir: 'rtl',
+              icons: [{ src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg), sizes: '192x192 512x512', type: 'image/svg+xml' }]
+            };
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+            document.head.appendChild(link);
+          }
+        } catch (e) {}
+      }
+
+      initPwa();
+      initEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
