@@ -1,5 +1,5 @@
-// Service Worker — آفلاین و کش اپلیکیشن امیررضا و سارا (لوگوی جدید A & S)
-const CACHE_NAME = 'amirreza-sara-finance-v5';
+// Service Worker — آفلاین و کش اپلیکیشن امیررضا و سارا (لوگوی A & S و لودر سه‌ثانیه‌ای)
+const CACHE_NAME = 'amirreza-sara-finance-v6';
 const ASSETS = [
   './',
   './index.html',
