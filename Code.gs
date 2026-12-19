@@ -1,24 +1,50 @@
-// Finance Sync v2 — set FINANCE_TOKEN in Project Settings > Script properties.
+// Finance Sync v3 — separately configure FINANCE_TOKEN_AMIR and FINANCE_TOKEN_SARA in Script properties.
 // Existing deployments must be redeployed with this version. Never put a real token in GitHub.
-const PROTOCOL = 2;
+const PROTOCOL = 3;
 const SHEETS = {
   Accounts: ['id','name','type','owner','digits','openingBalance','actualBalance','lastReconciled','openingDate','archived'],
-  Transactions: ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status','createdAt','updatedAt'],
+  Transactions: ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status','createdAt','updatedAt','recordedBy','lastEditedBy','verifiedBy','externalRef'],
   AuditLog: ['id','timestamp','user','action','details'],
   Budgets: ['id','month','category','limit'],
   Goals: ['id','name','target','saved','dueDate'],
   Schedules: ['id','name','kind','dueAmount','nextDate','interval','accountId','toAccountId','category','active'],
   Holdings: ['id','name','quantity','unit','unitPrice','updatedAt'],
-  Categories: ['id','name','type']
+  Categories: ['id','name','type'],
+  Receipts: ['id','txId','name','mime','size','sha256','createdAt']
 };
-const KEYS = {Accounts:'accounts',Transactions:'transactions',AuditLog:'auditLog',Budgets:'budgets',Goals:'goals',Schedules:'schedules',Holdings:'holdings',Categories:'categories'};
-const NUMERIC = new Set(['openingBalance','actualBalance','amount','amountToman','limit','target','saved','quantity','unitPrice','dueAmount']);
+const KEYS = {Accounts:'accounts',Transactions:'transactions',AuditLog:'auditLog',Budgets:'budgets',Goals:'goals',Schedules:'schedules',Holdings:'holdings',Categories:'categories',Receipts:'receipts'};
+const NUMERIC = new Set(['openingBalance','actualBalance','amount','amountToman','limit','target','saved','quantity','unitPrice','dueAmount','size']);
 function response(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
-function authorized(token) {
-  const secret = PropertiesService.getScriptProperties().getProperty('FINANCE_TOKEN');
-  if (!secret || secret.length < 24 || typeof token !== 'string' || token.length !== secret.length) return false;
-  let diff = 0; for (let i=0;i<secret.length;i++) diff |= secret.charCodeAt(i)^token.charCodeAt(i);
-  return diff === 0;
+function sameSecret(a,b){
+  if(!a||a.length<24||typeof b!=='string'||a.length!==b.length)return false;
+  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;
+}
+function authorizedActor(token) {
+  const p=PropertiesService.getScriptProperties();
+  const amir=p.getProperty('FINANCE_TOKEN_AMIR'),sara=p.getProperty('FINANCE_TOKEN_SARA');
+  if(!amir||!sara||amir===sara||amir.length<24||sara.length<24)return '';
+  if(sameSecret(amir,token))return 'امیررضا';
+  if(sameSecret(sara,token))return 'سارا';
+  return '';
+}
+function assertPrivateSheet(ss) {
+  const access=DriveApp.getFileById(ss.getId()).getSharingAccess();
+  if(access!==DriveApp.Access.PRIVATE)throw Error('Set spreadsheet General access to Restricted before syncing financial records.');
+}
+function serverEvent(ss,actor,action,details){
+  let sh=ss.getSheetByName('ServerEvents');
+  if(!sh){sh=ss.insertSheet('ServerEvents');sh.appendRow(['timestamp','actor','action','details']);}
+  sh.appendRow([new Date().toISOString(),safeCell(actor),safeCell(action),safeCell(details)]);
+}
+function stampTransactions(current,next,actor){
+  const existing=new Map(current.transactions.map(x=>[x.id,x]));
+  for(const t of next.transactions){
+    const old=existing.get(t.id);
+    const copy=x=>{const y={...x};delete y.recordedBy;delete y.lastEditedBy;delete y.verifiedBy;return JSON.stringify(y);};
+    t.recordedBy=old?old.recordedBy:actor;
+    t.lastEditedBy=!old||copy(t)!==copy(old)?actor:(old.lastEditedBy||'');
+    t.verifiedBy=t.status==='verified'?(old&&old.status==='verified'?(old.verifiedBy||''):actor):'';
+  }
 }
 function spreadsheet() {
   const id = PropertiesService.getScriptProperties().getProperty('FINANCE_SHEET_ID');
@@ -70,6 +96,8 @@ function validate(data,ss) {
   out.schedules.forEach(s=>{if(!s.name||!(s.dueAmount>0)||!acc.has(s.accountId)||!['income','expense','transfer'].includes(s.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(s.nextDate)||(s.kind==='transfer'&&(!acc.has(s.toAccountId)||s.toAccountId===s.accountId)))throw Error('Invalid schedule');});
   out.holdings.forEach(h=>{if(!h.name||!(h.quantity>0)||h.unitPrice<0)throw Error('Invalid holding');});
   out.categories.forEach(c=>{if(!c.name||!['income','expense','transfer'].includes(c.type))throw Error('Invalid category');});
+  const txIds=new Set(out.transactions.map(t=>t.id));
+  out.receipts.forEach(r=>{if(!txIds.has(r.txId)||!r.name||r.mime!=='image/jpeg'||!Number.isSafeInteger(r.size)||r.size<1||r.size>450000||!/^[a-f0-9]{64}$/.test(r.sha256)||!/^[-a-zA-Z0-9_:.]{1,150}$/.test(r.id))throw Error('Invalid receipt');});
   return out;
 }
 function safeCell(v) {
@@ -97,25 +125,85 @@ function backup(ss,data) {
   const versions=[...new Set(all.map(r=>r[0]+'|'+r[1]))];
   if(versions.length>5){const keep=new Set(versions.slice(-5));let count=0;while(count<all.length&&!keep.has(all[count][0]+'|'+all[count][1]))count++;if(count)sh.deleteRows(2,count);}
 }
-function doGet() {return response({ok:false,protocol:PROTOCOL,error:'Use authenticated POST.'});}
-function doPost(e) {
+function receiptFolder(){
+  const p=PropertiesService.getScriptProperties(),id=p.getProperty('FINANCE_RECEIPTS_FOLDER_ID');
+  let folder;
+  if(id)folder=DriveApp.getFolderById(id);
+  else {folder=DriveApp.createFolder('Amirreza-Sara Finance Receipts (Private)');p.setProperty('FINANCE_RECEIPTS_FOLDER_ID',folder.getId());}
+  if(folder.getSharingAccess()!==DriveApp.Access.PRIVATE)throw Error('Receipt folder must be Restricted.');
+  return folder;
+}
+function receiptFilename(id,sha){return 'receipt_'+id+'_'+sha+'.jpg';}
+function byteHash(bytes){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes).map(v=>(v&255).toString(16).padStart(2,'0')).join('');}
+function receiptFile(folder,id,sha){const files=folder.getFilesByName(receiptFilename(id,sha));return files.hasNext()?files.next():null;}
+function uploadReceipt(body,actor){
+  const id=String(body.id||''),sha=String(body.sha256||''),raw=String(body.base64||'');
+  if(!/^[-a-zA-Z0-9_:.]{1,150}$/.test(id)||!/^[a-f0-9]{64}$/.test(sha)||raw.length>605000)throw Error('Invalid receipt upload');
+  const bytes=Utilities.base64Decode(raw);
+  if(bytes.length<4||bytes.length>450000||(bytes[0]&255)!==255||(bytes[1]&255)!==216||(bytes[2]&255)!==255||byteHash(bytes)!==sha)throw Error('Invalid receipt image or checksum');
+  const folder=receiptFolder();
+  if(!receiptFile(folder,id,sha))folder.createFile(Utilities.newBlob(bytes,'image/jpeg',receiptFilename(id,sha)));
+  return {ok:true,protocol:PROTOCOL,actor,id,sha256:sha,size:bytes.length};
+}
+function fetchReceipt(ss,id,actor){
+  const item=readSheet(ss,'Receipts').find(r=>r.id===id);if(!item)throw Error('Receipt not found');
+  const file=receiptFile(receiptFolder(),item.id,item.sha256);if(!file)throw Error('Receipt file not found');
+  const bytes=file.getBlob().getBytes();
+  if(byteHash(bytes)!==item.sha256||bytes.length!==item.size)throw Error('Receipt checksum mismatch');
+  return {ok:true,protocol:PROTOCOL,actor,base64:Utilities.base64Encode(bytes),mime:'image/jpeg'};
+}
+function aiSummary(body,actor){
+  const p=PropertiesService.getScriptProperties(),key=p.getProperty('FINANCE_AI_API_KEY'),model=p.getProperty('FINANCE_AI_MODEL');
+  if(!key||!model)throw Error('Optional AI is not configured.');
+  if(body.consent!==true)throw Error('Explicit consent is required.');
+  const s=body.summary||{}, allowed=['income','expense','net','budgetLimit','budgetSpent','scheduled','goalTarget','goalSaved'];
+  const clean={};for(const k of allowed){const n=Number(s[k]);if(!Number.isFinite(n)||Math.abs(n)>1e15)throw Error('Invalid aggregate');clean[k]=n;}
+  const request={model,store:false,max_output_tokens:500,instructions:'Respond in Persian. Summarize these household budget aggregates in plain language. Identify uncertainties and practical bookkeeping improvements. Do not give investment advice, make guarantees, or infer missing facts. All amounts are Iranian toman.',input:JSON.stringify(clean)};
+  const result=UrlFetchApp.fetch('https://api.openai.com/v1/responses',{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+key},payload:JSON.stringify(request),muteHttpExceptions:true});
+  if(result.getResponseCode()<200||result.getResponseCode()>=300)throw Error('AI service returned '+result.getResponseCode());
+  const json=JSON.parse(result.getContentText()),text=(json.output||[]).flatMap(o=>o.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('\n');
+  return {ok:true,protocol:PROTOCOL,actor,text:text||'پاسخی دریافت نشد.'};
+}
+function doGet(){return response({ok:false,protocol:PROTOCOL,error:'Authenticated POST required.'});}
+function doPost(e){
   let lock;
-  try {
-    const body=JSON.parse(e.postData.contents||'{}');
-    if(!authorized(body.token))return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or FINANCE_TOKEN not configured'});
-    if(!['read','commit'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});
+  try{
+    const raw=e.postData.contents||'{}';
+    if(raw.length>12000000)return response({ok:false,protocol:PROTOCOL,error:'Request too large'});
+    const body=JSON.parse(raw),actor=authorizedActor(body.token);
+    if(!actor)return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or individual tokens not configured'});
+    if(!['login','read','commit','receiptUpload','receiptDownload','ai','selfTest'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});
+    const ss=spreadsheet();assertPrivateSheet(ss);
+    if(body.action==='login')return response({ok:true,protocol:PROTOCOL,actor,aiEnabled:!!(PropertiesService.getScriptProperties().getProperty('FINANCE_AI_API_KEY')&&PropertiesService.getScriptProperties().getProperty('FINANCE_AI_MODEL'))});
+    if(body.action==='ai')return response(aiSummary(body,actor));
     lock=LockService.getScriptLock();if(!lock.tryLock(15000))return response({ok:false,protocol:PROTOCOL,error:'Busy, retry later'});
-    const ss=spreadsheet(), current=readData(ss), rev=revision(current);
-    if(body.action==='read')return response({ok:true,protocol:PROTOCOL,revision:rev,syncedAt:new Date().toISOString(),data:current});
-    if(body.baseRevision!==rev)return response({ok:false,protocol:PROTOCOL,conflict:true,error:'Revision changed; read and merge first'});
+    if(body.action==='receiptUpload')return response(uploadReceipt(body,actor));
+    if(body.action==='receiptDownload')return response(fetchReceipt(ss,String(body.id||''),actor));
+    const current=readData(ss),rev=revision(current);
+    if(body.action==='selfTest'){
+      const sh=ss.getSheetByName('_FinanceSyncDiagnostics')||ss.insertSheet('_FinanceSyncDiagnostics');
+      if(sh.getLastRow()===0)sh.appendRow(['timestamp','actor','nonce','result']);
+      const nonce=Utilities.getUuid(), row=sh.getLastRow()+1;
+      sh.getRange(row,1,1,4).setValues([[new Date().toISOString(),actor,nonce,'test']]);
+      SpreadsheetApp.flush();
+      const verified=sh.getRange(row,3).getValue()===nonce;
+      sh.getRange(row,4).setValue(verified?'passed':'failed');
+      SpreadsheetApp.flush();
+      return response({ok:verified,protocol:PROTOCOL,actor,readVerified:true,writeVerified:verified,error:verified?'':'Diagnostic write failed'});
+    }
+    if(body.action==='read')return response({ok:true,protocol:PROTOCOL,actor,revision:rev,syncedAt:new Date().toISOString(),data:current});
+    if(body.baseRevision!==rev)return response({ok:false,protocol:PROTOCOL,actor,conflict:true,error:'Revision changed; read and merge first'});
     const next=validate(body.data,ss);
+    const oldReceipts=new Map(current.receipts.map(r=>[r.id,r.sha256]));
+    for(const r of next.receipts)if(oldReceipts.get(r.id)!==r.sha256&&!receiptFile(receiptFolder(),r.id,r.sha256))throw Error('Upload receipt image before committing metadata');
+    stampTransactions(current,next,actor);
     if(revision(next)!==rev){
       backup(ss,current);
-      try{writeData(ss,next);}
+      try{writeData(ss,next);serverEvent(ss,actor,'commit','Data committed; transactions '+next.transactions.length+', accounts '+next.accounts.length+', receipts '+next.receipts.length);SpreadsheetApp.flush();}
       catch(err){try{writeData(ss,current);}catch(rollbackError){return response({ok:false,protocol:PROTOCOL,error:'Write/rollback failed; recover FinanceBackup'});}throw err;}
     }
     const saved=readData(ss);
-    return response({ok:true,protocol:PROTOCOL,revision:revision(saved),syncedAt:new Date().toISOString(),data:saved});
-  } catch(err) {return response({ok:false,protocol:PROTOCOL,error:'Request failed: '+String(err.message||err)});}
-  finally {if(lock)try{lock.releaseLock();}catch(e){}}
+    return response({ok:true,protocol:PROTOCOL,actor,revision:revision(saved),syncedAt:new Date().toISOString(),data:saved});
+  }catch(err){return response({ok:false,protocol:PROTOCOL,error:'Request failed: '+String(err.message||err).slice(0,300)});}
+  finally{if(lock)try{lock.releaseLock();}catch(e){}}
 }

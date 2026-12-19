@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');global.window={};global.FinanceCore=require('../finance-core.js');require('../advanced.js');const A=window.FinanceAdvanced;
+const rows=A.parseStatement('تاریخ\tشرح\tمبلغ\tپیگیری\n۱۴۰۵/۰۹/۲۸\tخرید\t-۱۲۰۰۰۰\t1\n2026-12-19\tواریز\t500000\t2\n');
+const conf={accountId:'bank',date:'0',description:'1',amount:'2',reference:'3',mode:'signed',direction:'positive-income',currency:'IRR',user:'سارا'};
+const first=A.buildImport(rows,conf,[]);assert.equal(first.errors.length,0);assert.equal(first.output.length,2);assert.equal(first.output[0].amountToman,12000);assert.equal(first.output[0].date,'2026-12-19');assert.equal(first.output[1].type,'income');
+assert.equal(A.buildImport(rows,conf,first.output).duplicates,2);
+const split=A.buildImport(A.parseStatement('date,credit,debit\n2026-12-19,100,0\n2026-12-19,0,75'),{...conf,mode:'split',date:'0',credit:'1',debit:'2',description:'',reference:'',currency:'IRT'},[]);
+assert.equal(split.errors.length,0);assert.deepEqual(split.output.map(x=>[x.type,x.amount]),[['income',100],['expense',75]]);
+assert.equal(A.parseDate('2026-02-30'),'');assert.equal(A.buildImport([['date','amount'],['2026-99-01','100']],{...conf,amount:'1'},[]).errors.length,1);
+const validated=FinanceCore.validate({accounts:[{id:'bank',name:'bank',type:'bank',openingBalance:0}],transactions:first.output});assert.equal(validated.transactions.length,2);
+const receipt={id:'rec',txId:first.output[0].id,name:'image.jpg',mime:'image/jpeg',size:123,sha256:'a'.repeat(64),createdAt:new Date().toISOString()};
+assert.equal(FinanceCore.validate({...validated,receipts:[receipt]}).receipts.length,1);
+assert.throws(()=>FinanceCore.validate({...validated,receipts:[{...receipt,txId:'bad'}]}));assert.throws(()=>FinanceCore.validate({...validated,receipts:[{...receipt,sha256:'-'.repeat(64)}]}));
+console.log('Advanced tests passed');

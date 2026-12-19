@@ -1,8 +1,10 @@
 (function(){
 'use strict';
-const KEY='finance-sync-token';
+const KEY='finance-sync-token';let actor='',aiEnabled=false;
 function token(){try{return sessionStorage.getItem(KEY)||'';}catch(e){return '';}}
-function setToken(v){try{if(v)sessionStorage.setItem(KEY,v);else sessionStorage.removeItem(KEY);}catch(e){}}
+function setToken(v){if(v!==token()){actor='';aiEnabled=false;}try{if(v)sessionStorage.setItem(KEY,v);else sessionStorage.removeItem(KEY);}catch(e){}}
+function currentActor(){return actor;}
+function aiAvailable(){return aiEnabled;}
 function validURL(v){try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='script.google.com'&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(u.pathname)&&!u.search&&!u.hash&&!u.username&&!u.password;}catch(e){return false;}}
 function create(opts){
   let busy=false;
@@ -12,8 +14,9 @@ function create(opts){
     try{
       const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:secret,...extra}),signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'follow'});
       const result=await res.json();
-      if(result.protocol!==2)throw Error('نسخه قدیمی سرور؛ Code.gs جدید را دوباره Deploy کنید.');
+      if(result.protocol!==3)throw Error('نسخه قدیمی سرور؛ Code.gs جدید را دوباره Deploy کنید.');
       if(!result.ok){if(result.conflict){const e=Error('نسخه داده روی سرور تغییر کرده؛ دوباره تلاش کنید.');e.conflict=true;throw e;}throw Error(result.error||'پاسخ نامعتبر');}
+      if(result.actor){actor=result.actor;opts.actor?.(actor);if('aiEnabled' in result)aiEnabled=!!result.aiEnabled;}
       return result;
     }finally{clearTimeout(timer);}
   }
@@ -23,6 +26,16 @@ function create(opts){
     s.isSampleData=false;s.settings.lastSyncedAt=syncedAt||new Date().toISOString();
     opts.save();opts.render();
   };
+  async function call(action,extra={}){
+    const url=opts.getState().settings.syncUrl||'',secret=token();
+    if(!validURL(url)||secret.length<24)throw Error('ابتدا با رمز اختصاصی وارد شوید.');
+    return api(url,secret,action,extra);
+  }
+  async function login(){
+    try{await call('login');opts.status('idle');opts.toast('ورود امن به حساب '+actor+' انجام شد.','success');opts.render();return true;}
+    catch(e){actor='';opts.actor?.('');opts.status('error');opts.toast('ورود انجام نشد: '+e.message,'error');return false;}
+  }
+  function logout(){setToken('');actor='';aiEnabled=false;opts.actor?.('');opts.status('idle');opts.render();}
   async function sync(testOnly=false,automatic=false){
     if(busy)return;
     const s=opts.getState(),url=s.settings.syncUrl||'',secret=token();
@@ -32,8 +45,9 @@ function create(opts){
     buttonState(true);
     const notice=(status,msg)=>{opts.status(status);if(!automatic||status==='conflict')opts.toast(msg,status==='ok'?'success':'error');};
     try{
+      if(testOnly){await api(url,secret,'login');notice('ok','ورود امن به حساب '+actor+' موفق بود؛ داده‌ای ارسال نشده است.');opts.render();return;}
       const remote=await api(url,secret,'read'), data=C.validate(remote.data);
-      if(testOnly){notice('ok','اتصال امن برقرار شد؛ هنوز داده‌ای ارسال نشده است.');return;}
+
       if(opts.getState()!==s||s.settings.syncUrl!==url){notice('error','تنظیمات تغییر کرده‌اند. دوباره تلاش کنید.');return;}
       const local=C.validate(C.snapshot(s)), empty=C.KEYS.every(k=>data[k].length===0);
       if(s.isSampleData){
@@ -56,6 +70,15 @@ function create(opts){
         try{
           if(opts.getState()!==s||s.settings.syncUrl!==url||!C.eq(local,C.normalize(C.snapshot(s))))throw Error('داده‌های محلی در حال تغییر است؛ دوباره همگام‌سازی کنید.');
           const next=C.validate(merged.data);
+          if(next.receipts.length&&window.FinanceReceipts){
+            const before=new Map(data.receipts.map(r=>[r.id,r.sha256]));
+            for(const r of next.receipts)if(before.get(r.id)!==r.sha256){
+              const blob=await FinanceReceipts.getBlob(r.id);
+              if(!blob)throw Error('فایل رسید '+r.name+' روی این دستگاه موجود نیست.');
+              const base64=await FinanceReceipts.toBase64(blob);
+              await api(url,secret,'receiptUpload',{id:r.id,sha256:r.sha256,base64});
+            }
+          }
           const saved=C.eq(next,data)?remote:await api(url,secret,'commit',{baseRevision:remote.revision,data:next});
           const confirmed=C.validate(saved.data);
           if(opts.getState()!==s||s.settings.syncUrl!==url){notice('error','داده روی سرور ذخیره شد؛ تنظیمات دستگاه تغییر کرده است. دوباره دریافت کنید.');return;}
@@ -75,7 +98,7 @@ function create(opts){
     }catch(e){notice(e.conflict?'conflict':'error','همگام‌سازی انجام نشد: '+e.message);}
     finally{busy=false;buttonState(false);}
   }
-  return {sync};
+  return {sync,call,login,logout};
 }
-window.FinanceSync={create,token,setToken,validURL};
+window.FinanceSync={create,token,setToken,validURL,currentActor,aiAvailable};
 })();

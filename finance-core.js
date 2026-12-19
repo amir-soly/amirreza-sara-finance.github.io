@@ -5,7 +5,7 @@
   else root.FinanceCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   'use strict';
-  const KEYS = ['accounts','transactions','auditLog','budgets','goals','schedules','holdings','categories'];
+  const KEYS = ['accounts','transactions','auditLog','budgets','goals','schedules','holdings','categories','receipts'];
   const PERSIAN = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {year:'numeric',month:'2-digit',day:'2-digit',timeZone:'UTC'});
   const MONTH_NAMES = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
   const num = value => typeof value === 'number' ? value : Number(String(value ?? '').replace(/[۰-۹]/g, x=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[,٬\s]/g,''));
@@ -98,10 +98,10 @@
     for(const k of KEYS) s[k]=s[k].map(r=>{
       if(!r||typeof r!=='object'||Array.isArray(r))return r;
       const o={...r};
-      for(const f of ['amount','amountToman','openingBalance','actualBalance','limit','target','saved','quantity','unitPrice','dueAmount','remaining','day','principal','interest']){
+      for(const f of ['amount','amountToman','openingBalance','actualBalance','limit','target','saved','quantity','unitPrice','dueAmount','remaining','day','principal','interest','size']){
         if(f in o)o[f]=f==='actualBalance'&&(o[f]===''||o[f]==null)?null:finite(o[f]);
       }
-      if(k==='transactions'){o.toAccountId=String(o.toAccountId||'');o.date=String(o.date||'').slice(0,10);}
+      if(k==='transactions'){o.toAccountId=String(o.toAccountId||'');o.date=String(o.date||'').slice(0,10);for(const f of ['recordedBy','lastEditedBy','verifiedBy','externalRef'])o[f]=String(o[f]||'');}
       if(k==='accounts'){o.digits=String(o.digits||'');o.lastReconciled=String(o.lastReconciled||'');o.openingDate=String(o.openingDate||'');o.archived=o.archived===true||o.archived==='true';}
       if(k==='schedules')o.active=!(o.active===false||o.active==='false');
       return o;
@@ -110,7 +110,7 @@
   }
   function validate(data) {
     if(!data||!Array.isArray(data.transactions)||!Array.isArray(data.accounts))throw Error('ساختار داده معتبر نیست.');
-    for(const k of KEYS)for(const r of Array.isArray(data[k])?data[k]:[]){if(!r||typeof r!=='object')throw Error('ردیف نامعتبر');for(const f of ['amount','amountToman','openingBalance','actualBalance','limit','target','saved','quantity','unitPrice','dueAmount'])if(f in r&&!(f==='actualBalance'&&(r[f]==null||r[f]===''))&&!Number.isFinite(num(r[f])))throw Error('مقدار عددی نامعتبر');}
+    for(const k of KEYS)for(const r of Array.isArray(data[k])?data[k]:[]){if(!r||typeof r!=='object')throw Error('ردیف نامعتبر');for(const f of ['amount','amountToman','openingBalance','actualBalance','limit','target','saved','quantity','unitPrice','dueAmount','size'])if(f in r&&!(f==='actualBalance'&&(r[f]==null||r[f]===''))&&!Number.isFinite(num(r[f])))throw Error('مقدار عددی نامعتبر');}
     const s=normalize(data);
     for(const k of KEYS){
       const ids=new Set();
@@ -129,6 +129,8 @@
     for(const r of s.schedules)if(!(r.dueAmount>0)||!validDate(r.nextDate)||!ids.has(r.accountId)||!['expense','income','transfer'].includes(r.kind)||(r.kind==='transfer'&&(!ids.has(r.toAccountId)||r.toAccountId===r.accountId)))throw Error('برنامه پرداخت نامعتبر');
     for(const h of s.holdings)if(!(h.quantity>0)||h.unitPrice<0||!h.name)throw Error('دارایی نامعتبر');
     for(const c of s.categories)if(!['income','expense','transfer'].includes(c.type)||!String(c.name||'').trim())throw Error('دسته نامعتبر');
+    const txIds=new Set(s.transactions.map(t=>t.id));
+    for(const r of s.receipts)if(!txIds.has(r.txId)||!String(r.name||'').trim()||r.mime!=='image/jpeg'||!Number.isSafeInteger(r.size)||r.size<1||r.size>450000||!/^[a-f0-9]{64}$/.test(r.sha256))throw Error('رسید نامعتبر یا بدون تراکنش');
     return s;
   }
   function merge(base,local,remote) {
@@ -138,10 +140,12 @@
       const values=[];
       for(const id of new Set([...bm.keys(),...lm.keys(),...rm.keys()])){
         const b=bm.get(id),l=lm.get(id),r=rm.get(id);
+        const comparable=x=>{if(k!=='transactions'||!x)return x;const o={...x};delete o.recordedBy;delete o.lastEditedBy;delete o.verifiedBy;return o;};
+        const same=(a,b)=>eq(comparable(a),comparable(b));
         let choice;
-        if(eq(l,r))choice=l;
-        else if(eq(l,b))choice=r;
-        else if(eq(r,b))choice=l;
+        if(same(l,r))choice=r??l;
+        else if(same(l,b))choice=r;
+        else if(same(r,b))choice=l;
         else {conflicts.push({collection:k,id,local:l,remote:r});choice=l;}
         if(choice!==undefined)values.push(choice);
       }
@@ -149,7 +153,7 @@
     }
     return {data:result,conflicts};
   }
-  function parseCSV(text){
+  function parseCSV(text, delimiter=','){
     const rows=[];let row=[],field='',quoted=false;
     const s=String(text).replace(/^\uFEFF/,'');
     for(let i=0;i<s.length;i++){
@@ -157,7 +161,7 @@
       if(c==='"'){
         if(quoted&&s[i+1]==='"'){field+='"';i++;}
         else quoted=!quoted;
-      }else if(c===','&&!quoted){row.push(field);field='';}
+      }else if(c===delimiter&&!quoted){row.push(field);field='';}
       else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&s[i+1]==='\n')i++;row.push(field);if(row.some(Boolean))rows.push(row);row=[];field='';}
       else field+=c;
     }
