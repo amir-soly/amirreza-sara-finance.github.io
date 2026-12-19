@@ -17,7 +17,7 @@ function parseInvite(input){
 }
 function captureInvite(){
   const invite=parseInvite(location.href);
-  if(invite){history.replaceState(null,'',location.pathname+location.search);try{const old=pendingInvite();localStorage.setItem(PENDING,JSON.stringify({...invite,deviceToken:old&&old.secret===invite.secret?old.deviceToken:randomSecret()}));}catch(e){}}
+  if(invite){try{const old=pendingInvite();localStorage.setItem(PENDING,JSON.stringify({...invite,deviceToken:old&&old.secret===invite.secret?old.deviceToken:randomSecret()}));history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
   return pendingInvite();
 }
 function pendingInvite(){try{const p=JSON.parse(localStorage.getItem(PENDING)||'null');return p&&validRole(p.role)&&validURL(p.url)&&/^[a-f0-9]{64}$/.test(p.secret||'')&&/^[a-f0-9]{64}$/.test(p.deviceToken||'')?p:null;}catch(e){return null;}}
@@ -68,11 +68,11 @@ function create(opts){
   async function sync(testOnly=false,automatic=false){
     if(busy)return;
     const s=opts.getState(),url=s.settings.syncUrl||'',secret=token(url);
-    if(!validURL(url)||secret.length<24){if(!automatic)opts.toast('آدرس معتبر و رمز حداقل ۲۴ کاراکتری لازم است.','error');return;}
+    if(!validURL(url)||secret.length<24){const msg='ابتدا دستگاه را با لینک نصب خصوصی فعال کنید.';opts.status('error',msg);if(!automatic)opts.toast(msg,'error');return;}
     busy=true;opts.status('busy');
     const buttonState=disabled=>{for(const id of ['quick-sync-btn','push-sync-btn','pull-sync-btn','test-sync-btn']){const el=document.getElementById(id);if(el)el.disabled=disabled;}};
     buttonState(true);
-    const notice=(status,msg)=>{opts.status(status);if(!automatic||status==='conflict')opts.toast(msg,status==='ok'?'success':'error');};
+    const notice=(status,msg)=>{if(status==='error'&&/Unauthorized/i.test(msg))msg='اتصال دستگاه معتبر نیست. اطلاعات را پاک نکنید؛ برای همین دستگاه پیوند فعال‌سازی تازه لازم است.';else if(status==='error'&&/fetch|network|abort|load failed/i.test(msg))msg='دسترسی به گوگل برقرار نشد. اتصال اینترنت را بررسی کنید؛ ثبت‌ها همچنان روی دستگاه محفوظ‌اند.';opts.status(status,msg);if(!automatic)opts.toast(msg,status==='ok'?'success':'error');};
     try{
       if(testOnly){await api(url,secret,'login');notice('ok','ورود امن به حساب '+actor+' موفق بود؛ داده‌ای ارسال نشده است.');opts.render();return;}
       const remote=await api(url,secret,'read'), data=C.validate(remote.data);
@@ -82,7 +82,7 @@ function create(opts){
       if(s.isSampleData){
         if(automatic&&s.settings.replaceSampleOnConnect===true){s.settings.replaceSampleOnConnect=false;install(s,data,remote.revision,remote.syncedAt);notice('ok','اطلاعات مشترک دریافت شد.');return;}
         if(empty){notice('error','برای شروع همگام‌سازی، ابتدا داده‌های نمونه را پاک کنید و اطلاعات واقعی وارد کنید.');return;}
-        if(automatic)return;
+        if(automatic){notice('error','داده‌های نمونه هنوز فعال هستند. برای دریافت اطلاعات واقعی یک بار همگام‌سازی دستی را انتخاب کنید.');return;}
         opts.status('idle');
         opts.confirm('دریافت داده مشترک','داده‌های نمونه محلی با اطلاعات مشترک جایگزین می‌شوند؛ هیچ داده‌ای به سرور ارسال نخواهد شد.',()=>{
           if(opts.getState()===s&&s.settings.syncUrl===url&&token(url)===secret){install(s,data,remote.revision,remote.syncedAt);notice('ok','اطلاعات مشترک دریافت شد.');}

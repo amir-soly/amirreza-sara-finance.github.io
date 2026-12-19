@@ -772,6 +772,22 @@
     .bnav-item svg { width: 20px; height: 20px; }
     .bnav-item.active { color: var(--primary); background: var(--primary-soft); }
 
+    /* Persistent quick registration on mobile */
+    .mobile-quick-tx{display:none}
+    @media (max-width:820px){
+      .mobile-quick-tx{position:fixed;left:14px;bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom,0px) + 14px);z-index:65;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;min-height:51px;border:1px solid #e4c160;border-radius:30px;background:linear-gradient(135deg,#f4d984,#c59b35);color:#1a160d;box-shadow:0 8px 25px #0005;font:inherit;font-size:.82rem;font-weight:850;cursor:pointer}
+      .mobile-quick-tx svg{width:22px;height:22px;flex-shrink:0}
+      .mobile-quick-tx:active{transform:scale(.96)}
+      .main-area{padding-bottom:calc(var(--bottom-nav-h) + 80px + env(safe-area-inset-bottom,0px))!important}
+      .toast-container{bottom:calc(var(--bottom-nav-h) + 82px + env(safe-area-inset-bottom,0px))!important}
+      #new-tx-btn{display:none}
+    }
+    @media print{.mobile-quick-tx{display:none!important}}
+    .sync-status-detail{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .sync-status-detail .form-hint{flex:1 1 190px}
+    .sync-device-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .sync-always{font-size:.83rem;font-weight:700;color:var(--income);display:flex;align-items:center;gap:7px;margin:8px 0}
+    .sync-always::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
     /* Sync status pill */
     .sync-status {
       display: inline-flex;
@@ -931,7 +947,7 @@
         </div>
         <div>
           <div class="brand-title">امیررضا و سارا</div>
-          <div class="brand-sub">مدیریت مالی و حسابرسی شخصی · v5</div>
+          <div class="brand-sub">مدیریت مالی و حسابرسی شخصی · v6</div>
         </div>
       </div>
 
@@ -1341,96 +1357,28 @@
             <div class="sync-simple">
               <div class="sync-simple-title" id="device-link-title">اتصال خودکار دستگاه</div>
               <span class="form-hint" id="device-link-status" role="status"></span>
-              <label class="form-label"><input type="checkbox" id="auto-sync"> همگام‌سازی خودکار</label>
-              <span class="form-hint" id="last-sync-info">آخرین همگام‌سازی: هنوز انجام نشده</span>
-              <div class="sync-invite-row" id="join-input-row"><input type="password" class="input" id="join-link-input" dir="ltr" autocomplete="off" placeholder="لینک خصوصی نصب"><button class="btn btn-primary btn-sm" id="join-link-btn">اتصال دستگاه</button></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-sm" id="invite-create-btn">ساخت لینک نصب دستگاه جدید</button><button class="btn btn-sm" id="change-role-btn">تغییر نقش این دستگاه</button></div>
-              <div id="invite-generated" class="sync-invite-row" hidden><input class="input" type="password" id="invite-generated-link" readonly aria-label="لینک نصب خصوصی"><button class="btn btn-primary btn-sm" id="invite-copy-btn">کپی لینک خصوصی</button></div><p class="form-hint">لینک دعوت فقط برای نقش فعلی است و یک بار قابل استفاده خواهد بود. آن را عمومی منتشر نکنید.</p>
+              <div class="sync-always">همگام‌سازی خودکار فعال است</div>
+              <div class="sync-status-detail"><span class="form-hint" id="last-sync-info">هنوز همگام‌سازی انجام نشده</span><button class="btn btn-sm" id="retry-sync-btn">تلاش مجدد</button></div>
+              <p class="form-hint" id="sync-detail" role="status" style="white-space:normal;overflow-wrap:anywhere"></p>
             </div>
-            <details class="sync-details"><summary>تنظیمات پیشرفته و تست اتصال</summary>
-            <div class="form-grid" style="margin-bottom:13px;">
-              <div class="form-group full">
-                <label class="form-label">آدرس Web App اسکریپت گوگل (Google Apps Script URL)</label>
-                <input type="url" class="input" id="sync-url-input" dir="ltr" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">رمز اختصاصی امیررضا یا سارا (حداقل ۲۴ کاراکتر)</label>
-                <input type="password" autocomplete="off" class="input" id="sync-token-input" dir="ltr" placeholder="رمز محرمانه این نشست" />
-              </div>
-
-            </div>
-
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button class="btn btn-primary btn-sm" id="save-sync-btn">ذخیره تنظیمات اتصال</button>
-              <button class="btn btn-sm" id="login-btn">ورود با رمز اختصاصی</button><button class="btn btn-sm" id="test-sync-btn">تست خواندن و نوشتن</button><button class="btn btn-sm" id="logout-btn">قطع اتصال دستگاه</button>
-              <button class="btn btn-sm" id="push-sync-btn">همگام‌سازی امن</button>
-              <button class="btn btn-sm" id="pull-sync-btn">دریافت و ادغام</button>
-            </div>
+            <p id="sync-conflicts" class="form-hint" role="status"></p>
+            <p class="form-hint">ثبت‌ها ابتدا روی همین دستگاه ذخیره می‌شوند و با دسترسی به اینترنت خودکار به حساب مشترک منتقل می‌شوند.</p>
+            <details class="sync-details"><summary>مدیریت دستگاه‌ها</summary>
+              <div class="sync-invite-row" id="join-input-row"><input type="password" class="input" id="join-link-input" dir="ltr" autocomplete="off" placeholder="لینک خصوصی دستگاه"><button class="btn btn-primary btn-sm" id="join-link-btn">اتصال</button></div>
+              <div class="sync-device-actions"><button class="btn btn-sm" id="invite-create-btn">افزودن دستگاه جدید</button><button class="btn btn-sm" id="test-sync-btn">بررسی اتصال</button><button class="btn btn-sm" id="change-role-btn">تغییر نقش</button></div>
+              <div id="invite-generated" class="sync-invite-row" hidden><input class="input" type="password" id="invite-generated-link" readonly aria-label="لینک نصب خصوصی"><button class="btn btn-primary btn-sm" id="invite-copy-btn">کپی لینک</button></div>
+              <p id="login-status" class="form-hint" role="status"></p><p id="diagnostic-status" class="form-hint" role="status"></p>
             </details>
-            <p id="login-status" class="form-hint" role="status"></p><p id="diagnostic-status" class="form-hint" role="status"></p><button class="btn btn-sm" data-view="advanced">صورت‌حساب و تحلیل مالی</button>
-            <p id="sync-conflicts" class="form-hint" role="status"></p><p class="form-hint" style="margin-top:10px;">
-              همگام‌سازی پس از تغییرات، بازکردن اپ و بازگشت اینترنت به‌صورت خودکار انجام می‌شود. کلید دستگاه در همان مرورگر نگهداری می‌شود و در پشتیبان قرار نمی‌گیرد. داده‌های محلی رمزنگاری نشده‌اند؛ از دستگاه خصوصی استفاده کنید.
-            </p>
           </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header"><div class="card-title">مراحل راه‌اندازی Google Sheets مشترک</div></div>
-              <ol class="step-list" style="margin-bottom:16px;">
-                <li>فایل فعلی <strong>Google Sheets</strong> را نگه دارید؛ در Share → General access گزینه Restricted را فعال کنید. فقط حساب‌های موردنیاز را به‌صورت فردی اضافه کنید.</li>
-                <li>از منوی بالا وارد <strong>Extensions &gt; Apps Script</strong> شوید.</li>
-                <li>کد جدید <code>Code.gs</code> را جایگزین کنید. در Project Settings → Script properties، <code>FINANCE_TOKEN_AMIR</code> و <code>FINANCE_TOKEN_SARA</code> را با دو رمز تصادفی متفاوت حداقل ۲۴ کاراکتری تنظیم کنید و <code>FINANCE_SHEET_ID</code> را به شناسه شیت اختصاص دهید. هیچ رمزی را در GitHub قرار ندهید.</li>
-                <li>روی <strong>Deploy &gt; New deployment</strong> بزنید، نوع را <strong>Web app</strong> انتخاب کنید، Execute as را <strong>Me</strong> و Who has access را <strong>Anyone</strong> بگذارید.</li>
-                <li>برای راه‌اندازی، لینک خصوصی مربوط به هر نقش را روی دستگاه باز کنید و نقش را انتخاب کنید. پس از اولین اتصال ورود مجدد لازم نیست.</li>
-              </ol>
-
-              <div class="card-title" style="font-size:0.86rem; margin-bottom:8px;">ساختار تب‌ها و ستون‌ها</div>
-              <div class="table-wrap">
-                <table style="font-size:0.78rem;">
-                  <thead><tr><th>نام تب</th><th>ستون‌ها</th></tr></thead>
-                  <tbody>
-                    <tr><td><code>Transactions</code></td><td dir="ltr">id, date, type, amount, currency, amountToman, category, accountId, toAccountId, description, user, status, createdAt, updatedAt</td></tr>
-                    <tr><td><code>Accounts</code></td><td dir="ltr">id, name, type, owner, digits, openingBalance, actualBalance, lastReconciled</td></tr>
-                    <tr><td><code>AuditLog</code></td><td dir="ltr">id, timestamp, user, action, details</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">کد آماده <code>Code.gs</code></div>
-                <button class="btn btn-primary btn-sm" id="copy-codegs-btn">کپی کد</button>
-              </div>
-              <pre class="code-box" id="codegs-content"></pre>
-            </div>
-          </div>
-
           <div class="card">
-            <div class="card-header"><div class="card-title">نصب برنامه روی گوشی و دسکتاپ</div><button class="btn btn-primary btn-sm" id="install-app-btn" hidden>نصب برنامه</button></div><p class="card-sub" id="install-info">در iPhone از Safari → Share → Add to Home Screen استفاده کنید.</p>
-            <div class="grid-3" style="margin-bottom:0;">
-              <div style="background:var(--surface-2); padding:15px; border-radius:14px; border:1px solid var(--border-subtle);">
-                <div style="font-weight:800; margin-bottom:6px; color:var(--primary);">نصب یک‌کلیک ویندوز</div>
-                <p style="font-size:0.82rem; color:var(--text-muted);">
-                  در Chrome یا Edge از منوی مرورگر گزینه Install app را انتخاب کنید تا برنامه مستقل باز شود.
-                </p>
-              </div>
-              <div style="background:var(--surface-2); padding:15px; border-radius:14px; border:1px solid var(--border-subtle);">
-                <div style="font-weight:800; margin-bottom:6px; color:var(--primary);">نصب روی اندروید (PWA)</div>
-                <p style="font-size:0.82rem; color:var(--text-muted);">
-                  فایل‌ها را روی یک هاست HTTPS رایگان (مانند GitHub Pages یا Netlify) آپلود کنید، با <strong>Chrome</strong> گوشی باز کرده و گزینه <strong>Install app / Add to Home screen</strong> را بزنید.
-                </p>
-              </div>
-              <div style="background:var(--surface-2); padding:15px; border-radius:14px; border:1px solid var(--border-subtle);">
-                <div style="font-weight:800; margin-bottom:6px; color:var(--primary);">ساخت فایل APK / MSIX</div>
-                <p style="font-size:0.82rem; color:var(--text-muted);">
-                  برای خروجی نصبی امضاشده (<code>.apk</code> اندروید یا <code>.msix</code> ویندوز)، پس از آپلود روی HTTPS می‌توانید آدرس سایت را در <strong>PWABuilder.com</strong> وارد و پکیج آماده را دانلود کنید.
-                </p>
-              </div>
-            </div>
+            <div class="card-header"><div class="card-title">نصب برنامه</div><button class="btn btn-primary btn-sm" id="install-app-btn" hidden>نصب برنامه</button></div>
+            <p class="card-sub" id="install-info">از منوی مرورگر «افزودن به صفحه اصلی» را انتخاب کنید.</p>
           </div>
         </section>
       </main>
+      <button type="button" class="mobile-quick-tx" id="mobile-quick-tx" aria-label="ثبت سریع تراکنش">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>ثبت سریع</span>
+      </button>
     </div>
   </div>
 
@@ -1627,7 +1575,6 @@
       const INVESTMENT_CATS = ['خرید و پس‌انداز طلا/ارز', 'سود سرمایه‌گذاری'];
       const FINANCING_CATS = ['اقساط و بازپرداخت وام'];
 
-      const APPS_SCRIPT_CODE = "// Finance Sync v3.1 — master role keys, single-use invitation and durable device tokens.\n// Existing deployments must be redeployed with this version. Never put a real token in GitHub.\nconst PROTOCOL = 3;\nconst SHEETS = {\n  Accounts: ['id','name','type','owner','digits','openingBalance','actualBalance','lastReconciled','openingDate','archived'],\n  Transactions: ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status','createdAt','updatedAt','recordedBy','lastEditedBy','verifiedBy','externalRef'],\n  AuditLog: ['id','timestamp','user','action','details'],\n  Budgets: ['id','month','category','limit'],\n  Goals: ['id','name','target','saved','dueDate'],\n  Schedules: ['id','name','kind','dueAmount','nextDate','interval','accountId','toAccountId','category','active'],\n  Holdings: ['id','name','quantity','unit','unitPrice','updatedAt'],\n  Categories: ['id','name','type'],\n  Receipts: ['id','txId','name','mime','size','sha256','createdAt']\n};\nconst KEYS = {Accounts:'accounts',Transactions:'transactions',AuditLog:'auditLog',Budgets:'budgets',Goals:'goals',Schedules:'schedules',Holdings:'holdings',Categories:'categories',Receipts:'receipts'};\nconst NUMERIC = new Set(['openingBalance','actualBalance','amount','amountToman','limit','target','saved','quantity','unitPrice','dueAmount','size']);\nfunction response(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }\nfunction sameSecret(a,b){\n  if(!a||a.length<24||typeof b!=='string'||a.length!==b.length)return false;\n  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;\n}\nfunction authorizedActor(token) {\n  const p=PropertiesService.getScriptProperties();\n  const amir=p.getProperty('FINANCE_TOKEN_AMIR'),sara=p.getProperty('FINANCE_TOKEN_SARA');\n  if(!amir||!sara||amir===sara||amir.length<24||sara.length<24)return '';\n  if(sameSecret(amir,token))return 'امیررضا';\n  if(sameSecret(sara,token))return 'سارا';\n  if(typeof token==='string'&&/^[a-f0-9]{64}$/.test(token)){\n    const role=p.getProperty(deviceKey(token));\n    if(role==='امیررضا'||role==='سارا')return role;\n  }\n  return '';\n}\nfunction deviceKey(token){return 'FINANCE_DEVICE_'+byteHash(token);}\nfunction inviteKey(role){return role==='امیررضا'?'FINANCE_INVITE_AMIR':role==='سارا'?'FINANCE_INVITE_SARA':'';}\nfunction randomSecret(){return (Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'').toLowerCase();}\nfunction newInvite(actor){\n  const secret=randomSecret(),expiresAt=Date.now()+7*24*60*60*1000;\n  PropertiesService.getScriptProperties().setProperty(inviteKey(actor),JSON.stringify({secret,expiresAt}));\n  return {ok:true,protocol:PROTOCOL,actor,invite:secret,expiresAt};\n}\nfunction redeemInvite(body){\n  const key=inviteKey(body.role),token=body.deviceToken,secret=body.invite;\n  if(!key||typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token)||typeof secret!=='string'||!/^[a-f0-9]{64}$/.test(secret))throw Error('Invalid invitation');\n  const p=PropertiesService.getScriptProperties(),device=deviceKey(token),existing=p.getProperty(device);\n  // A retry after a lost network response is safe because the same device secret is reused.\n  if(existing===body.role)return {ok:true,protocol:PROTOCOL,actor:existing,deviceLinked:true};\n  if(existing)throw Error('Device belongs to another role');\n  const stored=p.getProperty(key);let code,expiry;\n  try{const invite=JSON.parse(stored||'{}');code=invite.secret;expiry=invite.expiresAt;}\n  catch(e){code=stored;expiry=Infinity;}\n  if(!sameSecret(code,secret)||!(expiry>Date.now()))throw Error('Invitation invalid, expired or already used');\n  p.setProperty(device,body.role);p.deleteProperty(key);\n  return {ok:true,protocol:PROTOCOL,actor:body.role,deviceLinked:true};\n}\nfunction assertPrivateSheet(ss) {\n  const access=DriveApp.getFileById(ss.getId()).getSharingAccess();\n  if(access!==DriveApp.Access.PRIVATE)throw Error('Set spreadsheet General access to Restricted before syncing financial records.');\n}\nfunction serverEvent(ss,actor,action,details){\n  let sh=ss.getSheetByName('ServerEvents');\n  if(!sh){sh=ss.insertSheet('ServerEvents');sh.appendRow(['timestamp','actor','action','details']);}\n  sh.appendRow([new Date().toISOString(),safeCell(actor),safeCell(action),safeCell(details)]);\n}\nfunction stampTransactions(current,next,actor){\n  const existing=new Map(current.transactions.map(x=>[x.id,x]));\n  for(const t of next.transactions){\n    const old=existing.get(t.id);\n    const copy=x=>{const y={...x};delete y.recordedBy;delete y.lastEditedBy;delete y.verifiedBy;return JSON.stringify(y);};\n    t.recordedBy=old?old.recordedBy:actor;\n    t.lastEditedBy=!old||copy(t)!==copy(old)?actor:(old.lastEditedBy||'');\n    t.verifiedBy=t.status==='verified'?(old&&old.status==='verified'?(old.verifiedBy||''):actor):'';\n  }\n}\nfunction spreadsheet() {\n  const id = PropertiesService.getScriptProperties().getProperty('FINANCE_SHEET_ID');\n  const ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) throw Error('Spreadsheet unavailable. Set FINANCE_SHEET_ID.');\n  return ss;\n}\nfunction convert(v, field, tz) {\n  if (v instanceof Date) return ['date','openingDate','dueDate','nextDate'].includes(field) ? Utilities.formatDate(v,tz,'yyyy-MM-dd') : v.toISOString();\n  if (NUMERIC.has(field)) return field==='actualBalance' && (v===''||v==null) ? null : Number(v)||0;\n  if (field==='archived') return v===true||v==='true';\n  if (field==='active') return !(v===false||v==='false');\n  return String(v==null?'':v);\n}\nfunction readSheet(ss,name) {\n  const sh=ss.getSheetByName(name); if(!sh||sh.getLastRow()<2)return [];\n  const values=sh.getDataRange().getValues(), headers=values[0], tz=ss.getSpreadsheetTimeZone();\n  return values.slice(1).filter(r=>r.some(v=>v!==''&&v!==null)).map(row=>{\n    const o={}; for(const h of SHEETS[name])o[h]=convert(row[headers.indexOf(h)],h,tz); return o;\n  });\n}\nfunction readData(ss) {\n  const data={}; Object.keys(SHEETS).forEach(name=>data[KEYS[name]]=readSheet(ss,name));return data;\n}\nfunction revision(data) {\n  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(data)));\n}\nfunction validate(data,ss) {\n  if (!data || typeof data !== 'object') throw Error('Invalid data');\n  const out={}, tz=ss.getSpreadsheetTimeZone();\n  for(const name of Object.keys(SHEETS)){\n    const key=KEYS[name], rows=data[key];\n    if(!Array.isArray(rows)||rows.length>30000)throw Error('Invalid collection: '+key);\n    const ids=new Set();\n    out[key]=rows.map(row=>{\n      if(!row||typeof row.id!=='string'||!/^[-a-zA-Z0-9_:.]{1,150}$/.test(row.id)||ids.has(row.id))throw Error('Invalid or duplicate id: '+key);\n      ids.add(row.id);const r={};for(const h of SHEETS[name]){\n        if(typeof row[h]==='string'&&row[h].length>40000)throw Error('Field too long');\n        if(NUMERIC.has(h)&&row[h]!=null&&row[h]!==''&&!Number.isFinite(Number(row[h])))throw Error('Invalid amount');\n        r[h]=convert(row[h],h,tz);\n      }return r;\n    });\n  }\n  const acc=new Set(out.accounts.map(a=>a.id));\n  out.accounts.forEach(a=>{if(!a.name||!['bank','cash','investment','liability'].includes(a.type)||!Number.isSafeInteger(a.openingBalance))throw Error('Invalid account');});\n  out.transactions.forEach(t=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(t.date)||!['income','expense','transfer','adjustment'].includes(t.type)||!Number.isSafeInteger(t.amountToman)||(t.type!=='adjustment'&&t.amountToman<=0)||!acc.has(t.accountId)||(t.type==='transfer'&&(!acc.has(t.toAccountId)||t.toAccountId===t.accountId)))throw Error('Invalid transaction');});\n  out.budgets.forEach(b=>{if(!b.category||!/^\\d{4}-\\d{2}$/.test(b.month)||!(b.limit>0))throw Error('Invalid budget');});\n  out.goals.forEach(g=>{if(!g.name||!(g.target>0)||g.saved<0)throw Error('Invalid goal');});\n  out.schedules.forEach(s=>{if(!s.name||!(s.dueAmount>0)||!acc.has(s.accountId)||!['income','expense','transfer'].includes(s.kind)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s.nextDate)||(s.kind==='transfer'&&(!acc.has(s.toAccountId)||s.toAccountId===s.accountId)))throw Error('Invalid schedule');});\n  out.holdings.forEach(h=>{if(!h.name||!(h.quantity>0)||h.unitPrice<0)throw Error('Invalid holding');});\n  out.categories.forEach(c=>{if(!c.name||!['income','expense','transfer'].includes(c.type))throw Error('Invalid category');});\n  const txIds=new Set(out.transactions.map(t=>t.id));\n  out.receipts.forEach(r=>{if(!txIds.has(r.txId)||!r.name||r.mime!=='image/jpeg'||!Number.isSafeInteger(r.size)||r.size<1||r.size>450000||!/^[a-f0-9]{64}$/.test(r.sha256)||!/^[-a-zA-Z0-9_:.]{1,150}$/.test(r.id))throw Error('Invalid receipt');});\n  return out;\n}\nfunction safeCell(v) {\n  // Keep all user-provided strings as literal text, not spreadsheet formulas.\n  return typeof v==='string' && v!=='' ? \"'\"+v : v===null||v===undefined ? '' : v;\n}\nfunction writeSheet(ss,name,rows) {\n  let sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name);\n  const headers=SHEETS[name], matrix=[headers,...rows.map(row=>headers.map(h=>safeCell(row[h])))];\n  if(sh.getMaxRows()<matrix.length)sh.insertRowsAfter(sh.getMaxRows(),matrix.length-sh.getMaxRows());\n  if(sh.getMaxColumns()<headers.length)sh.insertColumnsAfter(sh.getMaxColumns(),headers.length-sh.getMaxColumns());\n  const last=sh.getLastRow();\n  sh.getRange(1,1,matrix.length,headers.length).setValues(matrix);\n  if(last>matrix.length)sh.getRange(matrix.length+1,1,last-matrix.length,headers.length).clearContent();\n}\nfunction writeData(ss,data){Object.keys(SHEETS).forEach(name=>writeSheet(ss,name,data[KEYS[name]]));SpreadsheetApp.flush();}\nfunction backup(ss,data) {\n  // A bounded server-side recovery journal; each snapshot is split into cells below Sheets' limit.\n  let sh=ss.getSheetByName('FinanceBackup');if(!sh){sh=ss.insertSheet('FinanceBackup');sh.appendRow(['revision','timestamp','sequence','jsonChunk']);sh.hideSheet();}\n  const json=JSON.stringify(data), chunks=json.match(/[\\s\\S]{1,40000}/g)||['{}'], rev=revision(data), now=new Date().toISOString();\n  const start=sh.getLastRow()+1;\n  if(sh.getMaxRows()<start+chunks.length-1)sh.insertRowsAfter(sh.getMaxRows(),start+chunks.length-1-sh.getMaxRows());\n  sh.getRange(start,1,chunks.length,4).setValues(chunks.map((v,i)=>[rev,now,i,safeCell(v)]));\n  const all=sh.getRange(2,1,sh.getLastRow()-1,2).getValues();\n  const versions=[...new Set(all.map(r=>r[0]+'|'+r[1]))];\n  if(versions.length>5){const keep=new Set(versions.slice(-5));let count=0;while(count<all.length&&!keep.has(all[count][0]+'|'+all[count][1]))count++;if(count)sh.deleteRows(2,count);}\n}\nfunction receiptFolder(){\n  const p=PropertiesService.getScriptProperties(),id=p.getProperty('FINANCE_RECEIPTS_FOLDER_ID');\n  let folder;\n  if(id)folder=DriveApp.getFolderById(id);\n  else {folder=DriveApp.createFolder('Amirreza-Sara Finance Receipts (Private)');p.setProperty('FINANCE_RECEIPTS_FOLDER_ID',folder.getId());}\n  if(folder.getSharingAccess()!==DriveApp.Access.PRIVATE)throw Error('Receipt folder must be Restricted.');\n  return folder;\n}\nfunction receiptFilename(id,sha){return 'receipt_'+id+'_'+sha+'.jpg';}\nfunction byteHash(bytes){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes).map(v=>(v&255).toString(16).padStart(2,'0')).join('');}\nfunction receiptFile(folder,id,sha){const files=folder.getFilesByName(receiptFilename(id,sha));return files.hasNext()?files.next():null;}\nfunction uploadReceipt(body,actor){\n  const id=String(body.id||''),sha=String(body.sha256||''),raw=String(body.base64||'');\n  if(!/^[-a-zA-Z0-9_:.]{1,150}$/.test(id)||!/^[a-f0-9]{64}$/.test(sha)||raw.length>605000)throw Error('Invalid receipt upload');\n  const bytes=Utilities.base64Decode(raw);\n  if(bytes.length<4||bytes.length>450000||(bytes[0]&255)!==255||(bytes[1]&255)!==216||(bytes[2]&255)!==255||byteHash(bytes)!==sha)throw Error('Invalid receipt image or checksum');\n  const folder=receiptFolder();\n  if(!receiptFile(folder,id,sha))folder.createFile(Utilities.newBlob(bytes,'image/jpeg',receiptFilename(id,sha)));\n  return {ok:true,protocol:PROTOCOL,actor,id,sha256:sha,size:bytes.length};\n}\nfunction fetchReceipt(ss,id,actor){\n  const item=readSheet(ss,'Receipts').find(r=>r.id===id);if(!item)throw Error('Receipt not found');\n  const file=receiptFile(receiptFolder(),item.id,item.sha256);if(!file)throw Error('Receipt file not found');\n  const bytes=file.getBlob().getBytes();\n  if(byteHash(bytes)!==item.sha256||bytes.length!==item.size)throw Error('Receipt checksum mismatch');\n  return {ok:true,protocol:PROTOCOL,actor,base64:Utilities.base64Encode(bytes),mime:'image/jpeg'};\n}\nfunction aiSummary(body,actor){\n  const p=PropertiesService.getScriptProperties(),key=p.getProperty('FINANCE_AI_API_KEY'),model=p.getProperty('FINANCE_AI_MODEL');\n  if(!key||!model)throw Error('Optional AI is not configured.');\n  if(body.consent!==true)throw Error('Explicit consent is required.');\n  const s=body.summary||{}, allowed=['income','expense','net','budgetLimit','budgetSpent','scheduled','goalTarget','goalSaved'];\n  const clean={};for(const k of allowed){const n=Number(s[k]);if(!Number.isFinite(n)||Math.abs(n)>1e15)throw Error('Invalid aggregate');clean[k]=n;}\n  const request={model,store:false,max_output_tokens:500,instructions:'Respond in Persian. Summarize these household budget aggregates in plain language. Identify uncertainties and practical bookkeeping improvements. Do not give investment advice, make guarantees, or infer missing facts. All amounts are Iranian toman.',input:JSON.stringify(clean)};\n  const result=UrlFetchApp.fetch('https://api.openai.com/v1/responses',{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+key},payload:JSON.stringify(request),muteHttpExceptions:true});\n  if(result.getResponseCode()<200||result.getResponseCode()>=300)throw Error('AI service returned '+result.getResponseCode());\n  const json=JSON.parse(result.getContentText()),text=(json.output||[]).flatMap(o=>o.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('\\n');\n  return {ok:true,protocol:PROTOCOL,actor,text:text||'پاسخی دریافت نشد.'};\n}\nfunction doGet(){return response({ok:false,protocol:PROTOCOL,error:'Authenticated POST required.'});}\nfunction doPost(e){\n  let lock;\n  try{\n    const raw=e.postData.contents||'{}';\n    if(raw.length>12000000)return response({ok:false,protocol:PROTOCOL,error:'Request too large'});\n    const body=JSON.parse(raw);\n    if(body.action==='redeemInvite'){\n      const ss=spreadsheet();assertPrivateSheet(ss);\n      lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('Busy, retry later');\n      return response(redeemInvite(body));\n    }\n    const actor=authorizedActor(body.token);\n    if(!actor)return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or individual tokens not configured'});\n    if(!['login','read','commit','receiptUpload','receiptDownload','ai','selfTest','createInvite','revokeDevice'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});\n    const ss=spreadsheet();assertPrivateSheet(ss);\n    if(body.action==='login')return response({ok:true,protocol:PROTOCOL,actor,aiEnabled:!!(PropertiesService.getScriptProperties().getProperty('FINANCE_AI_API_KEY')&&PropertiesService.getScriptProperties().getProperty('FINANCE_AI_MODEL'))});\n    if(body.action==='ai')return response(aiSummary(body,actor));\n    lock=LockService.getScriptLock();if(!lock.tryLock(15000))return response({ok:false,protocol:PROTOCOL,error:'Busy, retry later'});\n    if(body.action==='createInvite')return response(newInvite(actor));\n    if(body.action==='revokeDevice'){\n      const p=PropertiesService.getScriptProperties();\n      if(typeof body.token==='string'&&/^[a-f0-9]{64}$/.test(body.token))p.deleteProperty(deviceKey(body.token));\n      return response({ok:true,protocol:PROTOCOL,actor});\n    }\n    if(body.action==='receiptUpload')return response(uploadReceipt(body,actor));\n    if(body.action==='receiptDownload')return response(fetchReceipt(ss,String(body.id||''),actor));\n    const current=readData(ss),rev=revision(current);\n    if(body.action==='selfTest'){\n      const sh=ss.getSheetByName('_FinanceSyncDiagnostics')||ss.insertSheet('_FinanceSyncDiagnostics');\n      if(sh.getLastRow()===0)sh.appendRow(['timestamp','actor','nonce','result']);\n      const nonce=Utilities.getUuid(), row=sh.getLastRow()+1;\n      sh.getRange(row,1,1,4).setValues([[new Date().toISOString(),actor,nonce,'test']]);\n      SpreadsheetApp.flush();\n      const verified=sh.getRange(row,3).getValue()===nonce;\n      sh.getRange(row,4).setValue(verified?'passed':'failed');\n      SpreadsheetApp.flush();\n      return response({ok:verified,protocol:PROTOCOL,actor,readVerified:true,writeVerified:verified,error:verified?'':'Diagnostic write failed'});\n    }\n    if(body.action==='read')return response({ok:true,protocol:PROTOCOL,actor,revision:rev,syncedAt:new Date().toISOString(),data:current});\n    if(body.baseRevision!==rev)return response({ok:false,protocol:PROTOCOL,actor,conflict:true,error:'Revision changed; read and merge first'});\n    const next=validate(body.data,ss);\n    const oldReceipts=new Map(current.receipts.map(r=>[r.id,r.sha256]));\n    for(const r of next.receipts)if(oldReceipts.get(r.id)!==r.sha256&&!receiptFile(receiptFolder(),r.id,r.sha256))throw Error('Upload receipt image before committing metadata');\n    stampTransactions(current,next,actor);\n    if(revision(next)!==rev){\n      backup(ss,current);\n      try{writeData(ss,next);serverEvent(ss,actor,'commit','Data committed; transactions '+next.transactions.length+', accounts '+next.accounts.length+', receipts '+next.receipts.length);SpreadsheetApp.flush();}\n      catch(err){try{writeData(ss,current);}catch(rollbackError){return response({ok:false,protocol:PROTOCOL,error:'Write/rollback failed; recover FinanceBackup'});}throw err;}\n    }\n    const saved=readData(ss);\n    return response({ok:true,protocol:PROTOCOL,actor,revision:revision(saved),syncedAt:new Date().toISOString(),data:saved});\n  }catch(err){return response({ok:false,protocol:PROTOCOL,error:'Request failed: '+String(err.message||err).slice(0,300)});}\n  finally{if(lock)try{lock.releaseLock();}catch(e){}}\n}\n";
       const Core = FinanceCore;
 
       function toFa(str) { return String(str).replace(/\d/g, d => FA_DIGITS[Number(d)]); }
@@ -1743,7 +1690,7 @@
       let state = loadState();
       let autoTimer=null,autoRunning=false,lastSavedSignature=JSON.stringify(Core.snapshot(state));
       const existingDevice=FinanceSync.device();
-      if(existingDevice){state.settings.activeUser=existingDevice.role;state.settings.onboarded=true;state.settings.syncUrl=existingDevice.url;if(state.settings.autoSync!==false)state.settings.autoSync=true;}
+      if(existingDevice){state.settings.activeUser=existingDevice.role;state.settings.onboarded=true;state.settings.syncUrl=existingDevice.url;state.settings.autoSync=true;}
       FinanceSync.captureInvite();
       let currentView = 'dashboard';
       let currentStmt = 'balance';
@@ -1756,6 +1703,7 @@
       function migrate(raw) {
         const defaults = {activeUser:'امیررضا',currency:'IRT',theme:'dark',syncUrl:FinanceSync.DEFAULT_URL,lastSyncedAt:'',autoSync:true,onboarded:false,dashPeriod:Core.monthKey(Core.today())};
         raw.settings = Object.assign({}, defaults, raw.settings || {});
+        raw.settings.autoSync=true;
         // Existing device data is retained. Legacy secret is removed from persistent storage.
         if (raw.settings.syncToken) {
           try { if (!sessionStorage.getItem('finance-sync-token')) sessionStorage.setItem('finance-sync-token',raw.settings.syncToken); } catch(e) {}
@@ -1834,18 +1782,18 @@
         document.getElementById('login-status').textContent=actor?'هویت آنلاین تأیید شده: '+actor:'نقش دستگاه: '+u+'؛ اتصال '+(FinanceSync.device()?'ذخیره شده':'هنوز برقرار نشده')+'.';
         const device=FinanceSync.device(),pending=FinanceSync.pendingInvite();
         document.getElementById('device-link-title').textContent=device?'این دستگاه متعلق به '+device.role+' است':'اتصال خودکار دستگاه';
-        document.getElementById('device-link-status').textContent=device?'اتصال ذخیره شده؛ نیازی به ورود دوباره نیست.':pending?'لینک خصوصی دریافت شده؛ در انتظار اتصال.':'برای اتصال آنلاین، یک بار لینک نصب خصوصی را باز کنید.';
+        document.getElementById('device-link-status').textContent=device?'اتصال دستگاه آماده است.':pending?'در حال فعال‌سازی دستگاه…':'این دستگاه هنوز به حساب مشترک متصل نشده است.';
         document.getElementById('join-input-row').hidden=!!device;
-        document.getElementById('invite-create-btn').disabled=!device&&!FinanceSync.currentActor();
+        document.getElementById('invite-create-btn').hidden=!device;
+        document.getElementById('test-sync-btn').hidden=!device;
         document.getElementById('settings-user').value = u;
         document.getElementById('settings-currency').value = state.settings.currency;
         document.getElementById('currency-toggle-btn').textContent = 'واحد: ' + (state.settings.currency === 'IRR' ? 'ریال' : 'تومان');
       }
 
-      let syncStatus = 'idle';
+      let syncStatus = 'idle',syncDetail='';
       function updateSyncIndicators() {
-        const hasUrl=!!state.settings.syncUrl;
-        const labels={idle:FinanceSync.device()?'آماده همگام‌سازی':FinanceSync.pendingInvite()?'در انتظار اتصال':'ذخیره‌سازی محلی',busy:'در حال همگام‌سازی…',ok:'همگام‌سازی شد',error:'آفلاین؛ تلاش مجدد خودکار',conflict:'تداخل تغییرات؛ نیاز به بررسی'};
+        const labels={idle:FinanceSync.device()?'آماده همگام‌سازی':FinanceSync.pendingInvite()?'در انتظار اتصال':'ذخیره‌سازی محلی',busy:'در حال همگام‌سازی…',ok:'همگام‌سازی شد',error:navigator.onLine?'اتصال یا همگام‌سازی ناموفق':'آفلاین؛ تلاش مجدد خودکار',conflict:'تداخل تغییرات؛ نیاز به بررسی'};
         const status=syncStatus;
         for(const id of ['topbar','sync-panel']){
           const dot=document.getElementById(id+'-sync-dot') || document.getElementById(id+'-dot');
@@ -1853,6 +1801,7 @@
           if(dot)dot.className='dot '+(status==='ok'?'ok':'warn');
           if(title)title.textContent=labels[status]||labels.idle;
         }
+        document.getElementById('sync-detail').textContent=syncDetail;
         document.getElementById('last-sync-info').textContent=state.settings.lastSyncedAt?'آخرین همگام‌سازی: '+formatDateTimeFa(state.settings.lastSyncedAt):'هنوز همگام‌سازی انجام نشده';
       }
       const VIEW_TITLES = {
@@ -2259,9 +2208,6 @@
         const pBadge = document.getElementById('nav-pending-badge');
         pBadge.textContent = toFa(pendingCount);
         pBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
-        document.getElementById('sync-url-input').value = state.settings.syncUrl || FinanceSync.DEFAULT_URL;
-        document.getElementById('sync-token-input').value = FinanceSync.device()?'':FinanceSync.token(state.settings.syncUrl);document.getElementById('sync-token-input').placeholder=FinanceSync.device()?'کلید دستگاه ذخیره شده':'رمز مدیریت (اختیاری)';
-        document.getElementById('auto-sync').checked=!!state.settings.autoSync;
         document.getElementById('settings-user').value=state.settings.activeUser;
         document.getElementById('settings-currency').value=state.settings.currency;
         if (currentView === 'dashboard') renderDashboard();
@@ -2392,35 +2338,28 @@
 
       const syncClient = FinanceSync.create({
         getState:()=>state, save:()=>saveState(), render:()=>renderAll(), toast:showToast,
-        status:(status)=>{syncStatus=status;updateSyncIndicators();},
+        status:(status,detail='')=>{syncStatus=status;syncDetail=detail;updateSyncIndicators();},
         audit:(msg)=>addAudit('sync',msg),
         confirm:askConfirm, actor:(a)=>{if(a)state.settings.activeUser=a;updateUserPills();saveState();}
       });
-      async function syncPush(){return syncClient.sync(false);}
-      async function syncPull(testOnly=false){return syncClient.sync(testOnly);}
-      function saveSyncSettings(){
-        const url=document.getElementById('sync-url-input').value.trim();
-        const token=document.getElementById('sync-token-input').value.trim();
-        if(url&&!FinanceSync.validURL(url)){showToast('فقط نشانی معتبر Google Apps Script با /exec پذیرفته می‌شود.','error');return false;}
-        if(state.settings.syncUrl!==url){delete state.syncMeta;state.settings.lastSyncedAt='';}
-        const d=FinanceSync.device();if(d&&url!==d.url){showToast('برای تغییر سرور ابتدا اتصال دستگاه را قطع کنید.','error');return false;}
-        if(d&&token&&token!==d.token){showToast('برای جایگزینی کلید ابتدا اتصال دستگاه را قطع کنید.','error');return false;}
-        state.settings.syncUrl=url||FinanceSync.DEFAULT_URL;if(!d)FinanceSync.setToken(token);updateUserPills();
-        state.settings.autoSync=document.getElementById('auto-sync').checked;
-        syncStatus='idle';saveState();updateSyncIndicators();if(state.settings.autoSync)queueAutoSync();return true;
-      }
-
+      async function syncPush(){return autoConnect(true);}
+      async function syncPull(testOnly=false){if(testOnly)return syncClient.sync(true);return autoConnect(true);}
       function queueAutoSync(delay=1800){
         if(!state.settings.onboarded||!state.settings.autoSync||storageFailed)return;
         if(autoTimer)clearTimeout(autoTimer);autoTimer=setTimeout(()=>autoConnect(),delay);
       }
-      async function autoConnect(){
-        if(autoRunning||syncClient.isBusy()||!state.settings.onboarded||!state.settings.autoSync||storageFailed||!navigator.onLine||document.hidden)return;
+      async function autoConnect(manual=false){
+        if(autoRunning||syncClient.isBusy()){if(manual)showToast('همگام‌سازی در حال اجراست؛ کمی صبر کنید.','success');return;}
+        if(!manual&&(!state.settings.autoSync||document.hidden))return;
+        const report=(msg)=>{syncStatus='error';syncDetail=msg;updateSyncIndicators();if(manual)showToast(msg,'error');};
+        if(storageFailed){report('ذخیرهٔ محلی مشکل دارد؛ اطلاعات را پاک نکنید و نسخه پشتیبان بگیرید.');return;}
+        if(!navigator.onLine){report('اینترنت دستگاه در دسترس نیست. بعد از وصل‌شدن دوباره تلاش می‌شود.');return;}
+        if(!state.settings.onboarded){if(manual)showRole();return;}
         autoRunning=true;
         try{
           const pending=FinanceSync.pendingInvite(),device=FinanceSync.device();
           if(pending&&!device&&pending.role===state.settings.activeUser){
-            state.settings.syncUrl=pending.url;syncStatus='busy';updateSyncIndicators();
+            state.settings.syncUrl=pending.url;syncStatus='busy';syncDetail='در حال فعال‌سازی دستگاه…';updateSyncIndicators();
             await syncClient.pair(state.settings.activeUser);state.settings.autoSync=true;saveState();renderAll();
           }
           // Migrate a previously authorized session without forcing a new login on daily use.
@@ -2428,17 +2367,24 @@
             const auth=await syncClient.call('login');
             FinanceSync.rememberDevice(state.settings.syncUrl,FinanceSync.token(state.settings.syncUrl),auth.actor);
           }
-          if(FinanceSync.device()&&(!state.isSampleData||state.settings.replaceSampleOnConnect)){
-            await syncClient.sync(false,true);
+          if(!FinanceSync.device()){
+            if(manual||pending)report(pending?'لینک دعوت با نقش دستگاه مطابقت ندارد. لینک همان نقش را باز کنید.':'هنوز دستگاه فعال نشده؛ لینک نصب خصوصی را در همین مرورگر باز کنید یا در کادر اتصال دستگاه وارد کنید.');
+            return;
           }
+          if(manual||!state.isSampleData||state.settings.replaceSampleOnConnect){
+            // Connection always precedes the requested sync. Manual retry works even if auto-sync is disabled.
+            // During first-time pairing the sample replacement guard must still run automatically.
+            await syncClient.sync(false,!manual||!!state.settings.replaceSampleOnConnect);
+          }else report('داده‌های نمونه فعال هستند. یک بار همگام‌سازی اکنون را برای دریافت اطلاعات مشترک بزنید.');
         }catch(e){
-          syncStatus='error';updateSyncIndicators();
-          document.getElementById('device-link-status').textContent='اتصال در انتظار است: '+e.message;
+          const message=String(e.message||e);
+          const reason=/Invitation invalid|expired or already used/i.test(message)?'لینک نصب منقضی یا قبلاً استفاده شده است. اگر اپ را در آیفون یا مرورگر دیگری نصب کرده‌اید، برای همان دستگاه لینک جدید لازم است.':/Unauthorized/i.test(message)?'اعتبار اتصال دستگاه تأیید نشد. اطلاعات محلی را پاک نکنید؛ برای اتصال مجدد راهنمایی بگیرید.':/fetch|network|abort|load failed/i.test(message)?'دسترسی به سرور گوگل برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید.':message;
+          report(reason);
         }finally{autoRunning=false;}
       }
       function showRole(){
         const p=FinanceSync.pendingInvite(),roleCover=document.getElementById('role-cover');
-        document.getElementById('role-join-hint').textContent=p?'لینک خصوصی آماده است؛ نقش خودت را انتخاب کن تا خودکار متصل شوی.':'نقش را انتخاب کن. برای اتصال به شیت، لینک نصب خصوصی هر نفر فقط یک بار لازم است.';
+        document.getElementById('role-join-hint').textContent=p?'نقش خودت را انتخاب کن؛ اتصال خودکار انجام می‌شود.':'نقش خودت را انتخاب کن تا ثبت‌ها به نام تو انجام شوند.';
         document.getElementById('role-status').textContent='';
         document.getElementById('role-paste').open=false;
         roleCover.hidden=false;document.getElementById('app-shell').inert=true;
@@ -2513,7 +2459,6 @@
       }
 
       function initEvents() {
-        document.getElementById('codegs-content').textContent = APPS_SCRIPT_CODE;
         document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
         document.getElementById('dash-go-audit-btn').addEventListener('click', () => switchView('audit'));
         document.querySelectorAll('[data-set-user]').forEach(btn => {
@@ -2532,7 +2477,9 @@
         checkMobileBtn(); window.addEventListener('resize', checkMobileBtn);
 
         document.getElementById('new-tx-btn').addEventListener('click', () => openTxModal());
+        document.getElementById('mobile-quick-tx').addEventListener('click',()=>openTxModal());
         document.getElementById('quick-sync-btn').addEventListener('click', () => syncPush());
+        document.getElementById('retry-sync-btn').addEventListener('click',()=>syncPush());
         document.getElementById('new-acc-btn').addEventListener('click', () => openAccModal());
         document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
         document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); }));
@@ -2754,13 +2701,7 @@
         document.getElementById('invite-create-btn').addEventListener('click',async()=>{try{const result=await syncClient.call('createInvite');const link=FinanceSync.inviteLink(result.invite,result.actor,state.settings.syncUrl);document.getElementById('invite-generated-link').value=link;document.getElementById('invite-generated').hidden=false;showToast('لینک خصوصی یک‌بارمصرف برای '+result.actor+' آماده است.','success');}catch(e){showToast('ساخت لینک ممکن نشد: '+e.message,'error');}});
         document.getElementById('invite-copy-btn').addEventListener('click',()=>{const link=document.getElementById('invite-generated-link').value;if(link)copyText(link,'لینک خصوصی کپی شد.');});
         document.getElementById('change-role-btn').addEventListener('click',()=>askConfirm('تغییر نقش دستگاه','اتصال آنلاین این دستگاه قطع می‌شود؛ اطلاعات محلی حذف نمی‌شود. برای نقش دیگر، لینک خصوصی همان نقش را باز کنید.',async()=>{state.settings.autoSync=false;try{if(FinanceSync.device())await syncClient.call('revokeDevice');}catch(e){}syncClient.logout();state.settings.onboarded=false;state.settings.replaceSampleOnConnect=false;saveState();renderAll();showRole();}));
-        document.getElementById('save-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())showToast('تنظیمات ذخیره شد.','success');});
-        document.getElementById('login-btn').addEventListener('click',async()=>{if(!saveSyncSettings())return;state.settings.autoSync=true;await autoConnect();});
-        document.getElementById('logout-btn').addEventListener('click',()=>askConfirm('قطع اتصال دستگاه','همگام‌سازی متوقف می‌شود و برای اتصال مجدد لینک خصوصی تازه لازم است. اطلاعات محلی باقی می‌مانند.',async()=>{state.settings.autoSync=false;try{if(FinanceSync.device())await syncClient.call('revokeDevice');}catch(e){}syncClient.logout();saveState();renderAll();}));
-        document.getElementById('test-sync-btn').addEventListener('click',async()=>{if(!saveSyncSettings())return;const el=document.getElementById('diagnostic-status');el.textContent='در حال آزمایش اتصال بدون تغییر تراکنش‌ها…';try{const r=await syncClient.call('selfTest');if(!r.readVerified||!r.writeVerified)throw Error('تست ناقص');el.textContent='خواندن و نوشتن روی تب تشخیصی موفق بود؛ هویت: '+r.actor;showToast('تست اتصال موفق بود.','success');}catch(e){el.textContent='تست ناموفق: '+e.message;showToast(el.textContent,'error');}});
-        document.getElementById('push-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())syncPush();});
-        document.getElementById('pull-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())syncPull();});
-        document.getElementById('auto-sync').addEventListener('change',saveSyncSettings);
+        document.getElementById('test-sync-btn').addEventListener('click',async()=>{const el=document.getElementById('diagnostic-status');if(!FinanceSync.device()){el.textContent='ابتدا دستگاه را فعال کنید.';return;}el.textContent='در حال آزمایش اتصال بدون تغییر تراکنش‌ها…';try{const r=await syncClient.call('selfTest');if(!r.readVerified||!r.writeVerified)throw Error('تست ناقص');el.textContent='خواندن و نوشتن روی تب تشخیصی موفق بود؛ هویت: '+r.actor;showToast('تست اتصال موفق بود.','success');}catch(e){el.textContent='تست ناموفق: '+e.message;showToast(el.textContent,'error');}});
         document.getElementById('dashboard-period').addEventListener('change',e=>{state.settings.dashPeriod=e.target.value;saveState();renderDashboard();});
         document.getElementById('tx-date').addEventListener('change',updateTxDateHint);
         document.getElementById('tx-jalali-input').addEventListener('input',e=>{
@@ -2779,7 +2720,6 @@
         document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueAutoSync(100);});
         window.addEventListener('hashchange',()=>{const p=FinanceSync.captureInvite();if(p&&!FinanceSync.device()){if(state.settings.onboarded&&p.role===state.settings.activeUser)chooseRole(p.role);else showRole();}});
         setInterval(()=>autoConnect(),35000);
-        document.getElementById('copy-codegs-btn').addEventListener('click', () => copyText(APPS_SCRIPT_CODE, 'کد Code.gs کپی شد.'));
       }
 
       // PWA setup: uses external manifest.json & sw.js when hosted on HTTP/HTTPS, with inline fallback
