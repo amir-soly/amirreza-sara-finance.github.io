@@ -1,0 +1,81 @@
+(function(){
+'use strict';
+const KEY='finance-sync-token';
+function token(){try{return sessionStorage.getItem(KEY)||'';}catch(e){return '';}}
+function setToken(v){try{if(v)sessionStorage.setItem(KEY,v);else sessionStorage.removeItem(KEY);}catch(e){}}
+function validURL(v){try{const u=new URL(v);return u.protocol==='https:'&&u.hostname==='script.google.com'&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(u.pathname)&&!u.search&&!u.hash&&!u.username&&!u.password;}catch(e){return false;}}
+function create(opts){
+  let busy=false;
+  const C=FinanceCore;
+  async function api(url, secret, action, extra={}){
+    const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),20000);
+    try{
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:secret,...extra}),signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'follow'});
+      const result=await res.json();
+      if(result.protocol!==2)throw Error('نسخه قدیمی سرور؛ Code.gs جدید را دوباره Deploy کنید.');
+      if(!result.ok){if(result.conflict){const e=Error('نسخه داده روی سرور تغییر کرده؛ دوباره تلاش کنید.');e.conflict=true;throw e;}throw Error(result.error||'پاسخ نامعتبر');}
+      return result;
+    }finally{clearTimeout(timer);}
+  }
+  const install=(s,data,revision,syncedAt)=>{
+    for(const k of C.KEYS)s[k]=data[k]||[];
+    s.syncMeta={revision,base:C.snapshot(data)};
+    s.isSampleData=false;s.settings.lastSyncedAt=syncedAt||new Date().toISOString();
+    opts.save();opts.render();
+  };
+  async function sync(testOnly=false,automatic=false){
+    if(busy)return;
+    const s=opts.getState(),url=s.settings.syncUrl||'',secret=token();
+    if(!validURL(url)||secret.length<24){if(!automatic)opts.toast('آدرس معتبر و رمز حداقل ۲۴ کاراکتری لازم است.','error');return;}
+    busy=true;opts.status('busy');
+    const buttonState=disabled=>{for(const id of ['quick-sync-btn','push-sync-btn','pull-sync-btn','test-sync-btn']){const el=document.getElementById(id);if(el)el.disabled=disabled;}};
+    buttonState(true);
+    const notice=(status,msg)=>{opts.status(status);if(!automatic||status==='conflict')opts.toast(msg,status==='ok'?'success':'error');};
+    try{
+      const remote=await api(url,secret,'read'), data=C.validate(remote.data);
+      if(testOnly){notice('ok','اتصال امن برقرار شد؛ هنوز داده‌ای ارسال نشده است.');return;}
+      if(opts.getState()!==s||s.settings.syncUrl!==url){notice('error','تنظیمات تغییر کرده‌اند. دوباره تلاش کنید.');return;}
+      const local=C.validate(C.snapshot(s)), empty=C.KEYS.every(k=>data[k].length===0);
+      if(s.isSampleData){
+        if(empty){notice('error','برای شروع همگام‌سازی، ابتدا داده‌های نمونه را پاک کنید و اطلاعات واقعی وارد کنید.');return;}
+        if(automatic)return;
+        opts.status('idle');
+        opts.confirm('دریافت داده مشترک','داده‌های نمونه محلی با اطلاعات مشترک جایگزین می‌شوند؛ هیچ داده‌ای به سرور ارسال نخواهد شد.',()=>{
+          if(opts.getState()===s&&s.settings.syncUrl===url){install(s,data,remote.revision,remote.syncedAt);notice('ok','اطلاعات مشترک دریافت شد.');}
+        });return;
+      }
+      const base=s.syncMeta?.base||C.snapshot({}), normalizedBase=C.normalize(base);
+      const merged=C.merge(normalizedBase,local,data);
+      if(merged.conflicts.length){
+        const count=merged.conflicts.length;
+        const el=document.getElementById('sync-conflicts');
+        if(el)el.textContent=count.toLocaleString('fa-IR')+' تغییر هم‌زمان روی ردیف‌های مشترک وجود دارد. برای جلوگیری از از دست رفتن اطلاعات، ارسال متوقف شد. از هر دستگاه JSON بگیرید و تغییرات متداخل را بررسی کنید.';
+        notice('conflict','تعارض در '+count.toLocaleString('fa-IR')+' ردیف؛ هیچ داده‌ای بازنویسی نشد.');return;
+      }
+      const apply=async()=>{
+        try{
+          if(opts.getState()!==s||s.settings.syncUrl!==url||!C.eq(local,C.normalize(C.snapshot(s))))throw Error('داده‌های محلی در حال تغییر است؛ دوباره همگام‌سازی کنید.');
+          const next=C.validate(merged.data);
+          const saved=C.eq(next,data)?remote:await api(url,secret,'commit',{baseRevision:remote.revision,data:next});
+          const confirmed=C.validate(saved.data);
+          if(opts.getState()!==s||s.settings.syncUrl!==url){notice('error','داده روی سرور ذخیره شد؛ تنظیمات دستگاه تغییر کرده است. دوباره دریافت کنید.');return;}
+          const current=C.validate(C.snapshot(s)), late=C.merge(local,current,confirmed);
+          if(late.conflicts.length){s.syncMeta={revision:saved.revision,base:C.snapshot(confirmed)};opts.save();notice('conflict','سرور ذخیره شد اما تغییر جدید دستگاه نیاز به بررسی دارد.');return;}
+          install(s,late.data,saved.revision,saved.syncedAt);
+          // Base is the acknowledged server snapshot, not unsent edits during network I/O.
+          s.syncMeta.base=C.snapshot(confirmed);opts.save();
+          const el=document.getElementById('sync-conflicts');if(el)el.textContent='';
+          notice('ok','اطلاعات بدون بازنویسی ناسازگار همگام شد.');
+        }catch(e){notice(e.conflict?'conflict':'error',e.message);}
+      };
+      if(!s.syncMeta&&!empty&&!C.KEYS.every(k=>local[k].length===0)){
+        if(automatic)return;
+        opts.status('idle');opts.confirm('اتصال اولیه دو پایگاه','داده‌های محلی و مشترک با شناسه یکتا ادغام می‌شوند. نسخه پشتیبان محلی بگیرید؛ در صورت اختلاف، ارسال متوقف می‌شود.',()=>{if(!busy){busy=true;buttonState(true);opts.status('busy');apply().finally(()=>{busy=false;buttonState(false);});}});
+      }else await apply();
+    }catch(e){notice(e.conflict?'conflict':'error','همگام‌سازی انجام نشد: '+e.message);}
+    finally{busy=false;buttonState(false);}
+  }
+  return {sync};
+}
+window.FinanceSync={create,token,setToken,validURL};
+})();

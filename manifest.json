@@ -1,11 +1,11 @@
 {
   "name": "امیررضا و سارا — مدیریت مالی و حسابرسی شخصی",
-  "short_name": "امیررضا و سارا",
+  "short_name": "مالی امیررضا و سارا",
   "description": "اپلیکیشن مدیریت مالی، صورت‌های مالی و حسابرسی مشترک امیررضا و سارا",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#0B0E13",
   "theme_color": "#0B0E13",
   "lang": "fa-IR",
@@ -23,5 +23,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "./"
 }

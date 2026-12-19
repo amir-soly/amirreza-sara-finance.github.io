@@ -1,41 +1,29 @@
-// Service Worker — آفلاین و کش اپلیکیشن امیررضا و سارا (لودر بازی‌گونه v7)
-const CACHE_NAME = 'amirreza-sara-finance-v7';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
-  );
+/* Versioned app-only offline shell; never cache personal API requests. */
+const CACHE_NAME = 'amirreza-sara-finance-v8';
+const PREFIX = 'amirreza-sara-finance-';
+const ASSETS = ['./','./index.html','./finance-core.js','./finance-sync.js','./planning.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const allowed = new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = event.request.url;
-  if (url.includes('script.google.com') || url.includes('googleapis.com') || url.includes('fonts.gstatic.com')) return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((res) => {
-        if (res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'));
-    })
-  );
+self.addEventListener('fetch', event=>{
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
+  const navigation=request.mode==='navigate';
+  if(!navigation&&!allowed.has(url.href))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE_NAME);
+    try{
+      const response=await fetch(request);
+      if(response.ok&&response.type==='basic'&&allowed.has(url.href))await cache.put(request,response.clone());
+      return response;
+    }catch(e){
+      return (await cache.match(request))||(navigation?await cache.match(new URL('./index.html',self.registration.scope).href):null)||Response.error();
+    }
+  })());
 });

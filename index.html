@@ -8,13 +8,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="امیررضا و سارا" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <title>امیررضا و سارا | مدیریت مالی و حسابرسی شخصی</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./finance-core.js"></script>
+  <script src="./planning.js"></script>
+  <script src="./finance-sync.js"></script>
   <style>
     /* Luxury Obsidian & Champagne Gold (Default Dark) */
     :root, [data-theme="dark"] {
@@ -834,6 +837,37 @@
       .card { box-shadow: none; border: 1px solid #ccc; background: #fff; color: #000; }
       body { background: #fff; color: #000; }
     }
+    .section-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+    .period-label{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--text-muted)}
+    .metal-stat-box small{display:block;font-size:.66rem;color:var(--text-muted);margin-top:3px}
+    .dashboard-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+    .insight-card{padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;min-width:0}
+    .insight-card strong{display:block;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+    .planning-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+    .planning-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .planning-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+    .planning-item{border:1px solid var(--border);background:var(--surface-2);border-radius:14px;padding:14px;min-width:0;overflow-wrap:anywhere}
+    .planning-item .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+    .planning-item .progress-track{margin:10px 0}
+    .planning-item h3{font-size:1rem;margin:0 0 7px}
+    .chart-wrap,.chart-wrap-sm{height:auto;min-height:215px}
+    .finance-chart{width:100%;min-height:210px}.finance-chart-legend{display:flex;justify-content:center;gap:14px;font-size:.75rem;color:var(--text-muted);margin-bottom:12px}
+    .finance-chart-legend span,.category-line span{display:flex;align-items:center;gap:6px}
+    .finance-chart-legend i,.category-line i{display:inline-block;width:10px;height:10px;border-radius:3px;flex-shrink:0}
+    .bar-chart{display:flex;align-items:flex-end;justify-content:space-around;gap:8px;direction:rtl;overflow:auto;padding:6px 0}
+    .bar-month{flex:1;min-width:48px;text-align:center}.bar-month small{display:block;color:var(--text-muted);font-size:.68rem;white-space:nowrap;margin-top:6px}
+    .bar-pair{height:180px;display:flex;direction:ltr;gap:4px;justify-content:center;align-items:flex-end;border-bottom:1px solid var(--border);background:repeating-linear-gradient(to top,transparent 0px,transparent 44px,var(--border-subtle) 45px,var(--border-subtle) 46px)}
+    .chart-bar{width:40%;max-width:32px;border-radius:6px 6px 0 0;min-height:0}
+    .chart-values{font-size:.72rem;color:var(--text-muted);margin-top:5px}.chart-values div{padding:3px}
+    .donut{width:min(205px,100%);aspect-ratio:1;border-radius:50%;margin:8px auto;display:grid;place-items:center}
+    .donut-center{width:70%;height:70%;background:var(--surface-solid);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:.76rem}
+    .category-line{display:flex;justify-content:space-between;gap:8px;align-items:center}.category-line strong{white-space:nowrap;font-size:.75rem}
+    .chart-fallback{padding:12px}
+    .tx-card-title{overflow-wrap:anywhere}.metal-stat-val{white-space:normal;overflow-wrap:anywhere}
+    .btn:focus-visible,.nav-item:focus-visible,.bnav-item:focus-visible,.input:focus-visible,.select:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+    [hidden]{display:none!important}
+    @media(max-width:820px){#topbar-sync-status{font-size:.65rem}.topbar{flex-wrap:wrap} .dashboard-insights{grid-template-columns:1fr 1fr}.dashboard-insights .insight-card:last-child{grid-column:1/-1}.planning-form{grid-template-columns:1fr}.bnav-item{min-width:0;flex:1;font-size:.68rem;padding:6px 1px}.section-toolbar .period-label{flex:1;justify-content:space-between}.planning-list{grid-template-columns:1fr}.metal-stat-val{font-size:clamp(.95rem,4vw,1.2rem)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
@@ -858,7 +892,7 @@
         </div>
         <div>
           <div class="brand-title">امیررضا و سارا</div>
-          <div class="brand-sub">مدیریت مالی و حسابرسی شخصی</div>
+          <div class="brand-sub">مدیریت مالی و حسابرسی شخصی · v3</div>
         </div>
       </div>
 
@@ -880,6 +914,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>حسابرسی و مغایرت‌گیری</span>
         </button>
+        <button class="nav-item" data-view="planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M8 15l4-4 4 2 4-6"/></svg><span>برنامه‌ریزی مالی</span></button>
         <button class="nav-item" data-view="sync">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           <span>همگام‌سازی و تنظیمات</span>
@@ -908,7 +943,7 @@
       <header class="topbar">
         <div class="topbar-right">
           <h1 class="page-title" id="topbar-title">داشبورد ثروت</h1>
-          <span class="sync-status hide-mobile" id="topbar-sync-status">
+          <span class="sync-status" id="topbar-sync-status">
             <span class="dot" id="topbar-sync-dot"></span>
             <span id="topbar-sync-text">ذخیره‌سازی محلی</span>
           </span>
@@ -939,6 +974,10 @@
 
         <!-- VIEW: DASHBOARD -->
         <section class="view active" id="view-dashboard">
+          <div class="section-toolbar">
+            <div><strong>نمای کلی مالی</strong><div class="card-sub">دارایی خالص تا امروز؛ درآمد و هزینه دوره (شامل تراکنش‌های در انتظار بررسی)</div></div>
+            <label class="period-label">دوره گزارش <select id="dashboard-period" class="select" aria-label="دوره داشبورد"></select></label>
+          </div>
           <!-- Metal Card Net Worth Hero -->
           <div class="metal-hero">
             <div class="metal-inner">
@@ -956,12 +995,12 @@
               </div>
               <div class="metal-stats">
                 <div class="metal-stat-box">
-                  <div class="metal-stat-label">کل درآمد ثبت‌شده</div>
-                  <div class="metal-stat-val jade" id="kpi-income">۰</div>
+                  <div class="metal-stat-label">درآمد دوره</div>
+                  <div class="metal-stat-val jade" id="kpi-income">۰</div><small id="income-change"></small>
                 </div>
                 <div class="metal-stat-box">
-                  <div class="metal-stat-label">کل هزینه‌ها</div>
-                  <div class="metal-stat-val rose" id="kpi-expense">۰</div>
+                  <div class="metal-stat-label">هزینه دوره</div>
+                  <div class="metal-stat-val rose" id="kpi-expense">۰</div><small id="expense-change"></small>
                 </div>
                 <div class="metal-stat-box">
                   <div class="metal-stat-label">نرخ پس‌انداز</div>
@@ -971,23 +1010,24 @@
             </div>
           </div>
 
+          <div id="dashboard-insight" class="dashboard-insights"></div>
           <div class="grid-main-side">
             <div class="card">
               <div class="card-header">
                 <div>
                   <div class="card-title">جریان نقدی ماهانه</div>
-                  <div class="card-sub">مقایسه درآمد و هزینه به تفکیک ماه</div>
+                  <div class="card-sub">مقایسه درآمد و هزینه در ۶ ماه اخیر</div>
                 </div>
               </div>
               <div class="chart-wrap">
-                <canvas id="chart-cashflow"></canvas>
+                <div id="chart-cashflow" class="finance-chart"></div>
               </div>
             </div>
 
             <div class="card">
               <div class="card-header">
                 <div>
-                  <div class="card-title">سهم امیررضا و سارا</div>
+                  <div class="card-title">سهم امیررضا و سارا در دوره انتخابی</div>
                   <div class="card-sub">شفافیت کامل در درآمدها و هزینه‌ها</div>
                 </div>
               </div>
@@ -1015,7 +1055,7 @@
                 </div>
               </div>
               <div class="chart-wrap-sm">
-                <canvas id="chart-categories"></canvas>
+                <div id="chart-categories" class="finance-chart"></div>
               </div>
               <div id="category-legend" style="margin-top:12px; display:flex; flex-direction:column; gap:7px; font-size:0.8rem;"></div>
             </div>
@@ -1031,7 +1071,7 @@
                 <option value="all">همه انواع</option>
                 <option value="income">درآمد</option>
                 <option value="expense">هزینه</option>
-                <option value="transfer">انتقال</option>
+                <option value="transfer">انتقال</option><option value="adjustment">تعدیل</option>
               </select>
               <select class="select" id="tx-filter-user">
                 <option value="all">همه کاربران</option>
@@ -1046,7 +1086,7 @@
               <select class="select" id="tx-filter-account">
                 <option value="all">همه حساب‌ها</option>
               </select>
-              <button class="btn btn-sm" id="export-csv-top-btn">خروجی CSV</button>
+              <label class="period-label">از <input type="date" class="input" id="tx-date-from" aria-label="از تاریخ"></label><label class="period-label">تا <input type="date" class="input" id="tx-date-to" aria-label="تا تاریخ"></label><button class="btn btn-sm" id="export-csv-top-btn">خروجی CSV</button>
             </div>
 
             <div class="table-wrap tx-table-wrap">
@@ -1167,6 +1207,7 @@
         </section>
 
         <!-- VIEW: SYNC & SETTINGS -->
+        <section class="view" id="view-planning"><div id="planning-root"></div></section>
         <section class="view" id="view-sync">
           <div class="grid-2">
             <div class="card">
@@ -1198,7 +1239,7 @@
             <div class="card">
               <div class="card-header"><div class="card-title">پشتیبان‌گیری و انتقال داده (Excel / CSV / JSON)</div></div>
               <p class="card-sub" style="margin-bottom:13px;">
-                فایل CSV با رمزنگاری UTF-8 (همراه با BOM) تولید می‌شود تا حروف فارسی در Microsoft Excel و Google Sheets کاملاً خوانا باز شوند.
+                فایل CSV با کدگذاری UTF-8 (همراه با BOM) تولید می‌شود تا حروف فارسی در Microsoft Excel و Google Sheets کاملاً خوانا باز شوند.
               </p>
               <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
                 <button class="btn btn-primary btn-sm" id="export-json-btn">دانلود پشتیبان کامل (JSON)</button>
@@ -1233,22 +1274,22 @@
                 <input type="url" class="input" id="sync-url-input" dir="ltr" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
               </div>
               <div class="form-group">
-                <label class="form-label">رمز امنیتی اختیاری (Secret Token)</label>
-                <input type="text" class="input" id="sync-token-input" dir="ltr" placeholder="مثال: amir-sara-2026" />
+                <label class="form-label">رمز اتصال الزامی (حداقل ۲۴ کاراکتر)</label>
+                <input type="password" autocomplete="off" class="input" id="sync-token-input" dir="ltr" placeholder="رمز محرمانه این نشست" />
               </div>
               <div class="form-group" style="justify-content:flex-end;">
-                <span class="form-hint" id="last-sync-info">آخرین همگام‌سازی: هنوز انجام نشده</span>
+                <label class="form-label"><input type="checkbox" id="auto-sync"> همگام‌سازی خودکار (پس از اتصال اولیه)</label><span class="form-hint" id="last-sync-info">آخرین همگام‌سازی: هنوز انجام نشده</span>
               </div>
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <button class="btn btn-primary btn-sm" id="save-sync-btn">ذخیره تنظیمات اتصال</button>
               <button class="btn btn-sm" id="test-sync-btn">تست اتصال</button>
-              <button class="btn btn-sm" id="push-sync-btn">ارسال به گوگل شیت (Push)</button>
-              <button class="btn btn-sm" id="pull-sync-btn">دریافت از گوگل شیت (Pull)</button>
+              <button class="btn btn-sm" id="push-sync-btn">همگام‌سازی امن</button>
+              <button class="btn btn-sm" id="pull-sync-btn">دریافت و ادغام</button>
             </div>
-            <p class="form-hint" style="margin-top:10px;">
-              نکته: پس از اجرای اپ از طریق پکیج نصب ویندوز یا میزبانی روی HTTPS شخصی (مانند GitHub Pages یا Netlify)، همگام‌سازی دوطرفه با Google Sheets به‌صورت کامل عمل می‌کند.
+            <p id="sync-conflicts" class="form-hint" role="status"></p><p class="form-hint" style="margin-top:10px;">
+              پروتکل جدید نیازمند انتشار مجدد Code.gs است. رمز در نشست جاری دستگاه نگهداری می‌شود و در پشتیبان قرار نمی‌گیرد. تا قبل از تأیید اتصال، ارسال اطلاعات انجام نمی‌شود.
             </p>
           </div>
 
@@ -1258,9 +1299,9 @@
               <ol class="step-list" style="margin-bottom:16px;">
                 <li>یک فایل جدید در <strong>Google Sheets</strong> با نام «مالی مشترک امیررضا و سارا» بسازید و با ایمیل سارا (دسترسی Editor) به اشتراک بگذارید.</li>
                 <li>از منوی بالا وارد <strong>Extensions &gt; Apps Script</strong> شوید.</li>
-                <li>کد آماده <code>Code.gs</code> را کپی کرده، محتوای قبلی ویرایشگر را پاک کنید و جایگذاری نمایید (در صورت نیاز <code>SECRET_TOKEN</code> را تنظیم کنید).</li>
+                <li>کد جدید <code>Code.gs</code> را جایگزین کنید. در Project Settings → Script properties، مقدار <code>FINANCE_TOKEN</code> را به یک رمز تصادفی حداقل ۲۴ کاراکتری تنظیم کنید (هرگز در GitHub قرار ندهید).</li>
                 <li>روی <strong>Deploy &gt; New deployment</strong> بزنید، نوع را <strong>Web app</strong> انتخاب کنید، Execute as را <strong>Me</strong> و Who has access را <strong>Anyone</strong> بگذارید.</li>
-                <li>آدرس <code>.../exec</code> تولیدشده را در کادر بالا وارد و ذخیره کنید و یک‌بار «ارسال به گوگل شیت» بزنید تا تب‌ها خودکار ساخته شوند.</li>
+                <li>آدرس <code>.../exec</code> و رمز را وارد کنید؛ ابتدا تست اتصال و سپس همگام‌سازی امن را انجام دهید. روی دستگاه دوم نیز همین کار را انجام دهید.</li>
               </ol>
 
               <div class="card-title" style="font-size:0.86rem; margin-bottom:8px;">ساختار تب‌ها و ستون‌ها</div>
@@ -1286,12 +1327,12 @@
           </div>
 
           <div class="card">
-            <div class="card-header"><div class="card-title">راهنمای نصب روی ویندوز و اندروید</div></div>
+            <div class="card-header"><div class="card-title">نصب برنامه روی گوشی و دسکتاپ</div><button class="btn btn-primary btn-sm" id="install-app-btn" hidden>نصب برنامه</button></div><p class="card-sub" id="install-info">در iPhone از Safari → Share → Add to Home Screen استفاده کنید.</p>
             <div class="grid-3" style="margin-bottom:0;">
               <div style="background:var(--surface-2); padding:15px; border-radius:14px; border:1px solid var(--border-subtle);">
                 <div style="font-weight:800; margin-bottom:6px; color:var(--primary);">نصب یک‌کلیک ویندوز</div>
                 <p style="font-size:0.82rem; color:var(--text-muted);">
-                  فایل <code>Install-Windows-App.bat</code> داخل بسته دانلودی را اجرا کنید تا میانبر دسکتاپ «امیررضا و سارا» ساخته شود و برنامه در پنجره مستقل و بدون نوار آدرس (Edge/Chrome App Mode) باز گردد.
+                  در Chrome یا Edge از منوی مرورگر گزینه Install app را انتخاب کنید تا برنامه مستقل باز شود.
                 </p>
               </div>
               <div style="background:var(--surface-2); padding:15px; border-radius:14px; border:1px solid var(--border-subtle);">
@@ -1331,6 +1372,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       <span>حسابرسی</span>
     </button>
+    <button class="bnav-item" data-view="planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M8 15l4-4 4 2 4-6"/></svg><span>برنامه</span></button>
     <button class="bnav-item" data-view="sync">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>تنظیمات</span>
@@ -1358,7 +1400,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label class="form-label" for="tx-amount">مبلغ</label>
-              <input type="number" step="any" min="1" class="input" id="tx-amount" required placeholder="مثال: 1500000" />
+              <input type="text" inputmode="numeric" class="input" id="tx-amount" required placeholder="مثال: 1500000" />
               <span class="form-hint" id="tx-amount-preview">۰ تومان</span>
             </div>
             <div class="form-group">
@@ -1369,8 +1411,8 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="tx-date">تاریخ</label>
-              <input type="date" class="input" id="tx-date" required />
+              <label class="form-label" for="tx-jalali-input">تاریخ شمسی (سال/ماه/روز)</label><input class="input" id="tx-jalali-input" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۸"><label class="form-label" for="tx-date">یا انتخاب تاریخ میلادی</label>
+              <input type="date" class="input" id="tx-date" required /><span class="form-hint" id="tx-jalali-hint"></span>
             </div>
             <div class="form-group">
               <label class="form-label" for="tx-category">دسته‌بندی</label>
@@ -1451,7 +1493,8 @@
             <div class="form-group">
               <label class="form-label" for="acc-opening">مانده اولیه (تومان)</label>
               <input type="number" step="any" class="input" id="acc-opening" required value="0" />
-              <span class="form-hint">در ترازنامه به‌عنوان بدهی یا دارایی بر اساس نوع حساب محاسبه می‌شود.</span>
+              <span class="form-hint">در ترازنامه به‌عنوان بدهی یا دارایی محاسبه می‌شود.</span>
+            <label class="form-label" for="acc-opening-date">تاریخ مانده اولیه (اختیاری برای حساب‌های قدیمی)</label><input class="input" type="date" id="acc-opening-date">
             </div>
           </div>
         </div>
@@ -1499,83 +1542,8 @@
       const INVESTMENT_CATS = ['خرید و پس‌انداز طلا/ارز', 'سود سرمایه‌گذاری'];
       const FINANCING_CATS = ['اقساط و بازپرداخت وام'];
 
-      const APPS_SCRIPT_CODE = `// Code.gs — پایگاه داده مشترک گوگل شیت برای اپلیکیشن امیررضا و سارا
-const SECRET_TOKEN = ''; // اختیاری: اگر در تنظیمات اپ رمز گذاشتید اینجا هم همان را وارد کنید
-
-const SHEETS = {
-  Transactions: ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status','createdAt','updatedAt'],
-  Accounts: ['id','name','type','owner','digits','openingBalance','actualBalance','lastReconciled'],
-  AuditLog: ['id','timestamp','user','action','details']
-};
-
-function ensureSheet(ss, name) {
-  let sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
-    sh.appendRow(SHEETS[name]);
-  }
-  return sh;
-}
-
-function readSheet(ss, name) {
-  const sh = ensureSheet(ss, name);
-  const values = sh.getDataRange().getValues();
-  if (values.length <= 1) return [];
-  const headers = values[0];
-  return values.slice(1).map(row => {
-    const obj = {};
-    headers.forEach((h, i) => obj[h] = row[i]);
-    return obj;
-  });
-}
-
-function writeSheet(ss, name, rows) {
-  const sh = ensureSheet(ss, name);
-  const headers = SHEETS[name];
-  sh.clearContents();
-  sh.appendRow(headers);
-  if (rows && rows.length) {
-    const matrix = rows.map(r => headers.map(h => r[h] !== undefined ? r[h] : ''));
-    sh.getRange(2, 1, matrix.length, headers.length).setValues(matrix);
-  }
-}
-
-function jsonResponse(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doGet(e) {
-  if (SECRET_TOKEN && (!e.parameter || e.parameter.token !== SECRET_TOKEN)) {
-    return jsonResponse({ ok: false, error: 'Unauthorized' });
-  }
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  return jsonResponse({
-    ok: true,
-    syncedAt: new Date().toISOString(),
-    data: {
-      transactions: readSheet(ss, 'Transactions'),
-      accounts: readSheet(ss, 'Accounts'),
-      auditLog: readSheet(ss, 'AuditLog')
-    }
-  });
-}
-
-function doPost(e) {
-  try {
-    const body = JSON.parse(e.postData.contents || '{}');
-    if (SECRET_TOKEN && body.token !== SECRET_TOKEN) {
-      return jsonResponse({ ok: false, error: 'Unauthorized' });
-    }
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (Array.isArray(body.transactions)) writeSheet(ss, 'Transactions', body.transactions);
-    if (Array.isArray(body.accounts)) writeSheet(ss, 'Accounts', body.accounts);
-    if (Array.isArray(body.auditLog)) writeSheet(ss, 'AuditLog', body.auditLog);
-    return jsonResponse({ ok: true, syncedAt: new Date().toISOString() });
-  } catch (err) {
-    return jsonResponse({ ok: false, error: String(err) });
-  }
-}`;
+      const APPS_SCRIPT_CODE = "// Finance Sync v2 — set FINANCE_TOKEN in Project Settings > Script properties.\n// Existing deployments must be redeployed with this version. Never put a real token in GitHub.\nconst PROTOCOL = 2;\nconst SHEETS = {\n  Accounts: ['id','name','type','owner','digits','openingBalance','actualBalance','lastReconciled','openingDate','archived'],\n  Transactions: ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status','createdAt','updatedAt'],\n  AuditLog: ['id','timestamp','user','action','details'],\n  Budgets: ['id','month','category','limit'],\n  Goals: ['id','name','target','saved','dueDate'],\n  Schedules: ['id','name','kind','dueAmount','nextDate','interval','accountId','toAccountId','category','active'],\n  Holdings: ['id','name','quantity','unit','unitPrice','updatedAt'],\n  Categories: ['id','name','type']\n};\nconst KEYS = {Accounts:'accounts',Transactions:'transactions',AuditLog:'auditLog',Budgets:'budgets',Goals:'goals',Schedules:'schedules',Holdings:'holdings',Categories:'categories'};\nconst NUMERIC = new Set(['openingBalance','actualBalance','amount','amountToman','limit','target','saved','quantity','unitPrice','dueAmount']);\nfunction response(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }\nfunction authorized(token) {\n  const secret = PropertiesService.getScriptProperties().getProperty('FINANCE_TOKEN');\n  if (!secret || secret.length < 24 || typeof token !== 'string' || token.length !== secret.length) return false;\n  let diff = 0; for (let i=0;i<secret.length;i++) diff |= secret.charCodeAt(i)^token.charCodeAt(i);\n  return diff === 0;\n}\nfunction spreadsheet() {\n  const id = PropertiesService.getScriptProperties().getProperty('FINANCE_SHEET_ID');\n  const ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) throw Error('Spreadsheet unavailable. Set FINANCE_SHEET_ID.');\n  return ss;\n}\nfunction convert(v, field, tz) {\n  if (v instanceof Date) return ['date','openingDate','dueDate','nextDate'].includes(field) ? Utilities.formatDate(v,tz,'yyyy-MM-dd') : v.toISOString();\n  if (NUMERIC.has(field)) return field==='actualBalance' && (v===''||v==null) ? null : Number(v)||0;\n  if (field==='archived') return v===true||v==='true';\n  if (field==='active') return !(v===false||v==='false');\n  return String(v==null?'':v);\n}\nfunction readSheet(ss,name) {\n  const sh=ss.getSheetByName(name); if(!sh||sh.getLastRow()<2)return [];\n  const values=sh.getDataRange().getValues(), headers=values[0], tz=ss.getSpreadsheetTimeZone();\n  return values.slice(1).filter(r=>r.some(v=>v!==''&&v!==null)).map(row=>{\n    const o={}; for(const h of SHEETS[name])o[h]=convert(row[headers.indexOf(h)],h,tz); return o;\n  });\n}\nfunction readData(ss) {\n  const data={}; Object.keys(SHEETS).forEach(name=>data[KEYS[name]]=readSheet(ss,name));return data;\n}\nfunction revision(data) {\n  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(data)));\n}\nfunction validate(data,ss) {\n  if (!data || typeof data !== 'object') throw Error('Invalid data');\n  const out={}, tz=ss.getSpreadsheetTimeZone();\n  for(const name of Object.keys(SHEETS)){\n    const key=KEYS[name], rows=data[key];\n    if(!Array.isArray(rows)||rows.length>30000)throw Error('Invalid collection: '+key);\n    const ids=new Set();\n    out[key]=rows.map(row=>{\n      if(!row||typeof row.id!=='string'||!/^[-a-zA-Z0-9_:.]{1,150}$/.test(row.id)||ids.has(row.id))throw Error('Invalid or duplicate id: '+key);\n      ids.add(row.id);const r={};for(const h of SHEETS[name]){\n        if(typeof row[h]==='string'&&row[h].length>40000)throw Error('Field too long');\n        if(NUMERIC.has(h)&&row[h]!=null&&row[h]!==''&&!Number.isFinite(Number(row[h])))throw Error('Invalid amount');\n        r[h]=convert(row[h],h,tz);\n      }return r;\n    });\n  }\n  const acc=new Set(out.accounts.map(a=>a.id));\n  out.accounts.forEach(a=>{if(!a.name||!['bank','cash','investment','liability'].includes(a.type)||!Number.isSafeInteger(a.openingBalance))throw Error('Invalid account');});\n  out.transactions.forEach(t=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(t.date)||!['income','expense','transfer','adjustment'].includes(t.type)||!Number.isSafeInteger(t.amountToman)||(t.type!=='adjustment'&&t.amountToman<=0)||!acc.has(t.accountId)||(t.type==='transfer'&&(!acc.has(t.toAccountId)||t.toAccountId===t.accountId)))throw Error('Invalid transaction');});\n  out.budgets.forEach(b=>{if(!b.category||!/^\\d{4}-\\d{2}$/.test(b.month)||!(b.limit>0))throw Error('Invalid budget');});\n  out.goals.forEach(g=>{if(!g.name||!(g.target>0)||g.saved<0)throw Error('Invalid goal');});\n  out.schedules.forEach(s=>{if(!s.name||!(s.dueAmount>0)||!acc.has(s.accountId)||!['income','expense','transfer'].includes(s.kind)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s.nextDate)||(s.kind==='transfer'&&(!acc.has(s.toAccountId)||s.toAccountId===s.accountId)))throw Error('Invalid schedule');});\n  out.holdings.forEach(h=>{if(!h.name||!(h.quantity>0)||h.unitPrice<0)throw Error('Invalid holding');});\n  out.categories.forEach(c=>{if(!c.name||!['income','expense','transfer'].includes(c.type))throw Error('Invalid category');});\n  return out;\n}\nfunction safeCell(v) {\n  // Keep all user-provided strings as literal text, not spreadsheet formulas.\n  return typeof v==='string' && v!=='' ? \"'\"+v : v===null||v===undefined ? '' : v;\n}\nfunction writeSheet(ss,name,rows) {\n  let sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name);\n  const headers=SHEETS[name], matrix=[headers,...rows.map(row=>headers.map(h=>safeCell(row[h])))];\n  if(sh.getMaxRows()<matrix.length)sh.insertRowsAfter(sh.getMaxRows(),matrix.length-sh.getMaxRows());\n  if(sh.getMaxColumns()<headers.length)sh.insertColumnsAfter(sh.getMaxColumns(),headers.length-sh.getMaxColumns());\n  const last=sh.getLastRow();\n  sh.getRange(1,1,matrix.length,headers.length).setValues(matrix);\n  if(last>matrix.length)sh.getRange(matrix.length+1,1,last-matrix.length,headers.length).clearContent();\n}\nfunction writeData(ss,data){Object.keys(SHEETS).forEach(name=>writeSheet(ss,name,data[KEYS[name]]));SpreadsheetApp.flush();}\nfunction backup(ss,data) {\n  // A bounded server-side recovery journal; each snapshot is split into cells below Sheets' limit.\n  let sh=ss.getSheetByName('FinanceBackup');if(!sh){sh=ss.insertSheet('FinanceBackup');sh.appendRow(['revision','timestamp','sequence','jsonChunk']);sh.hideSheet();}\n  const json=JSON.stringify(data), chunks=json.match(/[\\s\\S]{1,40000}/g)||['{}'], rev=revision(data), now=new Date().toISOString();\n  const start=sh.getLastRow()+1;\n  if(sh.getMaxRows()<start+chunks.length-1)sh.insertRowsAfter(sh.getMaxRows(),start+chunks.length-1-sh.getMaxRows());\n  sh.getRange(start,1,chunks.length,4).setValues(chunks.map((v,i)=>[rev,now,i,safeCell(v)]));\n  const all=sh.getRange(2,1,sh.getLastRow()-1,2).getValues();\n  const versions=[...new Set(all.map(r=>r[0]+'|'+r[1]))];\n  if(versions.length>5){const keep=new Set(versions.slice(-5));let count=0;while(count<all.length&&!keep.has(all[count][0]+'|'+all[count][1]))count++;if(count)sh.deleteRows(2,count);}\n}\nfunction doGet() {return response({ok:false,protocol:PROTOCOL,error:'Use authenticated POST.'});}\nfunction doPost(e) {\n  let lock;\n  try {\n    const body=JSON.parse(e.postData.contents||'{}');\n    if(!authorized(body.token))return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or FINANCE_TOKEN not configured'});\n    if(!['read','commit'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});\n    lock=LockService.getScriptLock();if(!lock.tryLock(15000))return response({ok:false,protocol:PROTOCOL,error:'Busy, retry later'});\n    const ss=spreadsheet(), current=readData(ss), rev=revision(current);\n    if(body.action==='read')return response({ok:true,protocol:PROTOCOL,revision:rev,syncedAt:new Date().toISOString(),data:current});\n    if(body.baseRevision!==rev)return response({ok:false,protocol:PROTOCOL,conflict:true,error:'Revision changed; read and merge first'});\n    const next=validate(body.data,ss);\n    if(revision(next)!==rev){\n      backup(ss,current);\n      try{writeData(ss,next);}\n      catch(err){try{writeData(ss,current);}catch(rollbackError){return response({ok:false,protocol:PROTOCOL,error:'Write/rollback failed; recover FinanceBackup'});}throw err;}\n    }\n    const saved=readData(ss);\n    return response({ok:true,protocol:PROTOCOL,revision:revision(saved),syncedAt:new Date().toISOString(),data:saved});\n  } catch(err) {return response({ok:false,protocol:PROTOCOL,error:'Request failed: '+String(err.message||err)});}\n  finally {if(lock)try{lock.releaseLock();}catch(e){}}\n}\n";
+      const Core = FinanceCore;
 
       function toFa(str) { return String(str).replace(/\d/g, d => FA_DIGITS[Number(d)]); }
 
@@ -1596,12 +1564,7 @@ function doPost(e) {
         } catch (e) { return toFa(isoDate); }
       }
 
-      function formatJalaliMonth(ym) {
-        try {
-          const d = new Date(ym + '-15T12:00:00');
-          return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long' }).format(d);
-        } catch (e) { return toFa(ym); }
-      }
+      function formatJalaliMonth(key) { return toFa(Core.monthLabel(key)); }
 
       function formatDateTimeFa(iso) {
         try {
@@ -1691,6 +1654,7 @@ function doPost(e) {
         };
       }
 
+      let storageFailed = false;
       let state = loadState();
       let currentView = 'dashboard';
       let currentStmt = 'balance';
@@ -1700,25 +1664,38 @@ function doPost(e) {
       let cashflowChart = null;
       let categoryChart = null;
 
+      function migrate(raw) {
+        const defaults = {activeUser:'امیررضا',currency:'IRT',theme:'dark',syncUrl:'',lastSyncedAt:'',autoSync:false,dashPeriod:Core.monthKey(Core.today())};
+        raw.settings = Object.assign({}, defaults, raw.settings || {});
+        // Existing device data is retained. Legacy secret is removed from persistent storage.
+        if (raw.settings.syncToken) {
+          try { if (!sessionStorage.getItem('finance-sync-token')) sessionStorage.setItem('finance-sync-token',raw.settings.syncToken); } catch(e) {}
+          delete raw.settings.syncToken;
+        }
+        Core.KEYS.forEach(k=>{if(!Array.isArray(raw[k]))raw[k]=[];});
+        raw.accounts=Core.normalize(raw).accounts;
+        raw.schemaVersion=3;
+        return raw;
+      }
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions)) {
-              parsed.settings = Object.assign({
-                activeUser: 'امیررضا', currency: 'IRT', theme: 'dark', syncUrl: '', syncToken: '', lastSyncedAt: ''
-              }, parsed.settings || {});
-              parsed.auditLog = Array.isArray(parsed.auditLog) ? parsed.auditLog : [];
-              return parsed;
-            }
+          if(raw) {
+            const parsed=JSON.parse(raw);
+            if(parsed && Array.isArray(parsed.accounts)&&Array.isArray(parsed.transactions))return migrate(parsed);
+            throw Error('invalid');
           }
-        } catch (e) {}
-        return buildSampleData();
+        } catch(e) {
+          storageFailed=true;
+          // Do not silently replace a damaged financial database with demo data.
+          return migrate({isSampleData:false,accounts:[],transactions:[],auditLog:[],settings:{}});
+        }
+        return migrate(buildSampleData());
       }
-
       function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if(storageFailed){showToast('داده ذخیره نشد؛ ابتدا نسخه پشتیبان بگیرید یا بازیابی انجام دهید.','error');return false;}
+        try {localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); return true;}
+        catch(e){showToast('ذخیره محلی ممکن نشد؛ فضای دستگاه را بررسی و پشتیبان‌گیری کنید.','error');return false;}
       }
 
       function addAudit(action, details, userOverride) {
@@ -1729,40 +1706,21 @@ function doPost(e) {
           action,
           details
         });
-        if (state.auditLog.length > 500) state.auditLog.length = 500;
+        // Keep audit history; backup and sync validate the collection size.
       }
 
-      function getAccountBalance(accId) {
-        const acc = state.accounts.find(a => a.id === accId);
-        if (!acc) return 0;
-        let bal = Number(acc.openingBalance) || 0;
-        const isLiability = acc.type === 'liability';
-        for (const tx of state.transactions) {
-          const amt = Number(tx.amountToman) || 0;
-          if (tx.type === 'income' && tx.accountId === accId) bal += isLiability ? -amt : amt;
-          else if (tx.type === 'expense' && tx.accountId === accId) bal += isLiability ? amt : -amt;
-          else if (tx.type === 'transfer') {
-            if (tx.accountId === accId) bal += isLiability ? amt : -amt;
-            if (tx.toAccountId === accId) bal += isLiability ? -amt : amt;
-          }
-        }
-        return bal;
+      function getAccountBalance(accId, asOf = Core.today()) {
+        return Core.balance(state.accounts.find(a=>a.id===accId),state.transactions,asOf);
       }
-
+      function allCategories(type) {
+        return [...new Set([...(CATEGORIES[type]||[]), ...state.categories.filter(c=>c.type===type).map(c=>c.name), ...state.transactions.filter(t=>t.type===type).map(t=>t.category)])];
+      }
       function getAccountName(id) {
         const a = state.accounts.find(x => x.id === id);
         return a ? a.name : 'حساب حذف‌شده';
       }
 
-      function computeNetWorth() {
-        let assets = 0, liabilities = 0;
-        for (const a of state.accounts) {
-          const bal = getAccountBalance(a.id);
-          if (a.type === 'liability') liabilities += Math.max(0, bal);
-          else assets += bal;
-        }
-        return { assets, liabilities, netWorth: assets - liabilities };
-      }
+      function computeNetWorth(asOf=Core.today()) { return Core.netWorth(state.accounts,state.transactions,asOf); }
 
       function applyTheme() {
         const t = state.settings.theme === 'light' ? 'light' : 'dark';
@@ -1784,32 +1742,25 @@ function doPost(e) {
         document.getElementById('currency-toggle-btn').textContent = 'واحد: ' + (state.settings.currency === 'IRR' ? 'ریال' : 'تومان');
       }
 
+      let syncStatus = 'idle';
       function updateSyncIndicators() {
-        const hasUrl = !!state.settings.syncUrl;
-        const tDot = document.getElementById('topbar-sync-dot');
-        const tTxt = document.getElementById('topbar-sync-text');
-        const pDot = document.getElementById('sync-panel-dot');
-        const pTxt = document.getElementById('sync-panel-text');
-        const lastEl = document.getElementById('last-sync-info');
-
-        if (hasUrl) {
-          tDot.className = 'dot ok'; tTxt.textContent = 'متصل به گوگل شیت';
-          pDot.className = 'dot ok'; pTxt.textContent = 'آدرس Web App ثبت شده';
-        } else {
-          tDot.className = 'dot warn'; tTxt.textContent = 'ذخیره‌سازی محلی';
-          pDot.className = 'dot warn'; pTxt.textContent = 'متصل نشده (ذخیره محلی)';
+        const hasUrl=!!state.settings.syncUrl;
+        const labels={idle:hasUrl?'تنظیم شده؛ نیاز به بررسی':'ذخیره‌سازی محلی',busy:'در حال همگام‌سازی…',ok:'همگام‌سازی موفق',error:'خطای همگام‌سازی',conflict:'تداخل تغییرات؛ نیاز به بررسی'};
+        const status=syncStatus;
+        for(const id of ['topbar','sync-panel']){
+          const dot=document.getElementById(id+'-sync-dot') || document.getElementById(id+'-dot');
+          const title=document.getElementById(id+'-sync-text') || document.getElementById(id+'-text');
+          if(dot)dot.className='dot '+(status==='ok'?'ok':'warn');
+          if(title)title.textContent=labels[status]||labels.idle;
         }
-        lastEl.textContent = state.settings.lastSyncedAt
-          ? 'آخرین همگام‌سازی: ' + formatDateTimeFa(state.settings.lastSyncedAt)
-          : 'آخرین همگام‌سازی: هنوز انجام نشده';
+        document.getElementById('last-sync-info').textContent=state.settings.lastSyncedAt?'آخرین همگام‌سازی: '+formatDateTimeFa(state.settings.lastSyncedAt):'هنوز همگام‌سازی انجام نشده';
       }
-
       const VIEW_TITLES = {
         dashboard: 'داشبورد ثروت',
         transactions: 'مدیریت تراکنش‌ها',
         statements: 'صورت‌های مالی',
         audit: 'حسابرسی و مغایرت‌گیری',
-        sync: 'همگام‌سازی و تنظیمات'
+        sync: 'همگام‌سازی و تنظیمات', planning:'برنامه‌ریزی مالی'
       };
 
       function switchView(view) {
@@ -1825,8 +1776,17 @@ function doPost(e) {
 
       function renderDashboard() {
         const nw = computeNetWorth();
-        const totalIncome = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amountToman || 0), 0);
-        const totalExpense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amountToman || 0), 0);
+        const periodEl=document.getElementById('dashboard-period');
+        const monthKeys=[...new Set([Core.monthKey(Core.today()),...state.transactions.map(t=>Core.monthKey(t.date))].filter(Boolean))].sort().reverse();
+        const selected=state.settings.dashPeriod||Core.monthKey(Core.today());
+        periodEl.innerHTML='<option value="all">کل دوره</option>'+monthKeys.map(m=>'<option value="'+m+'">'+formatJalaliMonth(m)+'</option>').join('');
+        periodEl.value=selected; if(!periodEl.value)periodEl.value=Core.monthKey(Core.today());
+        const period=periodEl.value;
+        const txs=state.transactions.filter(t=>t.date<=Core.today()&&(period==='all'||Core.monthKey(t.date)===period));
+        const previous=period==='all'?[]:state.transactions.filter(t=>Core.monthKey(t.date)===Core.previousMonth(period));
+        const previousTotal=Core.totals(previous);
+        const totalIncome = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amountToman || 0), 0);
+        const totalExpense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amountToman || 0), 0);
         const netSavings = totalIncome - totalExpense;
         const savingsRate = totalIncome > 0 ? Math.round((netSavings / totalIncome) * 100) : 0;
 
@@ -1836,6 +1796,11 @@ function doPost(e) {
         document.getElementById('kpi-income').textContent = formatMoney(totalIncome);
         document.getElementById('kpi-expense').textContent = formatMoney(totalExpense);
         document.getElementById('kpi-savings-rate').textContent = toFa(savingsRate) + '٪';
+        const change=(v,old)=>old>0?(v>=old?'+':'')+toFa(Math.round((v-old)/old*100))+'٪ نسبت به ماه قبل':'مقایسه‌پذیر نیست';
+        document.getElementById('income-change').textContent=period==='all'?'':change(totalIncome,previousTotal.income);
+        document.getElementById('expense-change').textContent=period==='all'?'':change(totalExpense,previousTotal.expense);
+        document.getElementById('dashboard-insight').innerHTML=Planning.dashboard(state,{Core,formatMoney,escapeHtml,toFa});
+
 
         const accEl = document.getElementById('dash-accounts');
         if (state.accounts.length === 0) {
@@ -1849,12 +1814,12 @@ function doPost(e) {
             return `<div class="acc-card">
               <div class="acc-top">
                 <div>
-                  <div class="acc-name">${escapeHtml(a.name)}</div>
+                  <div class="acc-name">${escapeHtml(a.name)}${a.archived?' (بایگانی)':''}</div>
                   ${a.digits ? `<span class="acc-digits">•••• ${escapeHtml(a.digits)}</span>` : `<span class="card-sub">${isLiab ? 'بدهی / وام' : a.type === 'investment' ? 'پس‌انداز / طلا' : 'حساب'}</span>`}
                 </div>
                 <span class="badge ${ownerBadge}">${escapeHtml(a.owner)}</span>
               </div>
-              <div class="acc-bal ${isLiab ? 'text-expense' : ''}">${isLiab ? '−' : ''}${formatMoney(bal)}</div>
+              <div class="acc-bal ${isLiab ? 'text-expense' : ''}">${formatMoney(isLiab?-bal:bal)}</div>
               ${hasDisc ? '<span class="badge badge-warning">دارای مغایرت حسابرسی</span>' : ''}
             </div>`;
           }).join('');
@@ -1866,11 +1831,11 @@ function doPost(e) {
           { name: 'سارا', color: 'var(--sara)', badge: 'badge-sara' }
         ];
         spouseEl.innerHTML = spouses.map(sp => {
-          const inc = state.transactions.filter(t => t.type === 'income' && t.user === sp.name).reduce((s, t) => s + Number(t.amountToman || 0), 0);
-          const exp = state.transactions.filter(t => t.type === 'expense' && t.user === sp.name).reduce((s, t) => s + Number(t.amountToman || 0), 0);
+          const inc = txs.filter(t => t.type === 'income' && t.user === sp.name).reduce((s, t) => s + Number(t.amountToman || 0), 0);
+          const exp = txs.filter(t => t.type === 'expense' && t.user === sp.name).reduce((s, t) => s + Number(t.amountToman || 0), 0);
           const incPct = totalIncome > 0 ? Math.round((inc / totalIncome) * 100) : 0;
           const expPct = totalExpense > 0 ? Math.round((exp / totalExpense) * 100) : 0;
-          const pending = state.transactions.filter(t => t.user === sp.name && t.status === 'pending').length;
+          const pending = txs.filter(t => t.user === sp.name && t.status === 'pending').length;
           return `<div class="spouse-row">
             <div class="spouse-meta">
               <span class="badge ${sp.badge}">${sp.name}</span>
@@ -1883,113 +1848,33 @@ function doPost(e) {
           </div>`;
         }).join('');
 
-        renderCharts();
+        renderCharts(txs);
       }
 
-      function renderCharts() {
-        if (typeof Chart === 'undefined') return;
-        const chartFont = "'Vazirmatn', 'Vazirmatn FD', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif";
-        Chart.defaults.font.family = chartFont;
-        Chart.defaults.font.weight = '500';
-        const isLight = state.settings.theme === 'light';
-        const textColor = isLight ? '#5F5647' : '#B9B2A3';
-        const gridColor = isLight ? 'rgba(154,116,24,0.12)' : 'rgba(212,175,55,0.10)';
-        const isIrr = state.settings.currency === 'IRR';
-        const mult = isIrr ? 10 : 1;
-
-        const monthMap = {};
-        for (const t of state.transactions) {
-          if (t.type !== 'income' && t.type !== 'expense') continue;
-          const m = (t.date || '').slice(0, 7);
-          if (!m) continue;
-          if (!monthMap[m]) monthMap[m] = { income: 0, expense: 0 };
-          monthMap[m][t.type] += Number(t.amountToman || 0) * mult;
+      function renderCharts(periodTxs) {
+        const palette=['#D4AF37','#34C78D','#E56B7A','#8BA4F6','#6CC4E8','#C792EA','#A98039','#E5C76B'];
+        const monthMap=new Map();
+        for(const t of state.transactions){
+          if(t.date>Core.today()||!['income','expense'].includes(t.type))continue;
+          const key=Core.monthKey(t.date);if(!key)continue;
+          if(!monthMap.has(key))monthMap.set(key,{income:0,expense:0});
+          monthMap.get(key)[t.type]+=Number(t.amountToman||0);
         }
-        const months = Object.keys(monthMap).sort();
-        const labels = months.map(formatJalaliMonth);
-        const incData = months.map(m => monthMap[m].income);
-        const expData = months.map(m => monthMap[m].expense);
-
-        const cfCanvas = document.getElementById('chart-cashflow');
-        if (cashflowChart) cashflowChart.destroy();
-        cashflowChart = new Chart(cfCanvas, {
-          type: 'bar',
-          data: {
-            labels: labels.length ? labels : ['بدون داده'],
-            datasets: [
-              { label: 'درآمد', data: incData.length ? incData : [0], backgroundColor: isLight ? '#9E7716' : '#D4AF37', borderRadius: 8 },
-              { label: 'هزینه', data: expData.length ? expData : [0], backgroundColor: isLight ? '#B22E44' : 'rgba(229, 107, 122, 0.85)', borderRadius: 8 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { labels: { color: textColor, font: { family: chartFont, size: 12, weight: '600' } } },
-              tooltip: {
-                callbacks: {
-                  label: ctx => `${ctx.dataset.label}: ${toFa(Math.round(ctx.raw).toLocaleString('en-US'))} ${isIrr ? 'ریال' : 'تومان'}`
-                }
-              }
-            },
-            scales: {
-              x: { ticks: { color: textColor, font: { family: chartFont, size: 12 } }, grid: { display: false } },
-              y: {
-                ticks: { color: textColor, font: { family: chartFont, size: 11 }, callback: v => toFa((v / 1000000).toFixed(0)) + 'م' },
-                grid: { color: gridColor }
-              }
-            }
-          }
-        });
-
-        const catMap = {};
-        for (const t of state.transactions) {
-          if (t.type !== 'expense') continue;
-          catMap[t.category] = (catMap[t.category] || 0) + Number(t.amountToman || 0);
-        }
-        const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-        const palette = ['#D4AF37', '#34C78D', '#E56B7A', '#8BA4F6', '#6CC4E8', '#C792EA', '#B89328', '#E5C76B'];
-
-        const catCanvas = document.getElementById('chart-categories');
-        if (categoryChart) categoryChart.destroy();
-        categoryChart = new Chart(catCanvas, {
-          type: 'doughnut',
-          data: {
-            labels: sortedCats.length ? sortedCats.map(x => x[0]) : ['بدون هزینه'],
-            datasets: [{
-              data: sortedCats.length ? sortedCats.map(x => x[1] * mult) : [1],
-              backgroundColor: sortedCats.length ? palette.slice(0, sortedCats.length) : [gridColor],
-              borderWidth: 0
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '66%',
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                enabled: sortedCats.length > 0,
-                callbacks: {
-                  label: ctx => `${ctx.label}: ${toFa(Math.round(ctx.raw).toLocaleString('en-US'))} ${isIrr ? 'ریال' : 'تومان'}`
-                }
-              }
-            }
-          }
-        });
-
-        const totalExp = sortedCats.reduce((s, x) => s + x[1], 0);
-        const legEl = document.getElementById('category-legend');
-        legEl.innerHTML = sortedCats.slice(0, 5).map(([cat, amt], i) => {
-          const pct = totalExp > 0 ? Math.round((amt / totalExp) * 100) : 0;
-          return `<div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="display:flex; align-items:center; gap:7px;">
-              <span style="width:10px; height:10px; border-radius:3px; background:${palette[i % palette.length]}; display:inline-block;"></span>
-              ${escapeHtml(cat)}
-            </span>
-            <span class="nowrap"><strong>${toFa(pct)}٪</strong> · ${formatMoney(amt, false)}</span>
-          </div>`;
-        }).join('') || '<div class="card-sub" style="text-align:center;">هزینه‌ای ثبت نشده است.</div>';
+        const months=[...monthMap.keys()].sort().slice(-6), values=months.map(k=>monthMap.get(k));
+        const max=Math.max(1,...values.flatMap(x=>[x.income,x.expense]));
+        const cf=document.getElementById('chart-cashflow');
+        cf.innerHTML=months.length?'<div class="finance-chart-legend"><span><i style="background:var(--income)"></i>درآمد</span><span><i style="background:var(--expense)"></i>هزینه</span></div><div class="bar-chart" role="list" aria-label="جریان نقدی ماهانه">'+months.map((key,i)=>{
+          const v=values[i];
+          return '<div class="bar-month" role="listitem" aria-label="'+escapeHtml(formatJalaliMonth(key)+'؛ درآمد '+formatMoney(v.income)+'؛ هزینه '+formatMoney(v.expense))+'"><div class="bar-pair"><div class="chart-bar" title="'+escapeHtml(formatMoney(v.income))+'" style="height:'+Math.max(0,v.income/max*100)+'%;background:var(--income)"></div><div class="chart-bar" title="'+escapeHtml(formatMoney(v.expense))+'" style="height:'+Math.max(0,v.expense/max*100)+'%;background:var(--expense)"></div></div><small>'+escapeHtml(formatJalaliMonth(key))+'</small></div>';
+        }).join('')+'</div><details class="chart-values"><summary>مشاهده ارقام نمودار</summary>'+months.map((k,i)=>'<div>'+formatJalaliMonth(k)+' — درآمد '+formatMoney(values[i].income)+'؛ هزینه '+formatMoney(values[i].expense)+'</div>').join('')+'</details>':'<div class="empty-state">برای نمایش جریان نقدی، تراکنش ثبت کنید.</div>';
+        const catMap=new Map();
+        for(const t of periodTxs)if(t.type==='expense')catMap.set(t.category,(catMap.get(t.category)||0)+Number(t.amountToman||0));
+        const cats=[...catMap.entries()].sort((a,b)=>b[1]-a[1]), total=cats.reduce((sum,x)=>sum+x[1],0);
+        let offset=0;
+        const stops=cats.map(([name,n],i)=>{const start=offset;offset+=n/total*100;return palette[i%palette.length]+' '+start+'% '+offset+'%';});
+        const chart=document.getElementById('chart-categories');
+        chart.innerHTML=total>0?'<div class="donut" style="background:conic-gradient('+stops.join(',')+')" role="img" aria-label="سهم دسته‌های هزینه؛ جزئیات در فهرست پایین"><div class="donut-center"><span class="card-sub">هزینه دوره</span><strong>'+formatMoney(total)+'</strong></div></div>':'<div class="empty-state">هزینه‌ای در دوره انتخابی وجود ندارد.</div>';
+        document.getElementById('category-legend').innerHTML=cats.map(([name,n],i)=>'<div class="category-line"><span><i style="background:'+palette[i%palette.length]+'"></i>'+escapeHtml(name)+'</span><strong>'+toFa(Math.round(n/total*100))+'٪ · '+formatMoney(n,false)+'</strong></div>').join('');
       }
 
       function populateAccountFilter() {
@@ -2001,13 +1886,16 @@ function doPost(e) {
       }
 
       function getFilteredTransactions() {
-        const q = (document.getElementById('tx-search').value || '').trim().toLowerCase();
+        const q = (document.getElementById('tx-search').value || '').trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
         const type = document.getElementById('tx-filter-type').value;
         const user = document.getElementById('tx-filter-user').value;
         const status = document.getElementById('tx-filter-status').value;
         const acc = document.getElementById('tx-filter-account').value;
+        const start = document.getElementById('tx-date-from').value;
+        const end = document.getElementById('tx-date-to').value;
 
         return state.transactions.filter(t => {
+          if ((start&&t.date<start)||(end&&t.date>end)) return false;
           if (type !== 'all' && t.type !== type) return false;
           if (user !== 'all' && t.user !== user) return false;
           if (status !== 'all' && t.status !== status) return false;
@@ -2032,10 +1920,10 @@ function doPost(e) {
         }
         empty.style.display = 'none';
 
-        const typeLabel = { income: 'درآمد', expense: 'هزینه', transfer: 'انتقال' };
-        const typeClass = { income: 'badge-income', expense: 'badge-expense', transfer: 'badge-transfer' };
-        const amtClass = { income: 'text-income', expense: 'text-expense', transfer: 'text-transfer' };
-        const amtPrefix = { income: '+', expense: '−', transfer: '⇄ ' };
+        const typeLabel = { income: 'درآمد', expense: 'هزینه', transfer: 'انتقال', adjustment:'تعدیل' };
+        const typeClass = { income: 'badge-income', expense: 'badge-expense', transfer: 'badge-transfer', adjustment:'badge-warning' };
+        const amtClass = { income: 'text-income', expense: 'text-expense', transfer: 'text-transfer', adjustment:'text-muted' };
+        const amtPrefix = { income: '+', expense: '−', transfer: '⇄ ', adjustment:'' };
 
         tbody.innerHTML = list.map(t => {
           const accText = t.type === 'transfer'
@@ -2053,9 +1941,9 @@ function doPost(e) {
             <td><span class="badge ${uBadge}">${escapeHtml(t.user)}</span></td>
             <td>${sBadge}</td>
             <td class="nowrap">
-              <button class="btn btn-sm" data-toggle-verify="${t.id}">${t.status === 'verified' ? 'لغو تایید' : 'تایید'}</button>
-              <button class="btn btn-sm" data-edit-tx="${t.id}">ویرایش</button>
-              <button class="btn btn-sm btn-danger" data-del-tx="${t.id}">حذف</button>
+              <button class="btn btn-sm" data-toggle-verify="${escapeHtml(t.id)}">${t.status === 'verified' ? 'لغو تایید' : 'تایید'}</button>
+              ${t.type!=='adjustment'?`<button class="btn btn-sm" data-edit-tx="${escapeHtml(t.id)}">ویرایش</button>`:''}
+              <button class="btn btn-sm btn-danger" data-del-tx="${escapeHtml(t.id)}">حذف</button>
             </td>
           </tr>`;
         }).join('');
@@ -2080,9 +1968,9 @@ function doPost(e) {
               <span>${accText}</span>
             </div>
             <div class="tx-card-actions">
-              <button class="btn btn-sm" data-toggle-verify="${t.id}">${t.status === 'verified' ? 'بررسی مجدد' : 'تایید'}</button>
-              <button class="btn btn-sm" data-edit-tx="${t.id}">ویرایش</button>
-              <button class="btn btn-sm btn-danger" data-del-tx="${t.id}">حذف</button>
+              <button class="btn btn-sm" data-toggle-verify="${escapeHtml(t.id)}">${t.status === 'verified' ? 'بررسی مجدد' : 'تایید'}</button>
+              ${t.type!=='adjustment'?`<button class="btn btn-sm" data-edit-tx="${escapeHtml(t.id)}">ویرایش</button>`:''}
+              <button class="btn btn-sm btn-danger" data-del-tx="${escapeHtml(t.id)}">حذف</button>
             </div>
           </div>`;
         }).join('');
@@ -2091,7 +1979,7 @@ function doPost(e) {
       function populateStmtPeriods() {
         const sel = document.getElementById('stmt-period');
         const prev = sel.value;
-        const months = [...new Set(state.transactions.map(t => (t.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+        const months = [...new Set([Core.monthKey(Core.today()), ...state.transactions.map(t=>Core.monthKey(t.date))].filter(Boolean))].sort().reverse();
         sel.innerHTML = '<option value="all">کل دوره</option>' +
           months.map(m => `<option value="${m}">${formatJalaliMonth(m)}</option>`).join('');
         if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
@@ -2101,31 +1989,33 @@ function doPost(e) {
         populateStmtPeriods();
         const period = document.getElementById('stmt-period').value;
         const container = document.getElementById('stmt-content');
-        const txs = period === 'all' ? state.transactions : state.transactions.filter(t => (t.date || '').startsWith(period));
+        const txs = state.transactions.filter(t=>period==='all'?t.date<=Core.today():Core.monthKey(t.date)===period);
+        const asOf = period==='all'?Core.today():Core.monthEnds(period);
         const periodLabel = period === 'all' ? 'کل دوره ثبت‌شده' : formatJalaliMonth(period);
 
         if (currentStmt === 'balance') {
-          const nw = computeNetWorth();
-          const assetAccs = state.accounts.filter(a => a.type !== 'liability');
-          const liabAccs = state.accounts.filter(a => a.type === 'liability');
+          const nw = computeNetWorth(asOf);
+          const effective = a=>getAccountBalance(a.id,asOf)*(a.type==='liability'?-1:1);
+          const assetAccs = state.accounts.filter(a => (!a.openingDate||a.openingDate<=asOf)&&effective(a)>=0);
+          const liabAccs = state.accounts.filter(a => (!a.openingDate||a.openingDate<=asOf)&&effective(a)<0);
           container.innerHTML = `
             <div class="card-header">
               <div>
                 <div class="card-title">ترازنامه شخصی (Balance Sheet)</div>
-                <div class="card-sub">وضعیت دارایی‌ها، بدهی‌ها و خالص دارایی امیررضا و سارا — تا امروز</div>
+                <div class="card-sub">وضعیت دارایی‌ها و بدهی‌ها تا ${formatJalali(asOf)}</div>
               </div>
               <span class="badge badge-shared">دارایی‌ها = بدهی‌ها + خالص دارایی</span>
             </div>
             <div class="grid-2" style="margin-bottom:0;">
               <div class="stmt-section">
                 <div class="stmt-section-title"><span>دارایی‌ها (Assets)</span><span>${formatMoney(nw.assets)}</span></div>
-                ${assetAccs.map(a => `<div class="stmt-row"><span>${escapeHtml(a.name)} <span class="card-sub">(${escapeHtml(a.owner)})</span></span><strong>${formatMoney(getAccountBalance(a.id))}</strong></div>`).join('') || '<div class="empty-state">دارایی ثبت نشده است.</div>'}
+                ${assetAccs.map(a => `<div class="stmt-row"><span>${escapeHtml(a.name)} <span class="card-sub">(${escapeHtml(a.owner)})</span></span><strong>${formatMoney(Math.abs(effective(a)))}</strong></div>`).join('') || '<div class="empty-state">دارایی ثبت نشده است.</div>'}
                 <div class="stmt-total"><span>جمع کل دارایی‌ها</span><span>${formatMoney(nw.assets)}</span></div>
               </div>
               <div>
                 <div class="stmt-section">
                   <div class="stmt-section-title"><span>بدهی‌ها (Liabilities)</span><span>${formatMoney(nw.liabilities)}</span></div>
-                  ${liabAccs.map(a => `<div class="stmt-row"><span>${escapeHtml(a.name)}</span><strong class="text-expense">${formatMoney(getAccountBalance(a.id))}</strong></div>`).join('') || '<div class="stmt-row"><span class="text-muted">بدهی فعالی ثبت نشده است</span><strong>۰</strong></div>'}
+                  ${liabAccs.map(a => `<div class="stmt-row"><span>${escapeHtml(a.name)}</span><strong class="text-expense">${formatMoney(Math.abs(effective(a)))}</strong></div>`).join('') || '<div class="stmt-row"><span class="text-muted">بدهی فعالی ثبت نشده است</span><strong>۰</strong></div>'}
                 </div>
                 <div class="stmt-section">
                   <div class="stmt-section-title"><span>حقوق صاحبان سرمایه / خالص دارایی</span><span>${formatMoney(nw.netWorth)}</span></div>
@@ -2135,7 +2025,7 @@ function doPost(e) {
               </div>
             </div>`;
         } else if (currentStmt === 'pnl') {
-          const incMap = {}, expMap = {};
+          const incMap = Object.create(null), expMap = Object.create(null);
           let totInc = 0, totExp = 0;
           for (const t of txs) {
             const amt = Number(t.amountToman || 0);
@@ -2215,16 +2105,16 @@ function doPost(e) {
           }
           return `<tr>
             <td><strong>${escapeHtml(a.name)}</strong>${a.digits ? `<div class="acc-digits">•••• ${escapeHtml(a.digits)}</div>` : ''}</td>
-            <td><span class="badge badge-muted">${typeLabel[a.type] || a.type}</span> <span class="badge ${a.owner === 'امیررضا' ? 'badge-amir' : a.owner === 'سارا' ? 'badge-sara' : 'badge-shared'}">${escapeHtml(a.owner)}</span></td>
+            <td><span class="badge badge-muted">${typeLabel[a.type] || escapeHtml(a.type)}</span> <span class="badge ${a.owner === 'امیررضا' ? 'badge-amir' : a.owner === 'سارا' ? 'badge-sara' : 'badge-shared'}">${escapeHtml(a.owner)}</span></td>
             <td class="nowrap"><strong>${formatMoney(book)}</strong></td>
-            <td><input type="number" step="any" class="input" style="width:150px;" data-actual-input="${a.id}" value="${actual !== null ? actual : ''}" placeholder="مانده واقعی (تومان)" /></td>
+            <td><input type="number" step="any" class="input" style="width:150px;" data-actual-input="${escapeHtml(a.id)}" value="${actual !== null ? actual : ''}" placeholder="مانده واقعی (تومان)" /></td>
             <td class="nowrap ${diff && diff !== 0 ? 'text-expense' : 'text-income'}">${diff === null ? '—' : formatMoney(diff)}</td>
             <td>${statusBadge}</td>
             <td class="nowrap">
-              <button class="btn btn-sm btn-primary" data-reconcile-save="${a.id}">ثبت حسابرسی</button>
-              ${diff && diff !== 0 ? `<button class="btn btn-sm" data-adjust-acc="${a.id}" data-adjust-diff="${diff}">ثبت تعدیل</button>` : ''}
-              <button class="btn btn-sm" data-edit-acc="${a.id}">ویرایش</button>
-              <button class="btn btn-sm btn-danger" data-del-acc="${a.id}">حذف</button>
+              <button class="btn btn-sm btn-primary" data-reconcile-save="${escapeHtml(a.id)}">ثبت حسابرسی</button>
+              ${diff && diff !== 0 ? `<button class="btn btn-sm" data-adjust-acc="${escapeHtml(a.id)}" data-adjust-diff="${diff}">ثبت تعدیل</button>` : ''}
+              <button class="btn btn-sm" data-edit-acc="${escapeHtml(a.id)}">ویرایش</button>
+              <button class="btn btn-sm btn-danger" data-del-acc="${escapeHtml(a.id)}">${a.archived?'فعال‌سازی':'بایگانی'}</button>
             </td>
           </tr>`;
         }).join('') || '<tr><td colspan="7" class="empty-state">حسابی ثبت نشده است.</td></tr>';
@@ -2268,14 +2158,18 @@ function doPost(e) {
         pBadge.textContent = toFa(pendingCount);
         pBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
         document.getElementById('sync-url-input').value = state.settings.syncUrl || '';
-        document.getElementById('sync-token-input').value = state.settings.syncToken || '';
+        document.getElementById('sync-token-input').value = FinanceSync.token();
+        document.getElementById('auto-sync').checked=!!state.settings.autoSync;
+        document.getElementById('settings-user').value=state.settings.activeUser;
+        document.getElementById('settings-currency').value=state.settings.currency;
         if (currentView === 'dashboard') renderDashboard();
         if (currentView === 'transactions') renderTransactions();
         if (currentView === 'statements') renderStatements();
         if (currentView === 'audit') renderAudit();
+        if (currentView === 'planning') renderPlanning();
       }
 
-      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function openModal(id) { const el=document.getElementById(id);el.classList.add('open'); requestAnimationFrame(()=>el.querySelector('input:not([type=hidden]),button,select')?.focus()); }
       function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
       function askConfirm(title, message, onConfirm) {
@@ -2291,7 +2185,7 @@ function doPost(e) {
           btn.className = 'type-btn';
           if (btn.dataset.txType === type) btn.classList.add('active-' + type);
         });
-        document.getElementById('tx-category').innerHTML = (CATEGORIES[type] || []).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        document.getElementById('tx-category').innerHTML = (allCategories(type)).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
         const toGroup = document.getElementById('tx-to-account-group');
         const fromLabel = document.getElementById('tx-account-label');
         if (type === 'transfer') { toGroup.style.display = 'flex'; fromLabel.textContent = 'حساب مبدا'; }
@@ -2299,7 +2193,7 @@ function doPost(e) {
       }
 
       function updateTxAmountPreview() {
-        const raw = Number(document.getElementById('tx-amount').value) || 0;
+        const raw = Core.finite(document.getElementById('tx-amount').value);
         const cur = document.getElementById('tx-currency').value;
         const toman = cur === 'IRR' ? raw / 10 : raw;
         document.getElementById('tx-amount-preview').textContent = cur === 'IRR'
@@ -2312,7 +2206,9 @@ function doPost(e) {
           showToast('ابتدا حداقل یک حساب در بخش حسابرسی اضافه کنید.', 'error');
           switchView('audit'); openAccModal(); return;
         }
-        const accOpts = state.accounts.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');
+        const available=state.accounts.filter(a=>!a.archived || (tx&&(a.id===tx.accountId||a.id===tx.toAccountId)));
+        if(!available.length){showToast('حساب فعال ندارید.','error');switchView('audit');return;}
+        const accOpts = available.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');
         document.getElementById('tx-account').innerHTML = accOpts;
         document.getElementById('tx-to-account').innerHTML = accOpts;
         if (tx) {
@@ -2334,13 +2230,13 @@ function doPost(e) {
           setTxTypeUI('expense');
           document.getElementById('tx-amount').value = '';
           document.getElementById('tx-currency').value = state.settings.currency;
-          document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
+          document.getElementById('tx-date').value = Core.today();
           document.getElementById('tx-user').value = state.settings.activeUser;
-          document.getElementById('tx-status').value = 'verified';
+          document.getElementById('tx-status').value = 'pending';
           document.getElementById('tx-desc').value = '';
-          if (state.accounts.length > 1) document.getElementById('tx-to-account').selectedIndex = 1;
+          if (available.length > 1) document.getElementById('tx-to-account').selectedIndex = 1;
         }
-        updateTxAmountPreview();
+        updateTxAmountPreview(); updateTxDateHint();
         openModal('tx-modal');
       }
 
@@ -2353,6 +2249,7 @@ function doPost(e) {
           document.getElementById('acc-owner').value = acc.owner;
           document.getElementById('acc-digits').value = acc.digits || '';
           document.getElementById('acc-opening').value = acc.openingBalance || 0;
+          document.getElementById('acc-opening-date').value=acc.openingDate||'';
         } else {
           document.getElementById('acc-modal-title').textContent = 'افزودن حساب جدید';
           document.getElementById('acc-id').value = '';
@@ -2361,6 +2258,7 @@ function doPost(e) {
           document.getElementById('acc-owner').value = 'مشترک';
           document.getElementById('acc-digits').value = '';
           document.getElementById('acc-opening').value = '0';
+          document.getElementById('acc-opening-date').value=Core.today();
         }
         openModal('acc-modal');
       }
@@ -2375,83 +2273,39 @@ function doPost(e) {
       }
 
       function exportJson() {
-        downloadFile(`amirreza-sara-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+        downloadFile(`amirreza-sara-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({...Core.snapshot(state),schemaVersion:3,isSampleData:state.isSampleData,settings:{activeUser:state.settings.activeUser,currency:state.settings.currency,theme:state.settings.theme}}, null, 2), 'application/json;charset=utf-8');
         showToast('فایل پشتیبان JSON دانلود شد.', 'success');
       }
 
       function exportCsv() {
         const headers = ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status'];
         const csvRows = [headers.join(',')];
-        for (const t of state.transactions) csvRows.push(headers.map(h => `"${String(t[h] ?? '').replace(/"/g, '""')}"`).join(','));
+        for (const t of (currentView==='transactions'?getFilteredTransactions():state.transactions)) csvRows.push(headers.map(h=>Core.csvCell(t[h])).join(','));
         downloadFile(`amirreza-sara-transactions-${new Date().toISOString().slice(0, 10)}.csv`, '\uFEFF' + csvRows.join('\r\n'), 'text/csv;charset=utf-8');
         showToast('فایل CSV آماده باز شدن در Excel و Google Sheets دانلود شد.', 'success');
       }
 
-      function parseCsvLine(line) {
-        const res = []; let cur = '', inQ = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-          else if (ch === '"') inQ = !inQ;
-          else if (ch === ',' && !inQ) { res.push(cur); cur = ''; }
-          else cur += ch;
-        }
-        res.push(cur); return res;
-      }
-
-      async function syncPush() {
-        const url = (state.settings.syncUrl || '').trim();
-        if (!url) { showToast('ابتدا آدرس Web App گوگل شیت را در تنظیمات وارد کنید.', 'error'); switchView('sync'); return; }
-        if (!url.startsWith('https://')) { showToast('آدرس باید با https:// شروع شود.', 'error'); return; }
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ token: state.settings.syncToken || '', transactions: state.transactions, accounts: state.accounts, auditLog: state.auditLog })
-          });
-          const data = await res.json();
-          if (data && data.ok) {
-            state.settings.lastSyncedAt = data.syncedAt || new Date().toISOString();
-            addAudit('sync', 'ارسال موفق داده‌ها به گوگل شیت (Push)');
-            saveState(); renderAll();
-            showToast('اطلاعات با موفقیت به گوگل شیت ارسال شد.', 'success');
-          } else showToast('پاسخ نامعتبر از اسکریپت گوگل: ' + (data?.error || 'خطا'), 'error');
-        } catch (err) {
-          showToast('اتصال برقرار نشد. آدرس اسکریپت، دسترسی Anyone یا اینترنت را بررسی کنید.', 'error');
-        }
-      }
-
-      async function syncPull(testOnly = false) {
-        const url = (state.settings.syncUrl || '').trim();
-        if (!url) { showToast('ابتدا آدرس Web App گوگل شیت را وارد کنید.', 'error'); return; }
-        if (!url.startsWith('https://')) { showToast('آدرس باید با https:// شروع شود.', 'error'); return; }
-        try {
-          const q = state.settings.syncToken ? `?token=${encodeURIComponent(state.settings.syncToken)}` : '';
-          const res = await fetch(url + q);
-          const json = await res.json();
-          if (json && json.ok && json.data) {
-            if (testOnly) { showToast('اتصال به گوگل شیت موفق بود ✓', 'success'); return; }
-            if (Array.isArray(json.data.accounts) && json.data.accounts.length) {
-              state.accounts = json.data.accounts.map(a => ({ ...a, openingBalance: Number(a.openingBalance) || 0, actualBalance: a.actualBalance === '' || a.actualBalance === null ? null : Number(a.actualBalance) }));
-            }
-            if (Array.isArray(json.data.transactions)) {
-              state.transactions = json.data.transactions.map(t => ({ ...t, amount: Number(t.amount) || 0, amountToman: Number(t.amountToman) || Number(t.amount) || 0, date: String(t.date || '').slice(0, 10) }));
-            }
-            if (Array.isArray(json.data.auditLog)) state.auditLog = json.data.auditLog;
-            state.isSampleData = false;
-            state.settings.lastSyncedAt = json.syncedAt || new Date().toISOString();
-            addAudit('sync', 'دریافت موفق داده‌ها از گوگل شیت (Pull)');
-            saveState(); renderAll();
-            showToast('آخرین اطلاعات مشترک از گوگل شیت دریافت شد.', 'success');
-          } else showToast('خطا در دریافت داده: ' + (json?.error || 'Unauthorized'), 'error');
-        } catch (err) {
-          showToast('اتصال برقرار نشد. از فعال بودن HTTPS و دسترسی Anyone مطمئن شوید.', 'error');
-        }
+      const syncClient = FinanceSync.create({
+        getState:()=>state, save:()=>saveState(), render:()=>renderAll(), toast:showToast,
+        status:(status)=>{syncStatus=status;updateSyncIndicators();},
+        audit:(msg)=>addAudit('sync',msg),
+        confirm:askConfirm
+      });
+      async function syncPush(){return syncClient.sync(false);}
+      async function syncPull(testOnly=false){return syncClient.sync(testOnly);}
+      function saveSyncSettings(){
+        const url=document.getElementById('sync-url-input').value.trim();
+        const token=document.getElementById('sync-token-input').value.trim();
+        if(url&&!FinanceSync.validURL(url)){showToast('فقط نشانی معتبر Google Apps Script با /exec پذیرفته می‌شود.','error');return false;}
+        if(state.settings.syncUrl!==url){delete state.syncMeta;state.settings.lastSyncedAt='';}
+        state.settings.syncUrl=url;FinanceSync.setToken(token);
+        state.settings.autoSync=document.getElementById('auto-sync').checked;
+        syncStatus='idle';saveState();updateSyncIndicators();return true;
       }
 
       function clearAllData() {
-        askConfirm('پاک کردن داده‌های نمونه', 'آیا مطمئن هستید که تمام تراکنش‌ها، حساب‌ها و لاگ‌های فعلی پاک شوند تا از صفر شروع کنید؟ پیشنهاد می‌شود قبل از پاک کردن یک نسخه پشتیبان JSON دانلود کنید.', () => {
-          state.accounts = []; state.transactions = [];
+        askConfirm(state.isSampleData?'پاک کردن داده‌های نمونه':'پاک کردن همه داده‌ها', 'تمام داده‌های محلی پاک می‌شوند. همگام‌سازی خودکار متوقف می‌شود؛ ابتدا یک نسخه پشتیبان دانلود کنید.', () => {
+          Core.KEYS.forEach(k=>state[k]=[]); delete state.syncMeta; state.settings.autoSync=false;
           state.auditLog = [{ id: uid('log'), timestamp: new Date().toISOString(), user: state.settings.activeUser, action: 'system', details: 'پاکسازی کامل داده‌های نمونه و شروع استفاده واقعی' }];
           state.isSampleData = false; saveState(); renderAll();
           showToast('داده‌های نمونه پاک شدند. حالا حساب‌ها و تراکنش‌های واقعی خود را ثبت کنید.', 'success');
@@ -2460,8 +2314,8 @@ function doPost(e) {
 
       function reloadSampleData() {
         askConfirm('بارگذاری مجدد داده‌های نمونه', 'داده‌های فعلی با داده‌های نمونه جایگزین می‌شوند. ادامه می‌دهید؟', () => {
-          const keptSettings = state.settings;
-          state = buildSampleData(); state.settings = keptSettings;
+          const keptSettings = {...state.settings,autoSync:false};
+          state = migrate(buildSampleData()); state.settings = keptSettings;
           saveState(); renderAll();
           showToast('داده‌های نمونه بارگذاری شدند.', 'success');
         });
@@ -2517,12 +2371,16 @@ function doPost(e) {
         document.getElementById('tx-form').addEventListener('submit', e => {
           e.preventDefault();
           const id = document.getElementById('tx-id').value;
-          const amount = Number(document.getElementById('tx-amount').value);
+          const amount = Core.num(document.getElementById('tx-amount').value);
           const currency = document.getElementById('tx-currency').value;
           const amountToman = currency === 'IRR' ? Math.round(amount / 10) : Math.round(amount);
+          if(!Number.isSafeInteger(amount)||amount<=0||amountToman<=0){showToast('مبلغ معتبر و بزرگ‌تر از صفر وارد کنید.','error');return;}
           const accountId = document.getElementById('tx-account').value;
+          const txDate=document.getElementById('tx-date').value;
+          if(state.accounts.some(a=>(a.id===accountId||(currentTxType==='transfer'&&a.id===document.getElementById('tx-to-account').value))&&a.openingDate&&a.openingDate>txDate)){showToast('تاریخ تراکنش قبل از تاریخ افتتاح حساب است.','error');return;}
+          if(!Core.validDate(document.getElementById('tx-date').value)||!state.accounts.some(a=>a.id===accountId)){showToast('تاریخ یا حساب نامعتبر است.','error');return;}
           const toAccountId = currentTxType === 'transfer' ? document.getElementById('tx-to-account').value : '';
-          if (currentTxType === 'transfer' && accountId === toAccountId) { showToast('حساب مبدا و مقصد نمی‌توانند یکسان باشند.', 'error'); return; }
+          if (currentTxType === 'transfer' && (!toAccountId||accountId === toAccountId)) { showToast('حساب مبدا و مقصد نمی‌توانند یکسان باشند.', 'error'); return; }
           const payload = {
             id: id || uid('tx'), date: document.getElementById('tx-date').value, type: currentTxType,
             amount, currency, amountToman, category: document.getElementById('tx-category').value,
@@ -2542,7 +2400,7 @@ function doPost(e) {
             addAudit('create', `ثبت ${currentTxType === 'income' ? 'درآمد' : currentTxType === 'expense' ? 'هزینه' : 'انتقال'} «${payload.description}» به مبلغ ${formatMoney(payload.amountToman)}`);
             showToast('تراکنش جدید ثبت شد.', 'success');
           }
-          saveState(); closeModal('tx-modal'); renderAll();
+          if(saveState()){closeModal('tx-modal');renderAll();}else renderAll();
         });
 
         document.getElementById('acc-form').addEventListener('submit', e => {
@@ -2551,13 +2409,15 @@ function doPost(e) {
           const payload = {
             id: id || uid('acc'), name: document.getElementById('acc-name').value.trim(),
             type: document.getElementById('acc-type').value, owner: document.getElementById('acc-owner').value,
-            digits: document.getElementById('acc-digits').value.trim(), openingBalance: Number(document.getElementById('acc-opening').value) || 0,
+            digits: document.getElementById('acc-digits').value.trim(), openingBalance: Core.num(document.getElementById('acc-opening').value), openingDate:document.getElementById('acc-opening-date').value, archived:false,
             actualBalance: null, lastReconciled: ''
           };
+          if(payload.openingDate && state.transactions.some(t=>(t.accountId===id||t.toAccountId===id)&&t.date<payload.openingDate)){showToast('تاریخ افتتاح نمی‌تواند بعد از تراکنش‌های قبلی باشد.','error');return;}
+          if(!Number.isSafeInteger(payload.openingBalance)||!payload.name){showToast('نام یا مانده اولیه نامعتبر است.','error');return;}
           if (id) {
             const idx = state.accounts.findIndex(a => a.id === id);
             if (idx >= 0) {
-              payload.actualBalance = state.accounts[idx].actualBalance; payload.lastReconciled = state.accounts[idx].lastReconciled;
+              payload.archived=state.accounts[idx].archived; payload.actualBalance = state.accounts[idx].actualBalance; payload.lastReconciled = state.accounts[idx].lastReconciled;
               state.accounts[idx] = payload; addAudit('edit', `ویرایش حساب «${payload.name}»`); showToast('حساب به‌روزرسانی شد.', 'success');
             }
           } else {
@@ -2625,7 +2485,8 @@ function doPost(e) {
             if (!acc || !inp) return;
             if (inp.value === '') acc.actualBalance = null;
             else {
-              acc.actualBalance = Number(inp.value); acc.lastReconciled = new Date().toISOString();
+              if(!Number.isSafeInteger(Core.num(inp.value))){showToast('مانده واقعی معتبر نیست.','error');return;}
+              acc.actualBalance = Core.num(inp.value); acc.lastReconciled = new Date().toISOString();
               const diff = acc.actualBalance - getAccountBalance(accId);
               addAudit('reconcile', `حسابرسی «${acc.name}»: مانده واقعی ${formatMoney(acc.actualBalance)} — مغایرت: ${formatMoney(diff)}`);
             }
@@ -2635,10 +2496,10 @@ function doPost(e) {
           if (adjBtn) {
             const accId = adjBtn.dataset.adjustAcc, diff = Number(adjBtn.dataset.adjustDiff);
             const acc = state.accounts.find(a => a.id === accId);
-            if (!acc || !diff) return;
+            if (!acc || !Number.isSafeInteger(diff) || !diff) return;
             state.transactions.push({
-              id: uid('tx'), date: new Date().toISOString().slice(0, 10), type: diff > 0 ? 'income' : 'expense',
-              amount: Math.abs(diff), currency: 'IRT', amountToman: Math.abs(diff), category: 'تعدیل مغایرت حسابرسی',
+              id: uid('tx'), date: Core.today(), type: 'adjustment',
+              amount: diff, currency: 'IRT', amountToman: diff, category: 'تعدیل مغایرت حسابرسی',
               accountId: accId, toAccountId: '', description: `تراکنش تعدیل مغایرت حساب «${acc.name}»`,
               user: state.settings.activeUser, status: 'verified', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
             });
@@ -2651,10 +2512,10 @@ function doPost(e) {
           if (delAcc) {
             const acc = state.accounts.find(a => a.id === delAcc.dataset.delAcc);
             if (acc) {
-              askConfirm('حذف حساب', `حساب «${acc.name}» حذف شود؟ (تراکنش‌های قبلی آن پاک نمی‌شوند.)`, () => {
-                state.accounts = state.accounts.filter(a => a.id !== acc.id);
-                addAudit('delete', `حذف حساب «${acc.name}»`);
-                saveState(); renderAll(); showToast('حساب حذف شد.', 'success');
+              askConfirm(acc.archived?'فعال‌سازی حساب':'بایگانی حساب', `تاریخچه و مانده حساب «${acc.name}» حفظ می‌شود.`, () => {
+                acc.archived=!acc.archived;
+                addAudit('edit', `تغییر وضعیت حساب «${acc.name}»`);
+                saveState(); renderAll(); showToast('وضعیت حساب تغییر کرد.', 'success');
               });
             }
           }
@@ -2674,77 +2535,58 @@ function doPost(e) {
         document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
         document.getElementById('export-csv-top-btn').addEventListener('click', exportCsv);
 
-        document.getElementById('import-json-input').addEventListener('change', e => {
-          const file = e.target.files[0]; if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const parsed = JSON.parse(String(reader.result));
-              if (!Array.isArray(parsed.accounts) || !Array.isArray(parsed.transactions)) throw new Error('bad');
-              askConfirm('بازیابی پشتیبان JSON', 'داده‌های فعلی با فایل انتخاب‌شده جایگزین می‌شوند. ادامه می‌دهید؟', () => {
-                state = parsed;
-                state.settings = Object.assign({ activeUser: 'امیررضا', currency: 'IRT', theme: 'dark', syncUrl: '', syncToken: '', lastSyncedAt: '' }, parsed.settings || {});
-                addAudit('system', 'بازیابی موفق اطلاعات از فایل پشتیبان JSON');
-                saveState(); renderAll(); showToast('پشتیبان با موفقیت بازیابی شد.', 'success');
-              });
-            } catch (err) { showToast('فرمت فایل JSON معتبر نیست.', 'error'); }
-          };
-          reader.readAsText(file); e.target.value = '';
+        document.getElementById('import-json-input').addEventListener('change', async e=>{
+          const file=e.target.files[0];e.target.value='';if(!file)return;
+          try{
+            const parsed=JSON.parse(await file.text()), clean=Core.validate(parsed);
+            askConfirm('بازیابی پشتیبان JSON','داده‌های محلی جایگزین می‌شوند؛ اتصال فعلی حفظ و همگام‌سازی خودکار متوقف می‌شود. ادامه می‌دهید؟',()=>{
+              const settings={...state.settings,autoSync:false};state=migrate({...clean,settings,isSampleData:!!parsed.isSampleData});
+              storageFailed=false;addAudit('system','بازیابی اطلاعات از پشتیبان');saveState();renderAll();showToast('پشتیبان بازیابی شد.','success');
+            });
+          }catch(err){showToast('فایل نامعتبر: '+err.message,'error');}
+        });
+        document.getElementById('import-csv-input').addEventListener('change',async e=>{
+          const file=e.target.files[0];e.target.value='';if(!file)return;
+          try{
+            const rows=Core.parseCSV(await file.text()), headers=rows.shift()||[];
+            if(!headers.includes('amount')||!headers.includes('date'))throw Error('ستون تاریخ و مبلغ الزامی است.');
+            const ids=new Set(state.transactions.map(t=>t.id));
+            const signatures=new Set(state.transactions.map(t=>[t.date,t.type,t.amountToman,t.accountId,t.toAccountId||'',t.description].join('|')));
+            const added=[]; let skipped=0;
+            for(const cols of rows){
+              const row=Object.fromEntries(headers.map((h,i)=>[h.trim(),cols[i]||'']));
+              const cur=row.currency==='IRR'?'IRR':'IRT', amt=Core.num(row.amount), converted=row.amountToman!==undefined&&row.amountToman!==''?Core.num(row.amountToman):Math.round(amt/(cur==='IRR'?10:1));
+              const t={id:row.id||uid('tx'),date:row.date,type:row.type||'expense',amount:amt,currency:cur,amountToman:converted,category:row.category||'سایر هزینه‌ها',accountId:row.accountId||'',toAccountId:row.toAccountId||'',description:row.description||'ورودی CSV',user:row.user==='سارا'?'سارا':'امیررضا',status:row.status==='verified'?'verified':'pending',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+              const signature=[t.date,t.type,t.amountToman,t.accountId,t.toAccountId,t.description].join('|');
+              if(ids.has(t.id)||signatures.has(signature)){skipped++;continue;}
+              ids.add(t.id);signatures.add(signature);added.push(t);
+            }
+            Core.validate({...Core.snapshot(state),transactions:[...state.transactions,...added]});
+            if(!added.length){showToast('تراکنش جدیدی وجود ندارد؛ '+toFa(skipped)+' تکراری حذف شد.','info');return;}
+            askConfirm('ورود CSV',toFa(added.length)+' تراکنش جدید و '+toFa(skipped)+' مورد تکراری. ادامه می‌دهید؟',()=>{
+              state.transactions.push(...added);addAudit('system','ورود '+toFa(added.length)+' تراکنش از CSV');saveState();renderAll();showToast('ورود CSV انجام شد.','success');
+            });
+          }catch(err){showToast('فایل CSV وارد نشد: '+err.message,'error');}
         });
 
-        document.getElementById('import-csv-input').addEventListener('change', e => {
-          const file = e.target.files[0]; if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const text = String(reader.result).replace(/^\uFEFF/, '');
-              const lines = text.split(/\r?\n/).filter(Boolean);
-              if (lines.length < 2) throw new Error('empty');
-              const headers = parseCsvLine(lines[0]); let added = 0;
-              for (let i = 1; i < lines.length; i++) {
-                const cols = parseCsvLine(lines[i]); const row = {};
-                headers.forEach((h, idx) => row[h.trim()] = cols[idx] ?? '');
-                if (!row.description && !row.amount) continue;
-                const amt = Number(row.amount) || Number(row.amountToman) || 0;
-                const cur = row.currency === 'IRR' ? 'IRR' : 'IRT';
-                state.transactions.push({
-                  id: row.id || uid('tx'), date: (row.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
-                  type: ['income', 'expense', 'transfer'].includes(row.type) ? row.type : 'expense',
-                  amount: amt, currency: cur, amountToman: Number(row.amountToman) || (cur === 'IRR' ? Math.round(amt / 10) : Math.round(amt)),
-                  category: row.category || 'سایر هزینه‌ها', accountId: row.accountId || (state.accounts[0]?.id || ''),
-                  toAccountId: row.toAccountId || '', description: row.description || 'ورودی از CSV',
-                  user: row.user === 'سارا' ? 'سارا' : 'امیررضا', status: row.status === 'pending' ? 'pending' : 'verified',
-                  createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
-                });
-                added++;
-              }
-              addAudit('system', `ورود ${toFa(added)} تراکنش از فایل CSV`);
-              saveState(); renderAll(); showToast(`${toFa(added)} تراکنش از فایل CSV اضافه شد.`, 'success');
-            } catch (err) { showToast('خطا در خواندن فایل CSV.', 'error'); }
-          };
-          reader.readAsText(file); e.target.value = '';
+        document.getElementById('save-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())showToast('تنظیمات ذخیره شد؛ ابتدا تست اتصال را انجام دهید.','success');});
+        document.getElementById('test-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())syncPull(true);});
+        document.getElementById('push-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())syncPush();});
+        document.getElementById('pull-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())syncPull();});
+        document.getElementById('auto-sync').addEventListener('change',saveSyncSettings);
+        document.getElementById('dashboard-period').addEventListener('change',e=>{state.settings.dashPeriod=e.target.value;saveState();renderDashboard();});
+        document.getElementById('tx-date').addEventListener('change',updateTxDateHint);
+        document.getElementById('tx-jalali-input').addEventListener('input',e=>{
+          const parts=e.target.value.split(/[/.-]/).map(Core.num);const date=parts.length===3?Core.fromJalali(...parts):'';
+          if(date){document.getElementById('tx-date').value=date;e.target.setCustomValidity('');document.getElementById('tx-jalali-hint').textContent=formatJalali(date);}
+          else e.target.setCustomValidity('تاریخ شمسی معتبر وارد کنید؛ مانند ۱۴۰۵/۰۹/۲۸.');
         });
-
-        document.getElementById('save-sync-btn').addEventListener('click', () => {
-          state.settings.syncUrl = document.getElementById('sync-url-input').value.trim();
-          state.settings.syncToken = document.getElementById('sync-token-input').value.trim();
-          saveState(); updateSyncIndicators(); showToast('تنظیمات همگام‌سازی ذخیره شد.', 'success');
-        });
-        document.getElementById('test-sync-btn').addEventListener('click', () => {
-          state.settings.syncUrl = document.getElementById('sync-url-input').value.trim();
-          state.settings.syncToken = document.getElementById('sync-token-input').value.trim();
-          saveState(); syncPull(true);
-        });
-        document.getElementById('push-sync-btn').addEventListener('click', () => {
-          state.settings.syncUrl = document.getElementById('sync-url-input').value.trim();
-          state.settings.syncToken = document.getElementById('sync-token-input').value.trim();
-          saveState(); syncPush();
-        });
-        document.getElementById('pull-sync-btn').addEventListener('click', () => {
-          state.settings.syncUrl = document.getElementById('sync-url-input').value.trim();
-          state.settings.syncToken = document.getElementById('sync-token-input').value.trim();
-          saveState(); syncPull(false);
-        });
+        document.getElementById('tx-amount').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9۰-۹٠-٩,٬]/g,'');});
+        ['tx-date-from','tx-date-to'].forEach(id=>document.getElementById(id).addEventListener('change',renderTransactions));
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=[...document.querySelectorAll('.modal-backdrop.open')].pop();if(open){closeModal(open.id);pendingConfirmAction=null;}}});
+        Planning.bind({getState:()=>state,Core,formatMoney,escapeHtml,toFa,formatJalali,formatJalaliMonth,save:()=>saveState(),render:()=>renderAll(),toast:showToast,audit:addAudit,confirm:askConfirm,uid});
+        window.addEventListener('online',()=>{if(state.settings.autoSync&&state.syncMeta&&!state.isSampleData)syncClient.sync(false,true);});
+        setInterval(()=>{if(state.settings.autoSync&&state.syncMeta&&!state.isSampleData&&!document.hidden&&navigator.onLine)syncClient.sync(false,true);},60000);
         document.getElementById('copy-codegs-btn').addEventListener('click', () => copyText(APPS_SCRIPT_CODE, 'کد Code.gs کپی شد.'));
       }
 
@@ -2752,12 +2594,9 @@ function doPost(e) {
       function initPwa() {
         try {
           if (location.protocol === 'https:' || location.protocol === 'http:') {
-            const mLink = document.createElement('link');
-            mLink.rel = 'manifest';
-            mLink.href = './manifest.json';
-            document.head.appendChild(mLink);
+
             if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.register('./sw.js').catch(() => {});
+              navigator.serviceWorker.register('./sw.js').catch(() => {document.getElementById('install-info').textContent='آماده‌سازی آفلاین ممکن نشد؛ اتصال اینترنت را بررسی کنید.';});
             }
           } else {
             const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0B0E13" stroke="#D4AF37" stroke-width="6"/><polygon points="96,34 158,96 96,158 34,96" fill="none" stroke="#D4AF37" stroke-width="5"/><path d="M68 122 L96 64 L124 122" fill="none" stroke="#F6F2EA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -2780,10 +2619,17 @@ function doPost(e) {
         } catch (e) {}
       }
 
-      initPwa();
-      initEvents();
-      renderAll();
+      function updateTxDateHint(){const day=document.getElementById('tx-date').value;const jalali=Core.jalaliParts(day);document.getElementById('tx-jalali-hint').textContent=formatJalali(day);const input=document.getElementById('tx-jalali-input');input.value=jalali?toFa(jalali.year+'/'+String(jalali.month).padStart(2,'0')+'/'+String(jalali.day).padStart(2,'0')):'';input.setCustomValidity('');}
+      function renderPlanning(){Planning.render();}
+      let installPrompt;
+      window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('install-app-btn').hidden=false;});
+      document.getElementById('install-app-btn').addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;document.getElementById('install-app-btn').hidden=true;}});
+      initPwa();initEvents();renderAll();
+      if(storageFailed)showToast('خواندن داده‌های محلی ناموفق بود؛ داده قبلی بازنویسی نمی‌شود.','error');
+      else saveState();
+
     })();
   </script>
 </body>
 </html>
+
