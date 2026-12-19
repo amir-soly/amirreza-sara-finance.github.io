@@ -1,5 +1,5 @@
-// Service Worker — آفلاین و کش اپلیکیشن امیررضا و سارا (لوگوی A & S و لودر سه‌ثانیه‌ای)
-const CACHE_NAME = 'amirreza-sara-finance-v6';
+// Service Worker — آفلاین و کش اپلیکیشن امیررضا و سارا (لودر بازی‌گونه v7)
+const CACHE_NAME = 'amirreza-sara-finance-v7';
 const ASSETS = [
   './',
   './index.html',
