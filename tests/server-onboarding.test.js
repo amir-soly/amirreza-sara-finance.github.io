@@ -1,0 +1,18 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto'),path=require('node:path');
+let access='PRIVATE',rows=[];
+const props=new Map(Object.entries({FINANCE_SHEET_ID:'sheet',FINANCE_TOKEN_AMIR:'a'.repeat(64),FINANCE_TOKEN_SARA:'b'.repeat(64)}));
+const p={getProperty:k=>props.get(k)||null,setProperty:(k,v)=>props.set(k,v),deleteProperty:k=>props.delete(k)};
+const ss={getId:()=> 'sheet',getSpreadsheetTimeZone:()=> 'Asia/Tehran',getSheetByName:()=>null};
+const ctx={console,PropertiesService:{getScriptProperties:()=>p},SpreadsheetApp:{openById:()=>ss},DriveApp:{getFileById:()=>({getSharingAccess:()=>access}),Access:{PRIVATE:'PRIVATE'}},Utilities:{computeDigest:(_,v)=>crypto.createHash('sha256').update(v).digest(),DigestAlgorithm:{SHA_256:'sha256'},getUuid:()=>crypto.randomUUID()},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},ContentService:{createTextOutput:txt=>({setMimeType:()=>JSON.parse(txt)}),MimeType:{JSON:'json'}}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../Code.gs'),'utf8'),ctx);
+const call=body=>ctx.doPost({postData:{contents:JSON.stringify(body)}});
+const inv=call({token:'b'.repeat(64),action:'createInvite'});assert.equal(inv.ok,true);assert.equal(inv.actor,'سارا');assert.equal(inv.invite.length,64);
+const device='c'.repeat(64),body={action:'redeemInvite',invite:inv.invite,role:'سارا',deviceToken:device};
+access='ANYONE_WITH_LINK';assert.equal(call(body).ok,false);access='PRIVATE';
+assert.equal(call({...body,role:'امیررضا'}).ok,false);
+assert.equal(call(body).deviceLinked,true);assert.equal(call(body).deviceLinked,true,'lost response retry');
+assert.equal(call({...body,deviceToken:'d'.repeat(64)}).ok,false,'cannot reuse invitation for second device');
+assert.equal(call({action:'login',token:device}).actor,'سارا');
+assert.equal(call({action:'revokeDevice',token:device}).ok,true);assert.equal(call({action:'login',token:device}).ok,false);
+assert.equal(call(body).ok,false);
+console.log('Server invitation tests passed');

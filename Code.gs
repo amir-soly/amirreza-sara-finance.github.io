@@ -1,4 +1,4 @@
-// Finance Sync v3 — separately configure FINANCE_TOKEN_AMIR and FINANCE_TOKEN_SARA in Script properties.
+// Finance Sync v3.1 — master role keys, single-use invitation and durable device tokens.
 // Existing deployments must be redeployed with this version. Never put a real token in GitHub.
 const PROTOCOL = 3;
 const SHEETS = {
@@ -25,7 +25,33 @@ function authorizedActor(token) {
   if(!amir||!sara||amir===sara||amir.length<24||sara.length<24)return '';
   if(sameSecret(amir,token))return 'امیررضا';
   if(sameSecret(sara,token))return 'سارا';
+  if(typeof token==='string'&&/^[a-f0-9]{64}$/.test(token)){
+    const role=p.getProperty(deviceKey(token));
+    if(role==='امیررضا'||role==='سارا')return role;
+  }
   return '';
+}
+function deviceKey(token){return 'FINANCE_DEVICE_'+byteHash(token);}
+function inviteKey(role){return role==='امیررضا'?'FINANCE_INVITE_AMIR':role==='سارا'?'FINANCE_INVITE_SARA':'';}
+function randomSecret(){return (Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'').toLowerCase();}
+function newInvite(actor){
+  const secret=randomSecret(),expiresAt=Date.now()+7*24*60*60*1000;
+  PropertiesService.getScriptProperties().setProperty(inviteKey(actor),JSON.stringify({secret,expiresAt}));
+  return {ok:true,protocol:PROTOCOL,actor,invite:secret,expiresAt};
+}
+function redeemInvite(body){
+  const key=inviteKey(body.role),token=body.deviceToken,secret=body.invite;
+  if(!key||typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token)||typeof secret!=='string'||!/^[a-f0-9]{64}$/.test(secret))throw Error('Invalid invitation');
+  const p=PropertiesService.getScriptProperties(),device=deviceKey(token),existing=p.getProperty(device);
+  // A retry after a lost network response is safe because the same device secret is reused.
+  if(existing===body.role)return {ok:true,protocol:PROTOCOL,actor:existing,deviceLinked:true};
+  if(existing)throw Error('Device belongs to another role');
+  const stored=p.getProperty(key);let code,expiry;
+  try{const invite=JSON.parse(stored||'{}');code=invite.secret;expiry=invite.expiresAt;}
+  catch(e){code=stored;expiry=Infinity;}
+  if(!sameSecret(code,secret)||!(expiry>Date.now()))throw Error('Invitation invalid, expired or already used');
+  p.setProperty(device,body.role);p.deleteProperty(key);
+  return {ok:true,protocol:PROTOCOL,actor:body.role,deviceLinked:true};
 }
 function assertPrivateSheet(ss) {
   const access=DriveApp.getFileById(ss.getId()).getSharingAccess();
@@ -170,13 +196,25 @@ function doPost(e){
   try{
     const raw=e.postData.contents||'{}';
     if(raw.length>12000000)return response({ok:false,protocol:PROTOCOL,error:'Request too large'});
-    const body=JSON.parse(raw),actor=authorizedActor(body.token);
+    const body=JSON.parse(raw);
+    if(body.action==='redeemInvite'){
+      const ss=spreadsheet();assertPrivateSheet(ss);
+      lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('Busy, retry later');
+      return response(redeemInvite(body));
+    }
+    const actor=authorizedActor(body.token);
     if(!actor)return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or individual tokens not configured'});
-    if(!['login','read','commit','receiptUpload','receiptDownload','ai','selfTest'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});
+    if(!['login','read','commit','receiptUpload','receiptDownload','ai','selfTest','createInvite','revokeDevice'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});
     const ss=spreadsheet();assertPrivateSheet(ss);
     if(body.action==='login')return response({ok:true,protocol:PROTOCOL,actor,aiEnabled:!!(PropertiesService.getScriptProperties().getProperty('FINANCE_AI_API_KEY')&&PropertiesService.getScriptProperties().getProperty('FINANCE_AI_MODEL'))});
     if(body.action==='ai')return response(aiSummary(body,actor));
     lock=LockService.getScriptLock();if(!lock.tryLock(15000))return response({ok:false,protocol:PROTOCOL,error:'Busy, retry later'});
+    if(body.action==='createInvite')return response(newInvite(actor));
+    if(body.action==='revokeDevice'){
+      const p=PropertiesService.getScriptProperties();
+      if(typeof body.token==='string'&&/^[a-f0-9]{64}$/.test(body.token))p.deleteProperty(deviceKey(body.token));
+      return response({ok:true,protocol:PROTOCOL,actor});
+    }
     if(body.action==='receiptUpload')return response(uploadReceipt(body,actor));
     if(body.action==='receiptDownload')return response(fetchReceipt(ss,String(body.id||''),actor));
     const current=readData(ss),rev=revision(current);

@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0E13" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="description" content="مدیریت مالی و حسابرسی شخصی امیررضا و سارا — Private Family Office" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="امیررضا و سارا" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./onboarding.css" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -875,7 +877,40 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div id="launch-cover" class="launch-cover" role="status" aria-label="در حال آماده‌سازی اپلیکیشن">
+    <div class="launch-inner">
+      <svg class="launch-mark" viewBox="0 0 144 144" fill="none" aria-hidden="true">
+        <defs><linearGradient id="splashGold" x1="5" y1="5" x2="138" y2="142" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe69b"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#967220"/></linearGradient></defs>
+        <path class="launch-outline" d="M72 11 133 72 72 133 11 72Z" stroke="url(#splashGold)" stroke-width="3.2" stroke-linejoin="round"/>
+        <rect class="launch-square" x="35" y="35" width="74" height="74" rx="2" stroke="url(#splashGold)" stroke-width="1.5" opacity=".65"/>
+        <path class="launch-letter" d="M48 94 72 43 96 94" stroke="#f8f0dc" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="launch-diamond" d="m72 73 9 9-9 9-9-9z" fill="url(#splashGold)"/>
+      </svg>
+      <div class="launch-name">امیررضا و سارا</div>
+      <div class="launch-sub">شفافیت مالی، زندگی مشترک آرام‌تر</div>
+      <div class="launch-progress">
+        <div class="launch-progress-label"><span>در حال آماده‌سازی</span><span id="launch-percent">۰٪</span></div>
+        <div class="launch-track" role="progressbar" aria-label="آماده‌سازی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="launch-fill" class="launch-fill"></div></div>
+      </div>
+      <div class="launch-tip"><div class="launch-tip-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 .8-1 1.5-1 2h-6c0-.5 0-1.2-1-2Z"/></svg>نکته مالی دونفره</div><div id="launch-tip-text" class="launch-tip-text">هزینه‌های کوچک را همان روز ثبت کنید؛ شفافیت از جزئیات شروع می‌شود.</div></div>
+      <div class="launch-dots" aria-hidden="true"><span class="active"></span><span></span><span></span></div>
+      <div class="launch-footer">مدیریت مالی و حسابرسی شخصی</div>
+    </div>
+  </div>
+  <div class="role-cover" id="role-cover" role="dialog" aria-modal="true" aria-labelledby="role-title" hidden>
+    <div class="role-card">
+      <img src="./icon-192.png" class="role-mark" alt="نشان امیررضا و سارا">
+      <h1 id="role-title">خوش آمدی!</h1>
+      <p>فقط یک بار بگو چه کسی هستی. از این به بعد ثبت‌ها به نام تو انجام می‌شوند.</p>
+      <div class="role-options">
+        <button class="role-option" data-role="امیررضا"><span class="role-avatar">ا</span><strong>امیررضا هستم</strong><small>ثبت با نقش امیررضا</small></button>
+        <button class="role-option" data-role="سارا"><span class="role-avatar">س</span><strong>سارا هستم</strong><small>ثبت با نقش سارا</small></button>
+      </div>
+      <div id="role-join-hint" class="role-join-hint"></div><div id="role-status" class="role-status" role="status"></div>
+      <details id="role-paste" class="role-paste"><summary>لینک خصوصی راه‌اندازی دارم</summary><label for="role-link">لینک نصب خصوصی را اینجا وارد کن</label><input type="password" id="role-link" autocomplete="off" placeholder="https://…"><button class="btn btn-primary" id="role-apply-link">ادامه با لینک خصوصی</button></details>
+    </div>
+  </div>
+  <div class="app-shell" id="app-shell">
     <!-- Desktop Sidebar -->
     <aside class="sidebar" aria-label="منوی اصلی">
       <div class="brand">
@@ -896,7 +931,7 @@
         </div>
         <div>
           <div class="brand-title">امیررضا و سارا</div>
-          <div class="brand-sub">مدیریت مالی و حسابرسی شخصی · v4</div>
+          <div class="brand-sub">مدیریت مالی و حسابرسی شخصی · v5</div>
         </div>
       </div>
 
@@ -1303,6 +1338,16 @@
               </span>
             </div>
 
+            <div class="sync-simple">
+              <div class="sync-simple-title" id="device-link-title">اتصال خودکار دستگاه</div>
+              <span class="form-hint" id="device-link-status" role="status"></span>
+              <label class="form-label"><input type="checkbox" id="auto-sync"> همگام‌سازی خودکار</label>
+              <span class="form-hint" id="last-sync-info">آخرین همگام‌سازی: هنوز انجام نشده</span>
+              <div class="sync-invite-row" id="join-input-row"><input type="password" class="input" id="join-link-input" dir="ltr" autocomplete="off" placeholder="لینک خصوصی نصب"><button class="btn btn-primary btn-sm" id="join-link-btn">اتصال دستگاه</button></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-sm" id="invite-create-btn">ساخت لینک نصب دستگاه جدید</button><button class="btn btn-sm" id="change-role-btn">تغییر نقش این دستگاه</button></div>
+              <div id="invite-generated" class="sync-invite-row" hidden><input class="input" type="password" id="invite-generated-link" readonly aria-label="لینک نصب خصوصی"><button class="btn btn-primary btn-sm" id="invite-copy-btn">کپی لینک خصوصی</button></div><p class="form-hint">لینک دعوت فقط برای نقش فعلی است و یک بار قابل استفاده خواهد بود. آن را عمومی منتشر نکنید.</p>
+            </div>
+            <details class="sync-details"><summary>تنظیمات پیشرفته و تست اتصال</summary>
             <div class="form-grid" style="margin-bottom:13px;">
               <div class="form-group full">
                 <label class="form-label">آدرس Web App اسکریپت گوگل (Google Apps Script URL)</label>
@@ -1312,20 +1357,19 @@
                 <label class="form-label">رمز اختصاصی امیررضا یا سارا (حداقل ۲۴ کاراکتر)</label>
                 <input type="password" autocomplete="off" class="input" id="sync-token-input" dir="ltr" placeholder="رمز محرمانه این نشست" />
               </div>
-              <div class="form-group" style="justify-content:flex-end;">
-                <label class="form-label"><input type="checkbox" id="auto-sync"> همگام‌سازی خودکار (پس از اتصال اولیه)</label><span class="form-hint" id="last-sync-info">آخرین همگام‌سازی: هنوز انجام نشده</span>
-              </div>
+
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <button class="btn btn-primary btn-sm" id="save-sync-btn">ذخیره تنظیمات اتصال</button>
-              <button class="btn btn-sm" id="login-btn">ورود با رمز اختصاصی</button><button class="btn btn-sm" id="test-sync-btn">تست خواندن و نوشتن</button><button class="btn btn-sm" id="logout-btn">خروج از نشست</button>
+              <button class="btn btn-sm" id="login-btn">ورود با رمز اختصاصی</button><button class="btn btn-sm" id="test-sync-btn">تست خواندن و نوشتن</button><button class="btn btn-sm" id="logout-btn">قطع اتصال دستگاه</button>
               <button class="btn btn-sm" id="push-sync-btn">همگام‌سازی امن</button>
               <button class="btn btn-sm" id="pull-sync-btn">دریافت و ادغام</button>
             </div>
+            </details>
             <p id="login-status" class="form-hint" role="status"></p><p id="diagnostic-status" class="form-hint" role="status"></p><button class="btn btn-sm" data-view="advanced">صورت‌حساب و تحلیل مالی</button>
             <p id="sync-conflicts" class="form-hint" role="status"></p><p class="form-hint" style="margin-top:10px;">
-              پروتکل ۳ به Code.gs جدید نیاز دارد. رمز تنها در نشست جاری دستگاه نگهداری می‌شود و در پشتیبان قرار نمی‌گیرد. داده‌های محلی و رسیدها رمزنگاری‌شده نیستند؛ از دستگاه خصوصی استفاده کنید. خروج از نشست اتصال آنلاین را قطع می‌کند.
+              همگام‌سازی پس از تغییرات، بازکردن اپ و بازگشت اینترنت به‌صورت خودکار انجام می‌شود. کلید دستگاه در همان مرورگر نگهداری می‌شود و در پشتیبان قرار نمی‌گیرد. داده‌های محلی رمزنگاری نشده‌اند؛ از دستگاه خصوصی استفاده کنید.
             </p>
           </div>
 
@@ -1337,7 +1381,7 @@
                 <li>از منوی بالا وارد <strong>Extensions &gt; Apps Script</strong> شوید.</li>
                 <li>کد جدید <code>Code.gs</code> را جایگزین کنید. در Project Settings → Script properties، <code>FINANCE_TOKEN_AMIR</code> و <code>FINANCE_TOKEN_SARA</code> را با دو رمز تصادفی متفاوت حداقل ۲۴ کاراکتری تنظیم کنید و <code>FINANCE_SHEET_ID</code> را به شناسه شیت اختصاص دهید. هیچ رمزی را در GitHub قرار ندهید.</li>
                 <li>روی <strong>Deploy &gt; New deployment</strong> بزنید، نوع را <strong>Web app</strong> انتخاب کنید، Execute as را <strong>Me</strong> و Who has access را <strong>Anyone</strong> بگذارید.</li>
-                <li>آدرس <code>.../exec</code> و رمز را وارد کنید؛ ابتدا تست اتصال و سپس همگام‌سازی امن را انجام دهید. روی دستگاه دوم نیز همین کار را انجام دهید.</li>
+                <li>برای راه‌اندازی، لینک خصوصی مربوط به هر نقش را روی دستگاه باز کنید و نقش را انتخاب کنید. پس از اولین اتصال ورود مجدد لازم نیست.</li>
               </ol>
 
               <div class="card-title" style="font-size:0.86rem; margin-bottom:8px;">ساختار تب‌ها و ستون‌ها</div>
@@ -1583,7 +1627,7 @@
       const INVESTMENT_CATS = ['خرید و پس‌انداز طلا/ارز', 'سود سرمایه‌گذاری'];
       const FINANCING_CATS = ['اقساط و بازپرداخت وام'];
 
-      const APPS_SCRIPT_CODE = "// Finance Sync v3 — separately configure FINANCE_TOKEN_AMIR and FINANCE_TOKEN_SARA in Script properties.\n// Existing deployments must be redeployed with this version. Never put a real token in GitHub.\nconst PROTOCOL = 3;\nconst SHEETS = {\n  Accounts: ['id','name','type','owner','digits','openingBalance','actualBalance','lastReconciled','openingDate','archived'],\n  Transactions: ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status','createdAt','updatedAt','recordedBy','lastEditedBy','verifiedBy','externalRef'],\n  AuditLog: ['id','timestamp','user','action','details'],\n  Budgets: ['id','month','category','limit'],\n  Goals: ['id','name','target','saved','dueDate'],\n  Schedules: ['id','name','kind','dueAmount','nextDate','interval','accountId','toAccountId','category','active'],\n  Holdings: ['id','name','quantity','unit','unitPrice','updatedAt'],\n  Categories: ['id','name','type'],\n  Receipts: ['id','txId','name','mime','size','sha256','createdAt']\n};\nconst KEYS = {Accounts:'accounts',Transactions:'transactions',AuditLog:'auditLog',Budgets:'budgets',Goals:'goals',Schedules:'schedules',Holdings:'holdings',Categories:'categories',Receipts:'receipts'};\nconst NUMERIC = new Set(['openingBalance','actualBalance','amount','amountToman','limit','target','saved','quantity','unitPrice','dueAmount','size']);\nfunction response(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }\nfunction sameSecret(a,b){\n  if(!a||a.length<24||typeof b!=='string'||a.length!==b.length)return false;\n  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;\n}\nfunction authorizedActor(token) {\n  const p=PropertiesService.getScriptProperties();\n  const amir=p.getProperty('FINANCE_TOKEN_AMIR'),sara=p.getProperty('FINANCE_TOKEN_SARA');\n  if(!amir||!sara||amir===sara||amir.length<24||sara.length<24)return '';\n  if(sameSecret(amir,token))return 'امیررضا';\n  if(sameSecret(sara,token))return 'سارا';\n  return '';\n}\nfunction assertPrivateSheet(ss) {\n  const access=DriveApp.getFileById(ss.getId()).getSharingAccess();\n  if(access!==DriveApp.Access.PRIVATE)throw Error('Set spreadsheet General access to Restricted before syncing financial records.');\n}\nfunction serverEvent(ss,actor,action,details){\n  let sh=ss.getSheetByName('ServerEvents');\n  if(!sh){sh=ss.insertSheet('ServerEvents');sh.appendRow(['timestamp','actor','action','details']);}\n  sh.appendRow([new Date().toISOString(),safeCell(actor),safeCell(action),safeCell(details)]);\n}\nfunction stampTransactions(current,next,actor){\n  const existing=new Map(current.transactions.map(x=>[x.id,x]));\n  for(const t of next.transactions){\n    const old=existing.get(t.id);\n    const copy=x=>{const y={...x};delete y.recordedBy;delete y.lastEditedBy;delete y.verifiedBy;return JSON.stringify(y);};\n    t.recordedBy=old?old.recordedBy:actor;\n    t.lastEditedBy=!old||copy(t)!==copy(old)?actor:(old.lastEditedBy||'');\n    t.verifiedBy=t.status==='verified'?(old&&old.status==='verified'?(old.verifiedBy||''):actor):'';\n  }\n}\nfunction spreadsheet() {\n  const id = PropertiesService.getScriptProperties().getProperty('FINANCE_SHEET_ID');\n  const ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) throw Error('Spreadsheet unavailable. Set FINANCE_SHEET_ID.');\n  return ss;\n}\nfunction convert(v, field, tz) {\n  if (v instanceof Date) return ['date','openingDate','dueDate','nextDate'].includes(field) ? Utilities.formatDate(v,tz,'yyyy-MM-dd') : v.toISOString();\n  if (NUMERIC.has(field)) return field==='actualBalance' && (v===''||v==null) ? null : Number(v)||0;\n  if (field==='archived') return v===true||v==='true';\n  if (field==='active') return !(v===false||v==='false');\n  return String(v==null?'':v);\n}\nfunction readSheet(ss,name) {\n  const sh=ss.getSheetByName(name); if(!sh||sh.getLastRow()<2)return [];\n  const values=sh.getDataRange().getValues(), headers=values[0], tz=ss.getSpreadsheetTimeZone();\n  return values.slice(1).filter(r=>r.some(v=>v!==''&&v!==null)).map(row=>{\n    const o={}; for(const h of SHEETS[name])o[h]=convert(row[headers.indexOf(h)],h,tz); return o;\n  });\n}\nfunction readData(ss) {\n  const data={}; Object.keys(SHEETS).forEach(name=>data[KEYS[name]]=readSheet(ss,name));return data;\n}\nfunction revision(data) {\n  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(data)));\n}\nfunction validate(data,ss) {\n  if (!data || typeof data !== 'object') throw Error('Invalid data');\n  const out={}, tz=ss.getSpreadsheetTimeZone();\n  for(const name of Object.keys(SHEETS)){\n    const key=KEYS[name], rows=data[key];\n    if(!Array.isArray(rows)||rows.length>30000)throw Error('Invalid collection: '+key);\n    const ids=new Set();\n    out[key]=rows.map(row=>{\n      if(!row||typeof row.id!=='string'||!/^[-a-zA-Z0-9_:.]{1,150}$/.test(row.id)||ids.has(row.id))throw Error('Invalid or duplicate id: '+key);\n      ids.add(row.id);const r={};for(const h of SHEETS[name]){\n        if(typeof row[h]==='string'&&row[h].length>40000)throw Error('Field too long');\n        if(NUMERIC.has(h)&&row[h]!=null&&row[h]!==''&&!Number.isFinite(Number(row[h])))throw Error('Invalid amount');\n        r[h]=convert(row[h],h,tz);\n      }return r;\n    });\n  }\n  const acc=new Set(out.accounts.map(a=>a.id));\n  out.accounts.forEach(a=>{if(!a.name||!['bank','cash','investment','liability'].includes(a.type)||!Number.isSafeInteger(a.openingBalance))throw Error('Invalid account');});\n  out.transactions.forEach(t=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(t.date)||!['income','expense','transfer','adjustment'].includes(t.type)||!Number.isSafeInteger(t.amountToman)||(t.type!=='adjustment'&&t.amountToman<=0)||!acc.has(t.accountId)||(t.type==='transfer'&&(!acc.has(t.toAccountId)||t.toAccountId===t.accountId)))throw Error('Invalid transaction');});\n  out.budgets.forEach(b=>{if(!b.category||!/^\\d{4}-\\d{2}$/.test(b.month)||!(b.limit>0))throw Error('Invalid budget');});\n  out.goals.forEach(g=>{if(!g.name||!(g.target>0)||g.saved<0)throw Error('Invalid goal');});\n  out.schedules.forEach(s=>{if(!s.name||!(s.dueAmount>0)||!acc.has(s.accountId)||!['income','expense','transfer'].includes(s.kind)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s.nextDate)||(s.kind==='transfer'&&(!acc.has(s.toAccountId)||s.toAccountId===s.accountId)))throw Error('Invalid schedule');});\n  out.holdings.forEach(h=>{if(!h.name||!(h.quantity>0)||h.unitPrice<0)throw Error('Invalid holding');});\n  out.categories.forEach(c=>{if(!c.name||!['income','expense','transfer'].includes(c.type))throw Error('Invalid category');});\n  const txIds=new Set(out.transactions.map(t=>t.id));\n  out.receipts.forEach(r=>{if(!txIds.has(r.txId)||!r.name||r.mime!=='image/jpeg'||!Number.isSafeInteger(r.size)||r.size<1||r.size>450000||!/^[a-f0-9]{64}$/.test(r.sha256)||!/^[-a-zA-Z0-9_:.]{1,150}$/.test(r.id))throw Error('Invalid receipt');});\n  return out;\n}\nfunction safeCell(v) {\n  // Keep all user-provided strings as literal text, not spreadsheet formulas.\n  return typeof v==='string' && v!=='' ? \"'\"+v : v===null||v===undefined ? '' : v;\n}\nfunction writeSheet(ss,name,rows) {\n  let sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name);\n  const headers=SHEETS[name], matrix=[headers,...rows.map(row=>headers.map(h=>safeCell(row[h])))];\n  if(sh.getMaxRows()<matrix.length)sh.insertRowsAfter(sh.getMaxRows(),matrix.length-sh.getMaxRows());\n  if(sh.getMaxColumns()<headers.length)sh.insertColumnsAfter(sh.getMaxColumns(),headers.length-sh.getMaxColumns());\n  const last=sh.getLastRow();\n  sh.getRange(1,1,matrix.length,headers.length).setValues(matrix);\n  if(last>matrix.length)sh.getRange(matrix.length+1,1,last-matrix.length,headers.length).clearContent();\n}\nfunction writeData(ss,data){Object.keys(SHEETS).forEach(name=>writeSheet(ss,name,data[KEYS[name]]));SpreadsheetApp.flush();}\nfunction backup(ss,data) {\n  // A bounded server-side recovery journal; each snapshot is split into cells below Sheets' limit.\n  let sh=ss.getSheetByName('FinanceBackup');if(!sh){sh=ss.insertSheet('FinanceBackup');sh.appendRow(['revision','timestamp','sequence','jsonChunk']);sh.hideSheet();}\n  const json=JSON.stringify(data), chunks=json.match(/[\\s\\S]{1,40000}/g)||['{}'], rev=revision(data), now=new Date().toISOString();\n  const start=sh.getLastRow()+1;\n  if(sh.getMaxRows()<start+chunks.length-1)sh.insertRowsAfter(sh.getMaxRows(),start+chunks.length-1-sh.getMaxRows());\n  sh.getRange(start,1,chunks.length,4).setValues(chunks.map((v,i)=>[rev,now,i,safeCell(v)]));\n  const all=sh.getRange(2,1,sh.getLastRow()-1,2).getValues();\n  const versions=[...new Set(all.map(r=>r[0]+'|'+r[1]))];\n  if(versions.length>5){const keep=new Set(versions.slice(-5));let count=0;while(count<all.length&&!keep.has(all[count][0]+'|'+all[count][1]))count++;if(count)sh.deleteRows(2,count);}\n}\nfunction receiptFolder(){\n  const p=PropertiesService.getScriptProperties(),id=p.getProperty('FINANCE_RECEIPTS_FOLDER_ID');\n  let folder;\n  if(id)folder=DriveApp.getFolderById(id);\n  else {folder=DriveApp.createFolder('Amirreza-Sara Finance Receipts (Private)');p.setProperty('FINANCE_RECEIPTS_FOLDER_ID',folder.getId());}\n  if(folder.getSharingAccess()!==DriveApp.Access.PRIVATE)throw Error('Receipt folder must be Restricted.');\n  return folder;\n}\nfunction receiptFilename(id,sha){return 'receipt_'+id+'_'+sha+'.jpg';}\nfunction byteHash(bytes){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes).map(v=>(v&255).toString(16).padStart(2,'0')).join('');}\nfunction receiptFile(folder,id,sha){const files=folder.getFilesByName(receiptFilename(id,sha));return files.hasNext()?files.next():null;}\nfunction uploadReceipt(body,actor){\n  const id=String(body.id||''),sha=String(body.sha256||''),raw=String(body.base64||'');\n  if(!/^[-a-zA-Z0-9_:.]{1,150}$/.test(id)||!/^[a-f0-9]{64}$/.test(sha)||raw.length>605000)throw Error('Invalid receipt upload');\n  const bytes=Utilities.base64Decode(raw);\n  if(bytes.length<4||bytes.length>450000||(bytes[0]&255)!==255||(bytes[1]&255)!==216||(bytes[2]&255)!==255||byteHash(bytes)!==sha)throw Error('Invalid receipt image or checksum');\n  const folder=receiptFolder();\n  if(!receiptFile(folder,id,sha))folder.createFile(Utilities.newBlob(bytes,'image/jpeg',receiptFilename(id,sha)));\n  return {ok:true,protocol:PROTOCOL,actor,id,sha256:sha,size:bytes.length};\n}\nfunction fetchReceipt(ss,id,actor){\n  const item=readSheet(ss,'Receipts').find(r=>r.id===id);if(!item)throw Error('Receipt not found');\n  const file=receiptFile(receiptFolder(),item.id,item.sha256);if(!file)throw Error('Receipt file not found');\n  const bytes=file.getBlob().getBytes();\n  if(byteHash(bytes)!==item.sha256||bytes.length!==item.size)throw Error('Receipt checksum mismatch');\n  return {ok:true,protocol:PROTOCOL,actor,base64:Utilities.base64Encode(bytes),mime:'image/jpeg'};\n}\nfunction aiSummary(body,actor){\n  const p=PropertiesService.getScriptProperties(),key=p.getProperty('FINANCE_AI_API_KEY'),model=p.getProperty('FINANCE_AI_MODEL');\n  if(!key||!model)throw Error('Optional AI is not configured.');\n  if(body.consent!==true)throw Error('Explicit consent is required.');\n  const s=body.summary||{}, allowed=['income','expense','net','budgetLimit','budgetSpent','scheduled','goalTarget','goalSaved'];\n  const clean={};for(const k of allowed){const n=Number(s[k]);if(!Number.isFinite(n)||Math.abs(n)>1e15)throw Error('Invalid aggregate');clean[k]=n;}\n  const request={model,store:false,max_output_tokens:500,instructions:'Respond in Persian. Summarize these household budget aggregates in plain language. Identify uncertainties and practical bookkeeping improvements. Do not give investment advice, make guarantees, or infer missing facts. All amounts are Iranian toman.',input:JSON.stringify(clean)};\n  const result=UrlFetchApp.fetch('https://api.openai.com/v1/responses',{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+key},payload:JSON.stringify(request),muteHttpExceptions:true});\n  if(result.getResponseCode()<200||result.getResponseCode()>=300)throw Error('AI service returned '+result.getResponseCode());\n  const json=JSON.parse(result.getContentText()),text=(json.output||[]).flatMap(o=>o.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('\\n');\n  return {ok:true,protocol:PROTOCOL,actor,text:text||'پاسخی دریافت نشد.'};\n}\nfunction doGet(){return response({ok:false,protocol:PROTOCOL,error:'Authenticated POST required.'});}\nfunction doPost(e){\n  let lock;\n  try{\n    const raw=e.postData.contents||'{}';\n    if(raw.length>12000000)return response({ok:false,protocol:PROTOCOL,error:'Request too large'});\n    const body=JSON.parse(raw),actor=authorizedActor(body.token);\n    if(!actor)return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or individual tokens not configured'});\n    if(!['login','read','commit','receiptUpload','receiptDownload','ai','selfTest'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});\n    const ss=spreadsheet();assertPrivateSheet(ss);\n    if(body.action==='login')return response({ok:true,protocol:PROTOCOL,actor,aiEnabled:!!(PropertiesService.getScriptProperties().getProperty('FINANCE_AI_API_KEY')&&PropertiesService.getScriptProperties().getProperty('FINANCE_AI_MODEL'))});\n    if(body.action==='ai')return response(aiSummary(body,actor));\n    lock=LockService.getScriptLock();if(!lock.tryLock(15000))return response({ok:false,protocol:PROTOCOL,error:'Busy, retry later'});\n    if(body.action==='receiptUpload')return response(uploadReceipt(body,actor));\n    if(body.action==='receiptDownload')return response(fetchReceipt(ss,String(body.id||''),actor));\n    const current=readData(ss),rev=revision(current);\n    if(body.action==='selfTest'){\n      const sh=ss.getSheetByName('_FinanceSyncDiagnostics')||ss.insertSheet('_FinanceSyncDiagnostics');\n      if(sh.getLastRow()===0)sh.appendRow(['timestamp','actor','nonce','result']);\n      const nonce=Utilities.getUuid(), row=sh.getLastRow()+1;\n      sh.getRange(row,1,1,4).setValues([[new Date().toISOString(),actor,nonce,'test']]);\n      SpreadsheetApp.flush();\n      const verified=sh.getRange(row,3).getValue()===nonce;\n      sh.getRange(row,4).setValue(verified?'passed':'failed');\n      SpreadsheetApp.flush();\n      return response({ok:verified,protocol:PROTOCOL,actor,readVerified:true,writeVerified:verified,error:verified?'':'Diagnostic write failed'});\n    }\n    if(body.action==='read')return response({ok:true,protocol:PROTOCOL,actor,revision:rev,syncedAt:new Date().toISOString(),data:current});\n    if(body.baseRevision!==rev)return response({ok:false,protocol:PROTOCOL,actor,conflict:true,error:'Revision changed; read and merge first'});\n    const next=validate(body.data,ss);\n    const oldReceipts=new Map(current.receipts.map(r=>[r.id,r.sha256]));\n    for(const r of next.receipts)if(oldReceipts.get(r.id)!==r.sha256&&!receiptFile(receiptFolder(),r.id,r.sha256))throw Error('Upload receipt image before committing metadata');\n    stampTransactions(current,next,actor);\n    if(revision(next)!==rev){\n      backup(ss,current);\n      try{writeData(ss,next);serverEvent(ss,actor,'commit','Data committed; transactions '+next.transactions.length+', accounts '+next.accounts.length+', receipts '+next.receipts.length);SpreadsheetApp.flush();}\n      catch(err){try{writeData(ss,current);}catch(rollbackError){return response({ok:false,protocol:PROTOCOL,error:'Write/rollback failed; recover FinanceBackup'});}throw err;}\n    }\n    const saved=readData(ss);\n    return response({ok:true,protocol:PROTOCOL,actor,revision:revision(saved),syncedAt:new Date().toISOString(),data:saved});\n  }catch(err){return response({ok:false,protocol:PROTOCOL,error:'Request failed: '+String(err.message||err).slice(0,300)});}\n  finally{if(lock)try{lock.releaseLock();}catch(e){}}\n}\n";
+      const APPS_SCRIPT_CODE = "// Finance Sync v3.1 — master role keys, single-use invitation and durable device tokens.\n// Existing deployments must be redeployed with this version. Never put a real token in GitHub.\nconst PROTOCOL = 3;\nconst SHEETS = {\n  Accounts: ['id','name','type','owner','digits','openingBalance','actualBalance','lastReconciled','openingDate','archived'],\n  Transactions: ['id','date','type','amount','currency','amountToman','category','accountId','toAccountId','description','user','status','createdAt','updatedAt','recordedBy','lastEditedBy','verifiedBy','externalRef'],\n  AuditLog: ['id','timestamp','user','action','details'],\n  Budgets: ['id','month','category','limit'],\n  Goals: ['id','name','target','saved','dueDate'],\n  Schedules: ['id','name','kind','dueAmount','nextDate','interval','accountId','toAccountId','category','active'],\n  Holdings: ['id','name','quantity','unit','unitPrice','updatedAt'],\n  Categories: ['id','name','type'],\n  Receipts: ['id','txId','name','mime','size','sha256','createdAt']\n};\nconst KEYS = {Accounts:'accounts',Transactions:'transactions',AuditLog:'auditLog',Budgets:'budgets',Goals:'goals',Schedules:'schedules',Holdings:'holdings',Categories:'categories',Receipts:'receipts'};\nconst NUMERIC = new Set(['openingBalance','actualBalance','amount','amountToman','limit','target','saved','quantity','unitPrice','dueAmount','size']);\nfunction response(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }\nfunction sameSecret(a,b){\n  if(!a||a.length<24||typeof b!=='string'||a.length!==b.length)return false;\n  let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;\n}\nfunction authorizedActor(token) {\n  const p=PropertiesService.getScriptProperties();\n  const amir=p.getProperty('FINANCE_TOKEN_AMIR'),sara=p.getProperty('FINANCE_TOKEN_SARA');\n  if(!amir||!sara||amir===sara||amir.length<24||sara.length<24)return '';\n  if(sameSecret(amir,token))return 'امیررضا';\n  if(sameSecret(sara,token))return 'سارا';\n  if(typeof token==='string'&&/^[a-f0-9]{64}$/.test(token)){\n    const role=p.getProperty(deviceKey(token));\n    if(role==='امیررضا'||role==='سارا')return role;\n  }\n  return '';\n}\nfunction deviceKey(token){return 'FINANCE_DEVICE_'+byteHash(token);}\nfunction inviteKey(role){return role==='امیررضا'?'FINANCE_INVITE_AMIR':role==='سارا'?'FINANCE_INVITE_SARA':'';}\nfunction randomSecret(){return (Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,'').toLowerCase();}\nfunction newInvite(actor){\n  const secret=randomSecret(),expiresAt=Date.now()+7*24*60*60*1000;\n  PropertiesService.getScriptProperties().setProperty(inviteKey(actor),JSON.stringify({secret,expiresAt}));\n  return {ok:true,protocol:PROTOCOL,actor,invite:secret,expiresAt};\n}\nfunction redeemInvite(body){\n  const key=inviteKey(body.role),token=body.deviceToken,secret=body.invite;\n  if(!key||typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token)||typeof secret!=='string'||!/^[a-f0-9]{64}$/.test(secret))throw Error('Invalid invitation');\n  const p=PropertiesService.getScriptProperties(),device=deviceKey(token),existing=p.getProperty(device);\n  // A retry after a lost network response is safe because the same device secret is reused.\n  if(existing===body.role)return {ok:true,protocol:PROTOCOL,actor:existing,deviceLinked:true};\n  if(existing)throw Error('Device belongs to another role');\n  const stored=p.getProperty(key);let code,expiry;\n  try{const invite=JSON.parse(stored||'{}');code=invite.secret;expiry=invite.expiresAt;}\n  catch(e){code=stored;expiry=Infinity;}\n  if(!sameSecret(code,secret)||!(expiry>Date.now()))throw Error('Invitation invalid, expired or already used');\n  p.setProperty(device,body.role);p.deleteProperty(key);\n  return {ok:true,protocol:PROTOCOL,actor:body.role,deviceLinked:true};\n}\nfunction assertPrivateSheet(ss) {\n  const access=DriveApp.getFileById(ss.getId()).getSharingAccess();\n  if(access!==DriveApp.Access.PRIVATE)throw Error('Set spreadsheet General access to Restricted before syncing financial records.');\n}\nfunction serverEvent(ss,actor,action,details){\n  let sh=ss.getSheetByName('ServerEvents');\n  if(!sh){sh=ss.insertSheet('ServerEvents');sh.appendRow(['timestamp','actor','action','details']);}\n  sh.appendRow([new Date().toISOString(),safeCell(actor),safeCell(action),safeCell(details)]);\n}\nfunction stampTransactions(current,next,actor){\n  const existing=new Map(current.transactions.map(x=>[x.id,x]));\n  for(const t of next.transactions){\n    const old=existing.get(t.id);\n    const copy=x=>{const y={...x};delete y.recordedBy;delete y.lastEditedBy;delete y.verifiedBy;return JSON.stringify(y);};\n    t.recordedBy=old?old.recordedBy:actor;\n    t.lastEditedBy=!old||copy(t)!==copy(old)?actor:(old.lastEditedBy||'');\n    t.verifiedBy=t.status==='verified'?(old&&old.status==='verified'?(old.verifiedBy||''):actor):'';\n  }\n}\nfunction spreadsheet() {\n  const id = PropertiesService.getScriptProperties().getProperty('FINANCE_SHEET_ID');\n  const ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) throw Error('Spreadsheet unavailable. Set FINANCE_SHEET_ID.');\n  return ss;\n}\nfunction convert(v, field, tz) {\n  if (v instanceof Date) return ['date','openingDate','dueDate','nextDate'].includes(field) ? Utilities.formatDate(v,tz,'yyyy-MM-dd') : v.toISOString();\n  if (NUMERIC.has(field)) return field==='actualBalance' && (v===''||v==null) ? null : Number(v)||0;\n  if (field==='archived') return v===true||v==='true';\n  if (field==='active') return !(v===false||v==='false');\n  return String(v==null?'':v);\n}\nfunction readSheet(ss,name) {\n  const sh=ss.getSheetByName(name); if(!sh||sh.getLastRow()<2)return [];\n  const values=sh.getDataRange().getValues(), headers=values[0], tz=ss.getSpreadsheetTimeZone();\n  return values.slice(1).filter(r=>r.some(v=>v!==''&&v!==null)).map(row=>{\n    const o={}; for(const h of SHEETS[name])o[h]=convert(row[headers.indexOf(h)],h,tz); return o;\n  });\n}\nfunction readData(ss) {\n  const data={}; Object.keys(SHEETS).forEach(name=>data[KEYS[name]]=readSheet(ss,name));return data;\n}\nfunction revision(data) {\n  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(data)));\n}\nfunction validate(data,ss) {\n  if (!data || typeof data !== 'object') throw Error('Invalid data');\n  const out={}, tz=ss.getSpreadsheetTimeZone();\n  for(const name of Object.keys(SHEETS)){\n    const key=KEYS[name], rows=data[key];\n    if(!Array.isArray(rows)||rows.length>30000)throw Error('Invalid collection: '+key);\n    const ids=new Set();\n    out[key]=rows.map(row=>{\n      if(!row||typeof row.id!=='string'||!/^[-a-zA-Z0-9_:.]{1,150}$/.test(row.id)||ids.has(row.id))throw Error('Invalid or duplicate id: '+key);\n      ids.add(row.id);const r={};for(const h of SHEETS[name]){\n        if(typeof row[h]==='string'&&row[h].length>40000)throw Error('Field too long');\n        if(NUMERIC.has(h)&&row[h]!=null&&row[h]!==''&&!Number.isFinite(Number(row[h])))throw Error('Invalid amount');\n        r[h]=convert(row[h],h,tz);\n      }return r;\n    });\n  }\n  const acc=new Set(out.accounts.map(a=>a.id));\n  out.accounts.forEach(a=>{if(!a.name||!['bank','cash','investment','liability'].includes(a.type)||!Number.isSafeInteger(a.openingBalance))throw Error('Invalid account');});\n  out.transactions.forEach(t=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(t.date)||!['income','expense','transfer','adjustment'].includes(t.type)||!Number.isSafeInteger(t.amountToman)||(t.type!=='adjustment'&&t.amountToman<=0)||!acc.has(t.accountId)||(t.type==='transfer'&&(!acc.has(t.toAccountId)||t.toAccountId===t.accountId)))throw Error('Invalid transaction');});\n  out.budgets.forEach(b=>{if(!b.category||!/^\\d{4}-\\d{2}$/.test(b.month)||!(b.limit>0))throw Error('Invalid budget');});\n  out.goals.forEach(g=>{if(!g.name||!(g.target>0)||g.saved<0)throw Error('Invalid goal');});\n  out.schedules.forEach(s=>{if(!s.name||!(s.dueAmount>0)||!acc.has(s.accountId)||!['income','expense','transfer'].includes(s.kind)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s.nextDate)||(s.kind==='transfer'&&(!acc.has(s.toAccountId)||s.toAccountId===s.accountId)))throw Error('Invalid schedule');});\n  out.holdings.forEach(h=>{if(!h.name||!(h.quantity>0)||h.unitPrice<0)throw Error('Invalid holding');});\n  out.categories.forEach(c=>{if(!c.name||!['income','expense','transfer'].includes(c.type))throw Error('Invalid category');});\n  const txIds=new Set(out.transactions.map(t=>t.id));\n  out.receipts.forEach(r=>{if(!txIds.has(r.txId)||!r.name||r.mime!=='image/jpeg'||!Number.isSafeInteger(r.size)||r.size<1||r.size>450000||!/^[a-f0-9]{64}$/.test(r.sha256)||!/^[-a-zA-Z0-9_:.]{1,150}$/.test(r.id))throw Error('Invalid receipt');});\n  return out;\n}\nfunction safeCell(v) {\n  // Keep all user-provided strings as literal text, not spreadsheet formulas.\n  return typeof v==='string' && v!=='' ? \"'\"+v : v===null||v===undefined ? '' : v;\n}\nfunction writeSheet(ss,name,rows) {\n  let sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name);\n  const headers=SHEETS[name], matrix=[headers,...rows.map(row=>headers.map(h=>safeCell(row[h])))];\n  if(sh.getMaxRows()<matrix.length)sh.insertRowsAfter(sh.getMaxRows(),matrix.length-sh.getMaxRows());\n  if(sh.getMaxColumns()<headers.length)sh.insertColumnsAfter(sh.getMaxColumns(),headers.length-sh.getMaxColumns());\n  const last=sh.getLastRow();\n  sh.getRange(1,1,matrix.length,headers.length).setValues(matrix);\n  if(last>matrix.length)sh.getRange(matrix.length+1,1,last-matrix.length,headers.length).clearContent();\n}\nfunction writeData(ss,data){Object.keys(SHEETS).forEach(name=>writeSheet(ss,name,data[KEYS[name]]));SpreadsheetApp.flush();}\nfunction backup(ss,data) {\n  // A bounded server-side recovery journal; each snapshot is split into cells below Sheets' limit.\n  let sh=ss.getSheetByName('FinanceBackup');if(!sh){sh=ss.insertSheet('FinanceBackup');sh.appendRow(['revision','timestamp','sequence','jsonChunk']);sh.hideSheet();}\n  const json=JSON.stringify(data), chunks=json.match(/[\\s\\S]{1,40000}/g)||['{}'], rev=revision(data), now=new Date().toISOString();\n  const start=sh.getLastRow()+1;\n  if(sh.getMaxRows()<start+chunks.length-1)sh.insertRowsAfter(sh.getMaxRows(),start+chunks.length-1-sh.getMaxRows());\n  sh.getRange(start,1,chunks.length,4).setValues(chunks.map((v,i)=>[rev,now,i,safeCell(v)]));\n  const all=sh.getRange(2,1,sh.getLastRow()-1,2).getValues();\n  const versions=[...new Set(all.map(r=>r[0]+'|'+r[1]))];\n  if(versions.length>5){const keep=new Set(versions.slice(-5));let count=0;while(count<all.length&&!keep.has(all[count][0]+'|'+all[count][1]))count++;if(count)sh.deleteRows(2,count);}\n}\nfunction receiptFolder(){\n  const p=PropertiesService.getScriptProperties(),id=p.getProperty('FINANCE_RECEIPTS_FOLDER_ID');\n  let folder;\n  if(id)folder=DriveApp.getFolderById(id);\n  else {folder=DriveApp.createFolder('Amirreza-Sara Finance Receipts (Private)');p.setProperty('FINANCE_RECEIPTS_FOLDER_ID',folder.getId());}\n  if(folder.getSharingAccess()!==DriveApp.Access.PRIVATE)throw Error('Receipt folder must be Restricted.');\n  return folder;\n}\nfunction receiptFilename(id,sha){return 'receipt_'+id+'_'+sha+'.jpg';}\nfunction byteHash(bytes){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,bytes).map(v=>(v&255).toString(16).padStart(2,'0')).join('');}\nfunction receiptFile(folder,id,sha){const files=folder.getFilesByName(receiptFilename(id,sha));return files.hasNext()?files.next():null;}\nfunction uploadReceipt(body,actor){\n  const id=String(body.id||''),sha=String(body.sha256||''),raw=String(body.base64||'');\n  if(!/^[-a-zA-Z0-9_:.]{1,150}$/.test(id)||!/^[a-f0-9]{64}$/.test(sha)||raw.length>605000)throw Error('Invalid receipt upload');\n  const bytes=Utilities.base64Decode(raw);\n  if(bytes.length<4||bytes.length>450000||(bytes[0]&255)!==255||(bytes[1]&255)!==216||(bytes[2]&255)!==255||byteHash(bytes)!==sha)throw Error('Invalid receipt image or checksum');\n  const folder=receiptFolder();\n  if(!receiptFile(folder,id,sha))folder.createFile(Utilities.newBlob(bytes,'image/jpeg',receiptFilename(id,sha)));\n  return {ok:true,protocol:PROTOCOL,actor,id,sha256:sha,size:bytes.length};\n}\nfunction fetchReceipt(ss,id,actor){\n  const item=readSheet(ss,'Receipts').find(r=>r.id===id);if(!item)throw Error('Receipt not found');\n  const file=receiptFile(receiptFolder(),item.id,item.sha256);if(!file)throw Error('Receipt file not found');\n  const bytes=file.getBlob().getBytes();\n  if(byteHash(bytes)!==item.sha256||bytes.length!==item.size)throw Error('Receipt checksum mismatch');\n  return {ok:true,protocol:PROTOCOL,actor,base64:Utilities.base64Encode(bytes),mime:'image/jpeg'};\n}\nfunction aiSummary(body,actor){\n  const p=PropertiesService.getScriptProperties(),key=p.getProperty('FINANCE_AI_API_KEY'),model=p.getProperty('FINANCE_AI_MODEL');\n  if(!key||!model)throw Error('Optional AI is not configured.');\n  if(body.consent!==true)throw Error('Explicit consent is required.');\n  const s=body.summary||{}, allowed=['income','expense','net','budgetLimit','budgetSpent','scheduled','goalTarget','goalSaved'];\n  const clean={};for(const k of allowed){const n=Number(s[k]);if(!Number.isFinite(n)||Math.abs(n)>1e15)throw Error('Invalid aggregate');clean[k]=n;}\n  const request={model,store:false,max_output_tokens:500,instructions:'Respond in Persian. Summarize these household budget aggregates in plain language. Identify uncertainties and practical bookkeeping improvements. Do not give investment advice, make guarantees, or infer missing facts. All amounts are Iranian toman.',input:JSON.stringify(clean)};\n  const result=UrlFetchApp.fetch('https://api.openai.com/v1/responses',{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+key},payload:JSON.stringify(request),muteHttpExceptions:true});\n  if(result.getResponseCode()<200||result.getResponseCode()>=300)throw Error('AI service returned '+result.getResponseCode());\n  const json=JSON.parse(result.getContentText()),text=(json.output||[]).flatMap(o=>o.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('\\n');\n  return {ok:true,protocol:PROTOCOL,actor,text:text||'پاسخی دریافت نشد.'};\n}\nfunction doGet(){return response({ok:false,protocol:PROTOCOL,error:'Authenticated POST required.'});}\nfunction doPost(e){\n  let lock;\n  try{\n    const raw=e.postData.contents||'{}';\n    if(raw.length>12000000)return response({ok:false,protocol:PROTOCOL,error:'Request too large'});\n    const body=JSON.parse(raw);\n    if(body.action==='redeemInvite'){\n      const ss=spreadsheet();assertPrivateSheet(ss);\n      lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('Busy, retry later');\n      return response(redeemInvite(body));\n    }\n    const actor=authorizedActor(body.token);\n    if(!actor)return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or individual tokens not configured'});\n    if(!['login','read','commit','receiptUpload','receiptDownload','ai','selfTest','createInvite','revokeDevice'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});\n    const ss=spreadsheet();assertPrivateSheet(ss);\n    if(body.action==='login')return response({ok:true,protocol:PROTOCOL,actor,aiEnabled:!!(PropertiesService.getScriptProperties().getProperty('FINANCE_AI_API_KEY')&&PropertiesService.getScriptProperties().getProperty('FINANCE_AI_MODEL'))});\n    if(body.action==='ai')return response(aiSummary(body,actor));\n    lock=LockService.getScriptLock();if(!lock.tryLock(15000))return response({ok:false,protocol:PROTOCOL,error:'Busy, retry later'});\n    if(body.action==='createInvite')return response(newInvite(actor));\n    if(body.action==='revokeDevice'){\n      const p=PropertiesService.getScriptProperties();\n      if(typeof body.token==='string'&&/^[a-f0-9]{64}$/.test(body.token))p.deleteProperty(deviceKey(body.token));\n      return response({ok:true,protocol:PROTOCOL,actor});\n    }\n    if(body.action==='receiptUpload')return response(uploadReceipt(body,actor));\n    if(body.action==='receiptDownload')return response(fetchReceipt(ss,String(body.id||''),actor));\n    const current=readData(ss),rev=revision(current);\n    if(body.action==='selfTest'){\n      const sh=ss.getSheetByName('_FinanceSyncDiagnostics')||ss.insertSheet('_FinanceSyncDiagnostics');\n      if(sh.getLastRow()===0)sh.appendRow(['timestamp','actor','nonce','result']);\n      const nonce=Utilities.getUuid(), row=sh.getLastRow()+1;\n      sh.getRange(row,1,1,4).setValues([[new Date().toISOString(),actor,nonce,'test']]);\n      SpreadsheetApp.flush();\n      const verified=sh.getRange(row,3).getValue()===nonce;\n      sh.getRange(row,4).setValue(verified?'passed':'failed');\n      SpreadsheetApp.flush();\n      return response({ok:verified,protocol:PROTOCOL,actor,readVerified:true,writeVerified:verified,error:verified?'':'Diagnostic write failed'});\n    }\n    if(body.action==='read')return response({ok:true,protocol:PROTOCOL,actor,revision:rev,syncedAt:new Date().toISOString(),data:current});\n    if(body.baseRevision!==rev)return response({ok:false,protocol:PROTOCOL,actor,conflict:true,error:'Revision changed; read and merge first'});\n    const next=validate(body.data,ss);\n    const oldReceipts=new Map(current.receipts.map(r=>[r.id,r.sha256]));\n    for(const r of next.receipts)if(oldReceipts.get(r.id)!==r.sha256&&!receiptFile(receiptFolder(),r.id,r.sha256))throw Error('Upload receipt image before committing metadata');\n    stampTransactions(current,next,actor);\n    if(revision(next)!==rev){\n      backup(ss,current);\n      try{writeData(ss,next);serverEvent(ss,actor,'commit','Data committed; transactions '+next.transactions.length+', accounts '+next.accounts.length+', receipts '+next.receipts.length);SpreadsheetApp.flush();}\n      catch(err){try{writeData(ss,current);}catch(rollbackError){return response({ok:false,protocol:PROTOCOL,error:'Write/rollback failed; recover FinanceBackup'});}throw err;}\n    }\n    const saved=readData(ss);\n    return response({ok:true,protocol:PROTOCOL,actor,revision:revision(saved),syncedAt:new Date().toISOString(),data:saved});\n  }catch(err){return response({ok:false,protocol:PROTOCOL,error:'Request failed: '+String(err.message||err).slice(0,300)});}\n  finally{if(lock)try{lock.releaseLock();}catch(e){}}\n}\n";
       const Core = FinanceCore;
 
       function toFa(str) { return String(str).replace(/\d/g, d => FA_DIGITS[Number(d)]); }
@@ -1697,6 +1741,10 @@
 
       let storageFailed = false;
       let state = loadState();
+      let autoTimer=null,autoRunning=false,lastSavedSignature=JSON.stringify(Core.snapshot(state));
+      const existingDevice=FinanceSync.device();
+      if(existingDevice){state.settings.activeUser=existingDevice.role;state.settings.onboarded=true;state.settings.syncUrl=existingDevice.url;if(state.settings.autoSync!==false)state.settings.autoSync=true;}
+      FinanceSync.captureInvite();
       let currentView = 'dashboard';
       let currentStmt = 'balance';
       let currentAuditTab = 'reconcile';
@@ -1706,7 +1754,7 @@
       let categoryChart = null;
 
       function migrate(raw) {
-        const defaults = {activeUser:'امیررضا',currency:'IRT',theme:'dark',syncUrl:'',lastSyncedAt:'',autoSync:false,dashPeriod:Core.monthKey(Core.today())};
+        const defaults = {activeUser:'امیررضا',currency:'IRT',theme:'dark',syncUrl:FinanceSync.DEFAULT_URL,lastSyncedAt:'',autoSync:true,onboarded:false,dashPeriod:Core.monthKey(Core.today())};
         raw.settings = Object.assign({}, defaults, raw.settings || {});
         // Existing device data is retained. Legacy secret is removed from persistent storage.
         if (raw.settings.syncToken) {
@@ -1716,7 +1764,7 @@
         Core.KEYS.forEach(k=>{if(!Array.isArray(raw[k]))raw[k]=[];});
         raw.accounts=Core.normalize(raw).accounts;
         raw.transactions=Core.normalize(raw).transactions;
-        raw.schemaVersion=4;
+        raw.schemaVersion=5;
         return raw;
       }
       function loadState() {
@@ -1732,11 +1780,13 @@
           // Do not silently replace a damaged financial database with demo data.
           return migrate({isSampleData:false,accounts:[],transactions:[],auditLog:[],settings:{}});
         }
-        return migrate(buildSampleData());
+        return migrate({isSampleData:false,accounts:[],transactions:[],auditLog:[],settings:{}});
       }
       function saveState() {
         if(storageFailed){showToast('داده ذخیره نشد؛ ابتدا نسخه پشتیبان بگیرید یا بازیابی انجام دهید.','error');return false;}
-        try {localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); return true;}
+        try {localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+          const signature=JSON.stringify(Core.snapshot(state));if(signature!==lastSavedSignature){lastSavedSignature=signature;queueAutoSync();}
+          return true;}
         catch(e){showToast('ذخیره محلی ممکن نشد؛ فضای دستگاه را بررسی و پشتیبان‌گیری کنید.','error');return false;}
       }
 
@@ -1780,8 +1830,13 @@
         document.getElementById('pill-amir').className = 'user-pill' + (u === 'امیررضا' ? ' active-amir' : '');
         document.getElementById('pill-sara').className = 'user-pill' + (u === 'سارا' ? ' active-sara' : '');
         const actor=FinanceSync.currentActor();
-        for(const id of ['pill-amir','pill-sara','settings-user'])document.getElementById(id).disabled=!!actor;
-        document.getElementById('login-status').textContent=actor?'هویت آنلاین تأیید شده: '+actor:'حالت محلی؛ هویت آنلاین تأیید نشده است.';
+        for(const id of ['pill-amir','pill-sara','settings-user'])document.getElementById(id).disabled=!!actor||!!state.settings.onboarded;
+        document.getElementById('login-status').textContent=actor?'هویت آنلاین تأیید شده: '+actor:'نقش دستگاه: '+u+'؛ اتصال '+(FinanceSync.device()?'ذخیره شده':'هنوز برقرار نشده')+'.';
+        const device=FinanceSync.device(),pending=FinanceSync.pendingInvite();
+        document.getElementById('device-link-title').textContent=device?'این دستگاه متعلق به '+device.role+' است':'اتصال خودکار دستگاه';
+        document.getElementById('device-link-status').textContent=device?'اتصال ذخیره شده؛ نیازی به ورود دوباره نیست.':pending?'لینک خصوصی دریافت شده؛ در انتظار اتصال.':'برای اتصال آنلاین، یک بار لینک نصب خصوصی را باز کنید.';
+        document.getElementById('join-input-row').hidden=!!device;
+        document.getElementById('invite-create-btn').disabled=!device&&!FinanceSync.currentActor();
         document.getElementById('settings-user').value = u;
         document.getElementById('settings-currency').value = state.settings.currency;
         document.getElementById('currency-toggle-btn').textContent = 'واحد: ' + (state.settings.currency === 'IRR' ? 'ریال' : 'تومان');
@@ -1790,7 +1845,7 @@
       let syncStatus = 'idle';
       function updateSyncIndicators() {
         const hasUrl=!!state.settings.syncUrl;
-        const labels={idle:hasUrl?'تنظیم شده؛ نیاز به بررسی':'ذخیره‌سازی محلی',busy:'در حال همگام‌سازی…',ok:'همگام‌سازی موفق',error:'خطای همگام‌سازی',conflict:'تداخل تغییرات؛ نیاز به بررسی'};
+        const labels={idle:FinanceSync.device()?'آماده همگام‌سازی':FinanceSync.pendingInvite()?'در انتظار اتصال':'ذخیره‌سازی محلی',busy:'در حال همگام‌سازی…',ok:'همگام‌سازی شد',error:'آفلاین؛ تلاش مجدد خودکار',conflict:'تداخل تغییرات؛ نیاز به بررسی'};
         const status=syncStatus;
         for(const id of ['topbar','sync-panel']){
           const dot=document.getElementById(id+'-sync-dot') || document.getElementById(id+'-dot');
@@ -2204,8 +2259,8 @@
         const pBadge = document.getElementById('nav-pending-badge');
         pBadge.textContent = toFa(pendingCount);
         pBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
-        document.getElementById('sync-url-input').value = state.settings.syncUrl || '';
-        document.getElementById('sync-token-input').value = FinanceSync.token();
+        document.getElementById('sync-url-input').value = state.settings.syncUrl || FinanceSync.DEFAULT_URL;
+        document.getElementById('sync-token-input').value = FinanceSync.device()?'':FinanceSync.token(state.settings.syncUrl);document.getElementById('sync-token-input').placeholder=FinanceSync.device()?'کلید دستگاه ذخیره شده':'رمز مدیریت (اختیاری)';
         document.getElementById('auto-sync').checked=!!state.settings.autoSync;
         document.getElementById('settings-user').value=state.settings.activeUser;
         document.getElementById('settings-currency').value=state.settings.currency;
@@ -2284,7 +2339,7 @@
           document.getElementById('tx-desc').value = '';
           if (available.length > 1) document.getElementById('tx-to-account').selectedIndex = 1;
         }
-        document.getElementById('tx-user').disabled=!!FinanceSync.currentActor();
+        document.getElementById('tx-user').disabled=!!FinanceSync.currentActor()||!!state.settings.onboarded;
         updateTxAmountPreview(); updateTxDateHint();
         openModal('tx-modal');
       }
@@ -2323,7 +2378,7 @@
 
       async function exportJson() {
         const snap=Core.snapshot(state);let receiptFiles={};try{receiptFiles=await FinanceReceipts.exportFiles(snap.receipts);}catch(e){showToast('دریافت فایل رسیدها ناموفق بود؛ پشتیبان شامل اطلاعات تراکنش است.','error');}
-        downloadFile(`amirreza-sara-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({...snap,receiptFiles,schemaVersion:4,isSampleData:state.isSampleData,settings:{activeUser:state.settings.activeUser,currency:state.settings.currency,theme:state.settings.theme}}, null, 2), 'application/json;charset=utf-8');
+        downloadFile(`amirreza-sara-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({...snap,receiptFiles,schemaVersion:5,isSampleData:state.isSampleData,settings:{activeUser:state.settings.activeUser,currency:state.settings.currency,theme:state.settings.theme}}, null, 2), 'application/json;charset=utf-8');
         showToast('پشتیبان JSON دانلود شد؛ '+toFa(Object.keys(receiptFiles).length)+' از '+toFa(snap.receipts.length)+' تصویر رسید در فایل گنجانده شد.', 'success');
       }
 
@@ -2348,11 +2403,83 @@
         const token=document.getElementById('sync-token-input').value.trim();
         if(url&&!FinanceSync.validURL(url)){showToast('فقط نشانی معتبر Google Apps Script با /exec پذیرفته می‌شود.','error');return false;}
         if(state.settings.syncUrl!==url){delete state.syncMeta;state.settings.lastSyncedAt='';}
-        state.settings.syncUrl=url;FinanceSync.setToken(token);updateUserPills();
+        const d=FinanceSync.device();if(d&&url!==d.url){showToast('برای تغییر سرور ابتدا اتصال دستگاه را قطع کنید.','error');return false;}
+        if(d&&token&&token!==d.token){showToast('برای جایگزینی کلید ابتدا اتصال دستگاه را قطع کنید.','error');return false;}
+        state.settings.syncUrl=url||FinanceSync.DEFAULT_URL;if(!d)FinanceSync.setToken(token);updateUserPills();
         state.settings.autoSync=document.getElementById('auto-sync').checked;
-        syncStatus='idle';saveState();updateSyncIndicators();return true;
+        syncStatus='idle';saveState();updateSyncIndicators();if(state.settings.autoSync)queueAutoSync();return true;
       }
 
+      function queueAutoSync(delay=1800){
+        if(!state.settings.onboarded||!state.settings.autoSync||storageFailed)return;
+        if(autoTimer)clearTimeout(autoTimer);autoTimer=setTimeout(()=>autoConnect(),delay);
+      }
+      async function autoConnect(){
+        if(autoRunning||syncClient.isBusy()||!state.settings.onboarded||!state.settings.autoSync||storageFailed||!navigator.onLine||document.hidden)return;
+        autoRunning=true;
+        try{
+          const pending=FinanceSync.pendingInvite(),device=FinanceSync.device();
+          if(pending&&!device&&pending.role===state.settings.activeUser){
+            state.settings.syncUrl=pending.url;syncStatus='busy';updateSyncIndicators();
+            await syncClient.pair(state.settings.activeUser);state.settings.autoSync=true;saveState();renderAll();
+          }
+          // Migrate a previously authorized session without forcing a new login on daily use.
+          if(!FinanceSync.device()&&FinanceSync.token(state.settings.syncUrl)){
+            const auth=await syncClient.call('login');
+            FinanceSync.rememberDevice(state.settings.syncUrl,FinanceSync.token(state.settings.syncUrl),auth.actor);
+          }
+          if(FinanceSync.device()&&(!state.isSampleData||state.settings.replaceSampleOnConnect)){
+            await syncClient.sync(false,true);
+          }
+        }catch(e){
+          syncStatus='error';updateSyncIndicators();
+          document.getElementById('device-link-status').textContent='اتصال در انتظار است: '+e.message;
+        }finally{autoRunning=false;}
+      }
+      function showRole(){
+        const p=FinanceSync.pendingInvite(),roleCover=document.getElementById('role-cover');
+        document.getElementById('role-join-hint').textContent=p?'لینک خصوصی آماده است؛ نقش خودت را انتخاب کن تا خودکار متصل شوی.':'نقش را انتخاب کن. برای اتصال به شیت، لینک نصب خصوصی هر نفر فقط یک بار لازم است.';
+        document.getElementById('role-status').textContent='';
+        document.getElementById('role-paste').open=false;
+        roleCover.hidden=false;document.getElementById('app-shell').inert=true;
+        roleCover.querySelector('[data-role]')?.focus({preventScroll:true});
+      }
+      function hideRole(){document.getElementById('role-cover').hidden=true;document.getElementById('app-shell').inert=false;}
+      function chooseRole(role){
+        const p=FinanceSync.pendingInvite(),d=FinanceSync.device(),status=document.getElementById('role-status');
+        if(d&&role!==d.role){status.textContent='این دستگاه به نقش دیگری متصل است؛ ابتدا اتصال را قطع کنید.';return;}
+        if(p&&!d&&p.role!==role){status.textContent='این لینک برای '+p.role+' است. نقش درست را انتخاب کنید.';return;}
+        state.settings.activeUser=role;state.settings.onboarded=true;
+        state.settings.syncUrl=d?.url||p?.url||state.settings.syncUrl||FinanceSync.DEFAULT_URL;
+        state.settings.autoSync=true;
+        if(state.isSampleData&&(p||d||FinanceSync.token(state.settings.syncUrl))){
+          try{localStorage.setItem('finance-pre-link-sample-backup',JSON.stringify(Core.snapshot(state)));state.settings.replaceSampleOnConnect=true;}catch(e){}
+        }
+        saveState();hideRole();renderAll();queueAutoSync(20);
+      }
+      async function useJoinLink(input){
+        const d=FinanceSync.device();if(d){showToast('این دستگاه قبلاً متصل شده است.','error');return;}
+        try{const p=FinanceSync.acceptInvite(input);
+          if(state.settings.onboarded&&p.role===state.settings.activeUser){chooseRole(p.role);showToast('لینک دریافت شد؛ اتصال خودکار آغاز می‌شود.','success');}
+          else showRole();
+        }catch(e){showToast(e.message,'error');document.getElementById('role-status').textContent=e.message;}
+      }
+      function launchApp(){
+        const cover=document.getElementById('launch-cover'),fill=document.getElementById('launch-fill'),percent=document.getElementById('launch-percent'),tip=document.getElementById('launch-tip-text'),track=cover.querySelector('[role=progressbar]'),dots=[...cover.querySelectorAll('.launch-dots span')];
+        const tips=['هر هزینه را همان روز ثبت کنید؛ حتی خریدهای کوچک.','قبل از خریدهای بزرگ، با هم درباره اولویت و بودجه صحبت کنید.','انتقال بین حساب‌های خودتان درآمد یا هزینه جدید نیست.','رسید پرداخت را نگه دارید تا بررسی حساب‌ها آسان‌تر شود.','هر هفته چند دقیقه برای بررسی مخارج مشترک وقت بگذارید.','برای هزینه‌های غیرمنتظره، صندوق اضطراری مشترک داشته باشید.','بودجه ماهانه را اول ماه با هم مشخص کنید.','مانده دفتری حساب را مرتب با موجودی واقعی مقایسه کنید.','هزینه‌های شخصی و مشترک را شفاف و بدون قضاوت ثبت کنید.'];
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=reduced?250:(matchMedia('(max-width: 820px)').matches?5100:3300),start=performance.now();
+        let tipIndex=Math.floor(Math.random()*tips.length),last=-1;
+        document.getElementById('app-shell').inert=true;
+        const step=now=>{const elapsed=now-start,progress=Math.min(1,elapsed/duration),stepIndex=Math.min(2,Math.floor(progress*3));
+          const value=Math.round((1-Math.pow(1-progress,1.3))*100);fill.style.transform='scaleX('+value/100+')';percent.textContent=toFa(value)+'٪';track.setAttribute('aria-valuenow',String(value));
+          if(stepIndex!==last){last=stepIndex;tip.textContent=tips[(tipIndex+stepIndex)%tips.length];tip.classList.remove('slide');void tip.offsetWidth;tip.classList.add('slide');dots.forEach((d,i)=>d.classList.toggle('active',i===stepIndex));}
+          if(progress<1){requestAnimationFrame(step);return;}
+          cover.classList.add('done');setTimeout(()=>{cover.hidden=true;const p=FinanceSync.pendingInvite(),d=FinanceSync.device();
+            if(!state.settings.onboarded||(!d&&p&&p.role!==state.settings.activeUser))showRole();
+            else{hideRole();queueAutoSync(20);}
+          },reduced?0:410);
+        };requestAnimationFrame(step);
+      }
       function clearAllData() {
         askConfirm(state.isSampleData?'پاک کردن داده‌های نمونه':'پاک کردن همه داده‌ها', 'تمام داده‌های محلی پاک می‌شوند. همگام‌سازی خودکار متوقف می‌شود؛ ابتدا یک نسخه پشتیبان دانلود کنید.', () => {
           Core.KEYS.forEach(k=>state[k]=[]); delete state.syncMeta; state.settings.autoSync=false;
@@ -2391,7 +2518,7 @@
         document.getElementById('dash-go-audit-btn').addEventListener('click', () => switchView('audit'));
         document.querySelectorAll('[data-set-user]').forEach(btn => {
           btn.addEventListener('click', () => {
-            if(FinanceSync.currentActor())return;state.settings.activeUser = btn.dataset.setUser; saveState(); updateUserPills();
+            if(FinanceSync.currentActor()||state.settings.onboarded)return;state.settings.activeUser = btn.dataset.setUser; saveState(); updateUserPills();
             showToast(`کاربر فعال به «${state.settings.activeUser}» تغییر کرد.`, 'success');
           });
         });
@@ -2577,7 +2704,7 @@
           document.getElementById(id).addEventListener('change', renderAudit);
         });
 
-        document.getElementById('settings-user').addEventListener('change', e => { if(FinanceSync.currentActor())return;state.settings.activeUser = e.target.value; saveState(); updateUserPills(); });
+        document.getElementById('settings-user').addEventListener('change', e => { if(FinanceSync.currentActor()||state.settings.onboarded)return;state.settings.activeUser = e.target.value; saveState(); updateUserPills(); });
         document.getElementById('settings-currency').addEventListener('change', e => { state.settings.currency = e.target.value; saveState(); renderAll(); });
         document.getElementById('clear-sample-btn').addEventListener('click', clearAllData);
         document.getElementById('clear-sample-banner-btn').addEventListener('click', clearAllData);
@@ -2621,9 +2748,15 @@
           }catch(err){showToast('فایل CSV وارد نشد: '+err.message,'error');}
         });
 
-        document.getElementById('save-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())showToast('تنظیمات ذخیره شد؛ ابتدا تست اتصال را انجام دهید.','success');});
-        document.getElementById('login-btn').addEventListener('click',()=>{if(saveSyncSettings())syncClient.login();});
-        document.getElementById('logout-btn').addEventListener('click',()=>{state.settings.autoSync=false;syncClient.logout();saveState();});
+        document.querySelectorAll('[data-role]').forEach(btn=>btn.addEventListener('click',()=>chooseRole(btn.dataset.role)));
+        document.getElementById('role-apply-link').addEventListener('click',async()=>{const el=document.getElementById('role-link');const value=el.value.trim();el.value='';await useJoinLink(value);});
+        document.getElementById('join-link-btn').addEventListener('click',async()=>{const el=document.getElementById('join-link-input'),value=el.value.trim();el.value='';await useJoinLink(value);});
+        document.getElementById('invite-create-btn').addEventListener('click',async()=>{try{const result=await syncClient.call('createInvite');const link=FinanceSync.inviteLink(result.invite,result.actor,state.settings.syncUrl);document.getElementById('invite-generated-link').value=link;document.getElementById('invite-generated').hidden=false;showToast('لینک خصوصی یک‌بارمصرف برای '+result.actor+' آماده است.','success');}catch(e){showToast('ساخت لینک ممکن نشد: '+e.message,'error');}});
+        document.getElementById('invite-copy-btn').addEventListener('click',()=>{const link=document.getElementById('invite-generated-link').value;if(link)copyText(link,'لینک خصوصی کپی شد.');});
+        document.getElementById('change-role-btn').addEventListener('click',()=>askConfirm('تغییر نقش دستگاه','اتصال آنلاین این دستگاه قطع می‌شود؛ اطلاعات محلی حذف نمی‌شود. برای نقش دیگر، لینک خصوصی همان نقش را باز کنید.',async()=>{state.settings.autoSync=false;try{if(FinanceSync.device())await syncClient.call('revokeDevice');}catch(e){}syncClient.logout();state.settings.onboarded=false;state.settings.replaceSampleOnConnect=false;saveState();renderAll();showRole();}));
+        document.getElementById('save-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())showToast('تنظیمات ذخیره شد.','success');});
+        document.getElementById('login-btn').addEventListener('click',async()=>{if(!saveSyncSettings())return;state.settings.autoSync=true;await autoConnect();});
+        document.getElementById('logout-btn').addEventListener('click',()=>askConfirm('قطع اتصال دستگاه','همگام‌سازی متوقف می‌شود و برای اتصال مجدد لینک خصوصی تازه لازم است. اطلاعات محلی باقی می‌مانند.',async()=>{state.settings.autoSync=false;try{if(FinanceSync.device())await syncClient.call('revokeDevice');}catch(e){}syncClient.logout();saveState();renderAll();}));
         document.getElementById('test-sync-btn').addEventListener('click',async()=>{if(!saveSyncSettings())return;const el=document.getElementById('diagnostic-status');el.textContent='در حال آزمایش اتصال بدون تغییر تراکنش‌ها…';try{const r=await syncClient.call('selfTest');if(!r.readVerified||!r.writeVerified)throw Error('تست ناقص');el.textContent='خواندن و نوشتن روی تب تشخیصی موفق بود؛ هویت: '+r.actor;showToast('تست اتصال موفق بود.','success');}catch(e){el.textContent='تست ناموفق: '+e.message;showToast(el.textContent,'error');}});
         document.getElementById('push-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())syncPush();});
         document.getElementById('pull-sync-btn').addEventListener('click',()=>{if(saveSyncSettings())syncPull();});
@@ -2641,8 +2774,11 @@
         Planning.bind({getState:()=>state,Core,formatMoney,escapeHtml,toFa,formatJalali,formatJalaliMonth,save:()=>saveState(),render:()=>renderAll(),toast:showToast,audit:addAudit,confirm:askConfirm,uid});
         FinanceReceipts.bind({getState:()=>state,escapeHtml,toFa,formatJalali,uid,openModal,audit:addAudit,toast:showToast,confirm:askConfirm,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});
         FinanceAdvanced.bind({getState:()=>state,escapeHtml,toFa,formatMoney,formatJalali,formatJalaliMonth,toast:showToast,confirm:askConfirm,audit:addAudit,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});
-        window.addEventListener('online',()=>{if(state.settings.autoSync&&state.syncMeta&&!state.isSampleData)syncClient.sync(false,true);});
-        setInterval(()=>{if(state.settings.autoSync&&state.syncMeta&&!state.isSampleData&&!document.hidden&&navigator.onLine)syncClient.sync(false,true);},60000);
+        window.addEventListener('online',()=>queueAutoSync(20));
+        window.addEventListener('focus',()=>queueAutoSync(250));
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueAutoSync(100);});
+        window.addEventListener('hashchange',()=>{const p=FinanceSync.captureInvite();if(p&&!FinanceSync.device()){if(state.settings.onboarded&&p.role===state.settings.activeUser)chooseRole(p.role);else showRole();}});
+        setInterval(()=>autoConnect(),35000);
         document.getElementById('copy-codegs-btn').addEventListener('click', () => copyText(APPS_SCRIPT_CODE, 'کد Code.gs کپی شد.'));
       }
 
@@ -2680,7 +2816,7 @@
       let installPrompt;
       window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('install-app-btn').hidden=false;});
       document.getElementById('install-app-btn').addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;document.getElementById('install-app-btn').hidden=true;}});
-      initPwa();initEvents();renderAll();
+      initPwa();initEvents();renderAll();launchApp();
       if(storageFailed)showToast('خواندن داده‌های محلی ناموفق بود؛ داده قبلی بازنویسی نمی‌شود.','error');
       else saveState();
 
