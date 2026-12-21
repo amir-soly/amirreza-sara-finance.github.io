@@ -18,3 +18,15 @@ assert.equal(C.csvCell('=HYPERLINK("evil")'),'"\'=HYPERLINK(""evil"")"');
 assert.throws(()=>C.validate({accounts:[a],transactions:[{...tx[0],toAccountId:'missing'}]}));
 assert.throws(()=>C.validate({accounts:[a,a],transactions:[]}));
 console.log('Core tests passed');
+
+const sampleAndReal = C.snapshot({
+  accounts: [{id:'acc_mellat'},{id:'acc_blu'},{id:'real-account'}],
+  transactions: [{id:'tx_1',accountId:'acc_blu'},{id:'real-expense',accountId:'acc_mellat'}],
+  auditLog: [{id:'log_1'},{id:'actual-log'}]
+});
+const clean = C.withoutSampleData(sampleAndReal);
+assert.deepEqual(clean.accounts.map(row=>row.id), ['acc_mellat','real-account']);
+assert.deepEqual(clean.transactions.map(row=>row.id), ['real-expense']);
+assert.deepEqual(clean.auditLog.map(row=>row.id), ['actual-log']);
+const afterMerge = C.merge(C.snapshot({}), clean, C.withoutSampleData(sampleAndReal, [clean]));
+assert.deepEqual(afterMerge.data, clean, 'legacy rows do not return on a fresh pull');

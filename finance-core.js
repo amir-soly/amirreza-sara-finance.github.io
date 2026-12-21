@@ -93,6 +93,21 @@
   function snapshot(state) {const out={};for(const k of KEYS)out[k]=Array.isArray(state[k])?JSON.parse(JSON.stringify(state[k])):[];return out;}
   function canonical(x){if(Array.isArray(x))return x.map(canonical);if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>[k,canonical(x[k])]));return x;}
   function eq(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));}
+  // Reserved IDs from the original sample generator. Real entries use generated IDs.
+  function withoutSampleData(data, related = []) {
+    const snapshots = [data, ...related];
+    const receiptTransactions = new Set(snapshots.flatMap(s => s.receipts.map(r => r.txId)));
+    const realTransaction = t => !/^tx_(?:[1-9]|1[0-9]|20)$/.test(t.id) || receiptTransactions.has(t.id);
+    const usedAccounts = new Set(snapshots.flatMap(s =>
+      [...s.transactions.filter(realTransaction), ...s.schedules].flatMap(row => [row.accountId, row.toAccountId])));
+    const sampleAccounts = new Set(['acc_mellat', 'acc_saman', 'acc_blu', 'acc_gold', 'acc_loan']);
+    return {
+      ...data,
+      accounts: data.accounts.filter(a => !sampleAccounts.has(a.id) || usedAccounts.has(a.id)),
+      transactions: data.transactions.filter(realTransaction),
+      auditLog: data.auditLog.filter(r => !/^log_[1-4]$/.test(r.id))
+    };
+  }
   function normalize(data) {
     const s=snapshot(data);
     for(const k of KEYS) s[k]=s[k].map(r=>{
@@ -181,5 +196,5 @@
     }else return '';
     return d.toISOString().slice(0,10);
   }
-  return {KEYS,num,finite,today,validDate,jalaliParts,monthKey,monthLabel,monthEnds,fromJalali,previousMonth,balance,netWorth,totals,snapshot,normalize,validate,merge,eq,parseCSV,csvCell,advance};
+  return {KEYS,num,finite,today,validDate,jalaliParts,monthKey,monthLabel,monthEnds,fromJalali,previousMonth,balance,netWorth,totals,snapshot,withoutSampleData,normalize,validate,merge,eq,parseCSV,csvCell,advance};
 });

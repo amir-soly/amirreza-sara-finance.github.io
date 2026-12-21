@@ -1250,7 +1250,7 @@
               <div class="form-group">
                 <label class="form-label">مدیریت داده‌های نمونه</label>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
-                  <button class="btn btn-danger btn-sm" id="clear-sample-btn">پاک کردن داده‌های نمونه / شروع از صفر</button>
+                  <button class="btn btn-danger btn-sm" id="clear-sample-btn">پاک کردن داده‌های نمونه</button>
                   <button class="btn btn-sm" id="load-sample-btn">بارگذاری مجدد داده‌های نمونه</button>
                 </div>
               </div>
@@ -2304,11 +2304,15 @@
         };requestAnimationFrame(step);
       }
       function clearAllData() {
-        askConfirm(state.isSampleData?'پاک کردن داده‌های نمونه':'پاک کردن همه داده‌ها', 'تمام داده‌های محلی پاک می‌شوند. همگام‌سازی خودکار متوقف می‌شود؛ ابتدا یک نسخه پشتیبان دانلود کنید.', () => {
-          Core.KEYS.forEach(k=>state[k]=[]); delete state.syncMeta; state.settings.autoSync=false;
-          state.auditLog = [{ id: uid('log'), timestamp: new Date().toISOString(), user: state.settings.activeUser, action: 'system', details: 'پاکسازی کامل داده‌های نمونه و شروع استفاده واقعی' }];
-          state.isSampleData = false; saveState(); renderAll();
-          showToast('داده‌های نمونه پاک شدند. حالا حساب‌ها و تراکنش‌های واقعی خود را ثبت کنید.', 'success');
+        askConfirm('پاک کردن داده‌های نمونه', 'حساب‌ها و ثبت‌های نمونه پاک می‌شوند. ثبت‌های واقعی و حساب‌هایی که به آن‌ها وابسته‌اند حفظ می‌شوند.', () => {
+          const cleaned = Core.withoutSampleData(Core.snapshot(state));
+          state = {...state, ...cleaned, isSampleData:false};
+          state.settings.replaceSampleOnConnect=false;
+          if(saveState()){
+            renderAll();
+            queueAutoSync(20);
+            showToast('داده‌های نمونه پاک شدند.', 'success');
+          }
         });
       }
 

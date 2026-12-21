@@ -88,16 +88,17 @@ function create(opts){
       if(opts.getState()!==s||s.settings.syncUrl!==url||token(url)!==secret){notice('error','تنظیمات تغییر کرده‌اند. دوباره تلاش کنید.');return;}
       const local=C.validate(C.snapshot(s)), empty=C.KEYS.every(k=>data[k].length===0);
       if(s.isSampleData){
-        if(automatic&&s.settings.replaceSampleOnConnect===true){s.settings.replaceSampleOnConnect=false;install(s,data,remote.revision,remote.syncedAt);notice('ok','اطلاعات مشترک دریافت شد.');return;}
+        if(automatic&&s.settings.replaceSampleOnConnect===true){s.settings.replaceSampleOnConnect=false;install(s,C.withoutSampleData(data),remote.revision,remote.syncedAt);notice('ok','اطلاعات مشترک دریافت شد.');return;}
         if(empty){notice('error','برای شروع همگام‌سازی، ابتدا داده‌های نمونه را پاک کنید و اطلاعات واقعی وارد کنید.');return;}
         if(automatic){notice('error','داده‌های نمونه هنوز فعال هستند. برای دریافت اطلاعات واقعی یک بار همگام‌سازی دستی را انتخاب کنید.');return;}
         opts.status('idle');
         opts.confirm('دریافت داده مشترک','داده‌های نمونه محلی با اطلاعات مشترک جایگزین می‌شوند؛ هیچ داده‌ای به سرور ارسال نخواهد شد.',()=>{
-          if(opts.getState()===s&&s.settings.syncUrl===url&&token(url)===secret){install(s,data,remote.revision,remote.syncedAt);notice('ok','اطلاعات مشترک دریافت شد.');}
+          if(opts.getState()===s&&s.settings.syncUrl===url&&token(url)===secret){install(s,C.withoutSampleData(data),remote.revision,remote.syncedAt);notice('ok','اطلاعات مشترک دریافت شد.');}
         });return;
       }
       const base=s.syncMeta?.base||C.snapshot({}), normalizedBase=C.normalize(base);
-      const merged=C.merge(normalizedBase,local,data);
+      const clean = snapshot => C.withoutSampleData(snapshot, [local, data, normalizedBase]);
+      const merged=C.merge(clean(normalizedBase),clean(local),clean(data));
       if(merged.conflicts.length){
         const count=merged.conflicts.length;
         const el=document.getElementById('sync-conflicts');
@@ -121,7 +122,7 @@ function create(opts){
           const saved=C.eq(next,data)?remote:await api(url,secret,'commit',{baseRevision:remote.revision,data:next});
           const confirmed=C.validate(saved.data);
           if(opts.getState()!==s||s.settings.syncUrl!==url||token(url)!==secret){notice('error','داده روی سرور ذخیره شد؛ تنظیمات دستگاه تغییر کرده است. دوباره دریافت کنید.');return;}
-          const current=C.validate(C.snapshot(s)), late=C.merge(local,current,confirmed);
+          const current=C.validate(C.snapshot(s)), late=C.merge(clean(local),clean(current),confirmed);
           if(late.conflicts.length){s.syncMeta={revision:saved.revision,base:C.snapshot(confirmed)};opts.save();notice('conflict','سرور ذخیره شد اما تغییر جدید دستگاه نیاز به بررسی دارد.');return;}
           install(s,late.data,saved.revision,saved.syncedAt);
           // Base is the acknowledged server snapshot, not unsent edits during network I/O.
