@@ -924,17 +924,7 @@
         <button class="role-option" data-role="سارا"><span class="role-avatar">س</span><strong>سارا هستم</strong><small>ثبت با نقش سارا</small></button>
       </div>
       <div id="role-join-hint" class="role-join-hint"></div><div id="role-status" class="role-status" role="status"></div>
-      <form class="assistant-connection" id="assistant-connect-form" hidden>
-        <label for="assistant-code">کد اتصال</label>
-        <input class="input" type="password" id="assistant-code" required maxlength="80" autocomplete="off" dir="ltr">
-        <details><summary>انتخاب سرور دیگر</summary>
-          <label for="assistant-server">نشانی Google Apps Script</label>
-          <input class="input" type="url" id="assistant-server" autocomplete="off" dir="ltr">
-        </details>
-        <button class="btn btn-primary" type="submit">اتصال و ورود</button>
-        <button class="btn" type="button" id="assistant-local">ادامه روی همین گوشی</button>
-      </form>
-      <details id="role-paste" class="role-paste"><summary>اتصال با لینک قبلی</summary><label for="role-link">لینک نصب خصوصی را اینجا وارد کن</label><input type="password" id="role-link" autocomplete="off" placeholder="https://…"><button class="btn btn-primary" id="role-apply-link">ادامه با لینک خصوصی</button></details>
+
     </div>
   </div>
   <div class="app-shell" id="app-shell">
@@ -1298,7 +1288,6 @@
             <p id="sync-conflicts" class="form-hint" role="status"></p>
             <p class="form-hint">ثبت‌ها ابتدا روی همین دستگاه ذخیره می‌شوند و با دسترسی به اینترنت خودکار به حساب مشترک منتقل می‌شوند.</p>
             <details class="sync-details"><summary>مدیریت دستگاه‌ها</summary>
-              <button class="btn btn-sm" id="assistant-connect-btn">اتصال با کد</button>
               <div class="sync-device-actions"><button class="btn btn-sm" id="test-sync-btn">بررسی اتصال</button><button class="btn btn-sm" id="change-role-btn">تغییر نقش</button></div>
               <p id="login-status" class="form-hint" role="status"></p><p id="diagnostic-status" class="form-hint" role="status"></p>
             </details>
@@ -1699,7 +1688,7 @@
         const device=FinanceSync.device(),pending=FinanceSync.pendingInvite();
         document.getElementById('device-link-title').textContent=device?'این دستگاه متعلق به '+device.role+' است':'اتصال خودکار دستگاه';
         document.getElementById('device-link-status').textContent=device?'اتصال دستگاه آماده است.':pending?'در حال فعال‌سازی دستگاه…':'این دستگاه هنوز به حساب مشترک متصل نشده است.';
-        document.getElementById('assistant-connect-btn').hidden=!!device;
+        document.getElementById('change-role-btn').hidden=!!device||!!actor;
         document.getElementById('test-sync-btn').hidden=!device;
         document.getElementById('settings-user').value = u;
         document.getElementById('settings-currency').value = state.settings.currency;
@@ -2233,7 +2222,7 @@
             FinanceSync.rememberDevice(state.settings.syncUrl,FinanceSync.token(state.settings.syncUrl),auth.actor);
           }
           if(!FinanceSync.device()){
-            if(manual||pending)report(pending?'لینک دعوت با نقش دستگاه مطابقت ندارد. لینک همان نقش را باز کنید.':'برای همگام‌سازی، از بخش «بیشتر» اتصال با کد را انجام دهید.');
+            if(manual||pending)report(pending?'لینک دعوت با نقش دستگاه مطابقت ندارد. لینک همان نقش را باز کنید.':'این دستگاه فقط به‌صورت محلی کار می‌کند.');
             return;
           }
           if(manual||!state.isSampleData||state.settings.replaceSampleOnConnect){
@@ -2247,45 +2236,25 @@
           report(reason);
         }finally{autoRunning=false;}
       }
-      let connectRole='', connectionAttempt=null;
       function showRole(){
-        connectRole='';
-        document.getElementById('assistant-connect-form').hidden=true;
         const p=FinanceSync.pendingInvite(),roleCover=document.getElementById('role-cover');
         document.getElementById('role-join-hint').textContent=p?'نقش خودت را انتخاب کن؛ اتصال خودکار انجام می‌شود.':'امیررضا یا سارا را انتخاب کن.';
         document.getElementById('role-status').textContent='';
-        document.getElementById('role-paste').open=false;
         roleCover.hidden=false;document.getElementById('app-shell').inert=true;
         roleCover.querySelector('[data-role]')?.focus({preventScroll:true});
       }
       function hideRole(){document.getElementById('role-cover').hidden=true;document.getElementById('app-shell').inert=false;}
-      function chooseRole(role, localOnly=false){
+      function chooseRole(role){
         const p=FinanceSync.pendingInvite(),d=FinanceSync.device(),status=document.getElementById('role-status');
         if(d&&role!==d.role){status.textContent='این دستگاه به نقش دیگری متصل است؛ ابتدا اتصال را قطع کنید.';return;}
         if(p&&!d&&p.role!==role){status.textContent='این لینک برای '+p.role+' است. نقش درست را انتخاب کنید.';return;}
-        if(!d&&!p&&!localOnly){
-          connectRole=role;
-          const form=document.getElementById('assistant-connect-form');
-          form.hidden=false;
-          document.getElementById('assistant-server').value=state.settings.syncUrl||FinanceSync.DEFAULT_URL;
-          document.getElementById('role-status').textContent='ورود به نام '+role;
-          document.getElementById('assistant-code').focus();
-          return;
-        }
         state.settings.activeUser=role;state.settings.onboarded=true;
         state.settings.syncUrl=d?.url||p?.url||state.settings.syncUrl||FinanceSync.DEFAULT_URL;
-        state.settings.autoSync=true;
+        state.settings.autoSync=!!(d||p||FinanceSync.token(state.settings.syncUrl));
         if(state.isSampleData&&(p||d||FinanceSync.token(state.settings.syncUrl))){
           try{localStorage.setItem('finance-pre-link-sample-backup',JSON.stringify(Core.snapshot(state)));state.settings.replaceSampleOnConnect=true;}catch(e){}
         }
         saveState();hideRole();renderAll();queueAutoSync(20);
-      }
-      async function useJoinLink(input){
-        const d=FinanceSync.device();if(d){showToast('این دستگاه قبلاً متصل شده است.','error');return;}
-        try{const p=FinanceSync.acceptInvite(input);
-          if(state.settings.onboarded&&p.role===state.settings.activeUser){chooseRole(p.role);showToast('لینک دریافت شد؛ اتصال خودکار آغاز می‌شود.','success');}
-          else showRole();
-        }catch(e){showToast(e.message,'error');document.getElementById('role-status').textContent=e.message;}
       }
       function launchApp(){
         const cover=document.getElementById('launch-cover'),fill=document.getElementById('launch-fill'),percent=document.getElementById('launch-percent'),tip=document.getElementById('launch-tip-text'),track=cover.querySelector('[role=progressbar]'),dots=[...cover.querySelectorAll('.launch-dots span')];
@@ -2561,35 +2530,9 @@
         });
 
         document.querySelectorAll('[data-role]').forEach(btn=>btn.addEventListener('click',()=>chooseRole(btn.dataset.role)));
-        document.getElementById('assistant-connect-btn').addEventListener('click',showRole);
-        document.getElementById('assistant-local').addEventListener('click',()=>chooseRole(connectRole,true));
-        document.getElementById('assistant-connect-form').addEventListener('submit',async e=>{
-          e.preventDefault();
-          if(!connectRole)return;
-          const form=e.currentTarget, role=connectRole, status=document.getElementById('role-status');
-          const input=document.getElementById('assistant-code');
-          const url=document.getElementById('assistant-server').value.trim()||FinanceSync.DEFAULT_URL;
-          if(url!==state.settings.syncUrl&&state.syncMeta?.base){
-            status.textContent='این دستگاه سابقه همگام‌سازی دارد. برای انتخاب سرور دیگر، از دستگاه یا مرورگر دیگری استفاده کنید.';
-            return;
-          }
-          const code=input.value.trim().replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)-(d<='٩'?0x660:0x6f0)));
-          if(!connectionAttempt||connectionAttempt.role!==role||connectionAttempt.url!==url){
-            connectionAttempt={role,url,token:FinanceSync.randomSecret()};
-          }
-          const controls=[...form.querySelectorAll('button,input'),...document.querySelectorAll('[data-role]'),document.getElementById('role-apply-link')];
-          controls.forEach(control=>control.disabled=true);
-          input.value='';
-          status.textContent='در حال اتصال…';
-          try{
-            await syncClient.connect(role,url,code,connectionAttempt.token);
-            connectionAttempt=null;
-            chooseRole(role);
-          }catch(error){status.textContent=error.message;}
-          finally{controls.forEach(control=>control.disabled=false);}
+        document.getElementById('change-role-btn').addEventListener('click',()=>{
+          if(!FinanceSync.device()&&!FinanceSync.currentActor())showRole();
         });
-        document.getElementById('role-apply-link').addEventListener('click',async()=>{const el=document.getElementById('role-link');const value=el.value.trim();el.value='';await useJoinLink(value);});
-        document.getElementById('change-role-btn').addEventListener('click',()=>askConfirm('تغییر نقش دستگاه','اتصال آنلاین این دستگاه قطع می‌شود؛ اطلاعات محلی حذف نمی‌شود. برای اتصال دوباره، نقش و کد را وارد کنید.',async()=>{state.settings.autoSync=false;try{if(FinanceSync.device())await syncClient.call('revokeDevice');}catch(e){}syncClient.logout();state.settings.onboarded=false;state.settings.replaceSampleOnConnect=false;saveState();renderAll();showRole();}));
         document.getElementById('test-sync-btn').addEventListener('click',async()=>{const el=document.getElementById('diagnostic-status');if(!FinanceSync.device()){el.textContent='ابتدا دستگاه را فعال کنید.';return;}el.textContent='در حال آزمایش اتصال بدون تغییر تراکنش‌ها…';try{const r=await syncClient.call('selfTest');if(!r.readVerified||!r.writeVerified)throw Error('تست ناقص');el.textContent='خواندن و نوشتن روی تب تشخیصی موفق بود؛ هویت: '+r.actor;showToast('تست اتصال موفق بود.','success');}catch(e){el.textContent='تست ناموفق: '+e.message;showToast(el.textContent,'error');}});
         document.getElementById('assistant-new-account').addEventListener('click',()=>openAccModal());
         document.getElementById('assistant-accounts').addEventListener('click',e=>{
