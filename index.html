@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0E13" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="description" content="مدیریت مالی و حسابرسی شخصی امیررضا و سارا — Private Family Office" />
+  <meta name="description" content="دستیار روزمره امیررضا و سارا" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="امیررضا و سارا" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <title>امیررضا و سارا | مدیریت مالی و حسابرسی شخصی</title>
+  <title>امیررضا و سارا | دستیار روزمره</title>
   <script src="./finance-core.js"></script>
   <script src="./planning.js"></script>
   <script src="./finance-sync.js"></script>
@@ -891,6 +891,7 @@
     .planning-form .form-label{display:flex;flex-direction:column;gap:7px}
     #bank-text{width:100%;margin:8px 0}#bank-file,#receipt-file{margin:8px 0;max-width:100%}.analysis-list{padding-inline-start:24px;line-height:2}.receipt-image{display:block;width:100%;max-height:50vh;object-fit:contain;margin:14px 0}.receipt-modal .planning-list{grid-template-columns:1fr}
   </style>
+  <link rel="stylesheet" href="./assistant.css" />
 </head>
 <body>
   <div id="launch-cover" class="launch-cover" role="status" aria-label="در حال آماده‌سازی اپلیکیشن">
@@ -903,14 +904,14 @@
         <path class="launch-diamond" d="m72 73 9 9-9 9-9-9z" fill="url(#splashGold)"/>
       </svg>
       <div class="launch-name">امیررضا و سارا</div>
-      <div class="launch-sub">شفافیت مالی، زندگی مشترک آرام‌تر</div>
+      <div class="launch-sub">برای زندگی دونفره</div>
       <div class="launch-progress">
         <div class="launch-progress-label"><span>در حال آماده‌سازی</span><span id="launch-percent">۰٪</span></div>
         <div class="launch-track" role="progressbar" aria-label="آماده‌سازی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="launch-fill" class="launch-fill"></div></div>
       </div>
       <div class="launch-tip"><div class="launch-tip-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 .8-1 1.5-1 2h-6c0-.5 0-1.2-1-2Z"/></svg>نکته مالی دونفره</div><div id="launch-tip-text" class="launch-tip-text">هزینه‌های کوچک را همان روز ثبت کنید؛ شفافیت از جزئیات شروع می‌شود.</div></div>
       <div class="launch-dots" aria-hidden="true"><span class="active"></span><span></span><span></span></div>
-      <div class="launch-footer">مدیریت مالی و حسابرسی شخصی</div>
+      <div class="launch-footer">دستیار روزمره</div>
     </div>
   </div>
   <div class="role-cover" id="role-cover" role="dialog" aria-modal="true" aria-labelledby="role-title" hidden>
@@ -923,7 +924,17 @@
         <button class="role-option" data-role="سارا"><span class="role-avatar">س</span><strong>سارا هستم</strong><small>ثبت با نقش سارا</small></button>
       </div>
       <div id="role-join-hint" class="role-join-hint"></div><div id="role-status" class="role-status" role="status"></div>
-      <details id="role-paste" class="role-paste"><summary>لینک خصوصی راه‌اندازی دارم</summary><label for="role-link">لینک نصب خصوصی را اینجا وارد کن</label><input type="password" id="role-link" autocomplete="off" placeholder="https://…"><button class="btn btn-primary" id="role-apply-link">ادامه با لینک خصوصی</button></details>
+      <form class="assistant-connection" id="assistant-connect-form" hidden>
+        <label for="assistant-code">کد اتصال</label>
+        <input class="input" type="password" id="assistant-code" required maxlength="80" autocomplete="off" dir="ltr">
+        <details><summary>انتخاب سرور دیگر</summary>
+          <label for="assistant-server">نشانی Google Apps Script</label>
+          <input class="input" type="url" id="assistant-server" autocomplete="off" dir="ltr">
+        </details>
+        <button class="btn btn-primary" type="submit">اتصال و ورود</button>
+        <button class="btn" type="button" id="assistant-local">ادامه روی همین گوشی</button>
+      </form>
+      <details id="role-paste" class="role-paste"><summary>اتصال با لینک قبلی</summary><label for="role-link">لینک نصب خصوصی را اینجا وارد کن</label><input type="password" id="role-link" autocomplete="off" placeholder="https://…"><button class="btn btn-primary" id="role-apply-link">ادامه با لینک خصوصی</button></details>
     </div>
   </div>
   <div class="app-shell" id="app-shell">
@@ -947,35 +958,14 @@
         </div>
         <div>
           <div class="brand-title">امیررضا و سارا</div>
-          <div class="brand-sub">مدیریت مالی و حسابرسی شخصی · v6</div>
+          <div class="brand-sub">دستیار روزمره ما</div>
         </div>
       </div>
 
-      <nav class="nav-list">
-        <button class="nav-item active" data-view="dashboard">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-          <span>داشبورد</span>
-        </button>
-        <button class="nav-item" data-view="transactions">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
-          <span>تراکنش‌ها</span>
-          <span class="nav-badge" id="nav-pending-badge" style="display:none">۰</span>
-        </button>
-        <button class="nav-item" data-view="statements">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span>صورت‌های مالی</span>
-        </button>
-        <button class="nav-item" data-view="audit">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>حسابرسی و مغایرت‌گیری</span>
-        </button>
-        <button class="nav-item" data-view="planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M8 15l4-4 4 2 4-6"/></svg><span>برنامه‌ریزی مالی</span></button>
-        <button class="nav-item" data-view="advanced"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19h18M6 16v-5m6 5V5m6 11V8"/></svg><span>صورت‌حساب و تحلیل</span></button>
-        <button class="nav-item" data-view="sync">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          <span>همگام‌سازی و تنظیمات</span>
-        </button>
-      </nav>
+      <nav class="nav-list"><button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9H3z M9 20v-6h6v6"/></svg><span>خانه</span></button>
+<button class="nav-item" data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18m-5 5h2"/></svg><span>مالی</span></button>
+<button class="nav-item" data-view="programs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4z M4 9h16M8 3v4m8-4v4"/></svg><span>برنامه‌ها</span></button>
+<button class="nav-item" data-view="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01m7 0h.01m7 0h.01"/></svg><span>بیشتر</span></button></nav>
 
       <div class="sidebar-footer">
         <div class="active-user-box">
@@ -998,8 +988,8 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-right">
-          <h1 class="page-title" id="topbar-title">داشبورد ثروت</h1>
-          <span class="sync-status" id="topbar-sync-status">
+          <h1 class="page-title" id="topbar-title">خانه</h1>
+          <span class="sync-status" id="topbar-sync-status" hidden>
             <span class="dot" id="topbar-sync-dot"></span>
             <span id="topbar-sync-text">ذخیره‌سازی محلی</span>
           </span>
@@ -1007,10 +997,6 @@
         <div class="topbar-actions">
           <button class="btn btn-sm btn-icon" id="mobile-theme-btn" style="display:none;" title="تغییر تم">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
-          </button>
-          <button class="btn btn-sm hide-mobile" id="quick-sync-btn" title="همگام‌سازی سریع با گوگل شیت">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span>همگام‌سازی</span>
           </button>
           <button class="btn btn-primary" id="new-tx-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -1030,93 +1016,36 @@
 
         <!-- VIEW: DASHBOARD -->
         <section class="view active" id="view-dashboard">
-          <div class="section-toolbar">
-            <div><strong>نمای کلی مالی</strong><div class="card-sub">دارایی خالص تا امروز؛ درآمد و هزینه دوره (شامل تراکنش‌های در انتظار بررسی)</div></div>
-            <label class="period-label">دوره گزارش <select id="dashboard-period" class="select" aria-label="دوره داشبورد"></select></label>
+          <div class="home-greeting"><div><h2 id="home-greeting"></h2><p id="home-date"></p></div><button class="btn btn-sm" data-view="sync">تنظیمات</button></div>
+          <div class="home-money card">
+            <div class="home-balance"><span>مجموع موجودی حساب‌ها</span><strong id="home-balance"></strong></div>
+            <div class="home-month"><div><span>درآمد این ماه</span><strong id="home-income"></strong></div><div><span>خرج این ماه</span><strong id="home-expense"></strong></div></div>
           </div>
-          <!-- Metal Card Net Worth Hero -->
-          <div class="metal-hero">
-            <div class="metal-inner">
-              <div>
-                <div class="metal-eyebrow">
-                  <span class="metal-chip" aria-hidden="true"></span>
-                  <span>PRIVATE FAMILY OFFICE · <span style="letter-spacing:0;">ا &amp; س</span></span>
-                </div>
-                <div class="metal-label">خالص دارایی مشترک (Net Worth)</div>
-                <div class="metal-value" id="kpi-networth">۰</div>
-                <div class="metal-sub">
-                  <span>کل دارایی‌ها: <strong id="hero-assets">۰</strong></span>
-                  <span>کل بدهی‌ها: <strong id="hero-liabilities">۰</strong></span>
-                </div>
-              </div>
-              <div class="metal-stats">
-                <div class="metal-stat-box">
-                  <div class="metal-stat-label">درآمد دوره</div>
-                  <div class="metal-stat-val jade" id="kpi-income">۰</div><small id="income-change"></small>
-                </div>
-                <div class="metal-stat-box">
-                  <div class="metal-stat-label">هزینه دوره</div>
-                  <div class="metal-stat-val rose" id="kpi-expense">۰</div><small id="expense-change"></small>
-                </div>
-                <div class="metal-stat-box">
-                  <div class="metal-stat-label">نرخ پس‌انداز</div>
-                  <div class="metal-stat-val gold" id="kpi-savings-rate">۰٪</div>
-                </div>
-              </div>
-            </div>
+          <div class="home-columns">
+            <section class="card home-card"><header><h2>هدف‌های ما</h2><button class="btn btn-sm" data-view="planning" data-tab="goals">همه هدف‌ها</button></header><div id="home-goals"></div></section>
+            <section class="card home-card"><header><h2>پرداخت‌های پیش رو</h2><button class="btn btn-sm" data-view="planning" data-tab="calendar">همه پرداخت‌ها</button></header><div id="home-payments"></div></section>
           </div>
-
-          <div id="dashboard-insight" class="dashboard-insights"></div>
-          <div class="grid-main-side">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">جریان نقدی ماهانه</div>
-                  <div class="card-sub">مقایسه درآمد و هزینه در ۶ ماه اخیر</div>
-                </div>
-              </div>
-              <div class="chart-wrap">
-                <div id="chart-cashflow" class="finance-chart"></div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">سهم امیررضا و سارا در دوره انتخابی</div>
-                  <div class="card-sub">شفافیت کامل در درآمدها و هزینه‌ها</div>
-                </div>
-              </div>
-              <div id="spouse-breakdown"></div>
-            </div>
-          </div>
-
-          <div class="grid-main-side">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">مانده حساب‌ها و کارت‌ها</div>
-                  <div class="card-sub">موجودی دفتری بر اساس تراکنش‌های ثبت‌شده</div>
-                </div>
-                <button class="btn btn-sm" id="dash-go-audit-btn">مدیریت و مغایرت‌گیری</button>
-              </div>
-              <div class="account-grid" id="dash-accounts"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">هزینه‌ها بر اساس دسته‌بندی</div>
-                  <div class="card-sub">سهم اصلی مخارج</div>
-                </div>
-              </div>
-              <div class="chart-wrap-sm">
-                <div id="chart-categories" class="finance-chart"></div>
-              </div>
-              <div id="category-legend" style="margin-top:12px; display:flex; flex-direction:column; gap:7px; font-size:0.8rem;"></div>
-            </div>
-          </div>
+          <section class="card home-card"><header><h2>آخرین اتفاقات مالی</h2><button class="btn btn-sm" data-view="transactions">همه تراکنش‌ها</button></header><div id="home-recent"></div></section>
         </section>
+
+        <section class="view" id="view-finance">
+          <div class="finance-links">
+            <button class="card" data-view="accounts"><strong>حساب‌های ما</strong><span>موجودی و جزئیات حساب‌ها</span></button>
+            <button class="card" data-view="transactions"><strong>درآمد و خرج</strong><span>مرور و جست‌وجوی ثبت‌ها</span></button>
+            <button class="card" data-view="planning" data-tab="calendar"><strong>پرداخت‌های پیش رو</strong><span>اقساط و یادآوری پرداخت‌ها</span></button>
+            <button class="card" data-view="planning" data-tab="goals"><strong>هدف‌های مالی</strong><span>پیشرفت پس‌انداز</span></button>
+            <button class="card" data-view="monthly"><strong>گزارش این ماه</strong><span>خلاصه درآمد و خرج</span></button>
+          </div>
+          <details class="card finance-extra"><summary>ابزارها و گزارش‌های پیشرفته</summary><div class="finance-links">
+            <button class="btn" data-view="statements">صورت‌های مالی</button>
+            <button class="btn" data-view="advanced">صورت‌حساب بانکی و تحلیل</button>
+            <button class="btn" data-view="planning" data-tab="budget">برنامه خرج</button>
+          </div></details>
+        </section>
+        <section class="view" id="view-monthly">
+          <div class="card home-card"><header><h2 id="monthly-title"></h2></header><div id="monthly-summary"></div></div>
+        </section>
+        <section class="view" id="view-programs"><div class="card home-card"><h2>برنامه‌های مشترک</h2><p>تقویم مشترک، لیست خرید و یادداشت‌ها برای نسخه‌های بعدی در نظر گرفته شده‌اند.</p></div></section>
 
         <!-- VIEW: TRANSACTIONS -->
         <section class="view" id="view-transactions">
@@ -1189,6 +1118,11 @@
         </section>
 
         <!-- VIEW: AUDIT & RECONCILIATION -->
+        <section class="view" id="view-accounts">
+          <div class="section-toolbar"><button class="btn btn-primary" id="assistant-new-account">افزودن حساب</button><button class="btn" data-view="audit">بررسی موجودی و تاریخچه</button></div>
+          <div id="assistant-accounts"></div>
+        </section>
+
         <section class="view" id="view-audit">
           <div class="tabs">
             <button class="tab-btn active" data-audit-tab="reconcile">مغایرت‌گیری حساب‌ها</button>
@@ -1364,9 +1298,8 @@
             <p id="sync-conflicts" class="form-hint" role="status"></p>
             <p class="form-hint">ثبت‌ها ابتدا روی همین دستگاه ذخیره می‌شوند و با دسترسی به اینترنت خودکار به حساب مشترک منتقل می‌شوند.</p>
             <details class="sync-details"><summary>مدیریت دستگاه‌ها</summary>
-              <div class="sync-invite-row" id="join-input-row"><input type="password" class="input" id="join-link-input" dir="ltr" autocomplete="off" placeholder="لینک خصوصی دستگاه"><button class="btn btn-primary btn-sm" id="join-link-btn">اتصال</button></div>
-              <div class="sync-device-actions"><button class="btn btn-sm" id="invite-create-btn">افزودن دستگاه جدید</button><button class="btn btn-sm" id="test-sync-btn">بررسی اتصال</button><button class="btn btn-sm" id="change-role-btn">تغییر نقش</button></div>
-              <div id="invite-generated" class="sync-invite-row" hidden><input class="input" type="password" id="invite-generated-link" readonly aria-label="لینک نصب خصوصی"><button class="btn btn-primary btn-sm" id="invite-copy-btn">کپی لینک</button></div>
+              <button class="btn btn-sm" id="assistant-connect-btn">اتصال با کد</button>
+              <div class="sync-device-actions"><button class="btn btn-sm" id="test-sync-btn">بررسی اتصال</button><button class="btn btn-sm" id="change-role-btn">تغییر نقش</button></div>
               <p id="login-status" class="form-hint" role="status"></p><p id="diagnostic-status" class="form-hint" role="status"></p>
             </details>
           </div>
@@ -1383,29 +1316,10 @@
   </div>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="ناوبری موبایل">
-    <button class="bnav-item active" data-view="dashboard">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-      <span>داشبورد</span>
-    </button>
-    <button class="bnav-item" data-view="transactions">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
-      <span>تراکنش‌ها</span>
-    </button>
-    <button class="bnav-item" data-view="statements">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      <span>گزارش‌ها</span>
-    </button>
-    <button class="bnav-item" data-view="audit">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      <span>حسابرسی</span>
-    </button>
-    <button class="bnav-item" data-view="planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M8 15l4-4 4 2 4-6"/></svg><span>برنامه</span></button>
-    <button class="bnav-item" data-view="sync">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>تنظیمات</span>
-    </button>
-  </nav>
+  <nav class="bottom-nav" aria-label="ناوبری موبایل"><button class="bnav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9H3z M9 20v-6h6v6"/></svg><span>خانه</span></button>
+<button class="bnav-item" data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18m-5 5h2"/></svg><span>مالی</span></button>
+<button class="bnav-item" data-view="programs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4z M4 9h16M8 3v4m8-4v4"/></svg><span>برنامه‌ها</span></button>
+<button class="bnav-item" data-view="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01m7 0h.01m7 0h.01"/></svg><span>بیشتر</span></button></nav>
 
   <!-- Modal: Add/Edit Transaction -->
   <div class="modal-backdrop" id="tx-modal">
@@ -1431,20 +1345,9 @@
               <input type="text" inputmode="numeric" class="input" id="tx-amount" required placeholder="مثال: 1500000" />
               <span class="form-hint" id="tx-amount-preview">۰ تومان</span>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="tx-currency">واحد پول ورودی</label>
-              <select class="select" id="tx-currency">
-                <option value="IRT">تومان</option>
-                <option value="IRR">ریال</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="tx-jalali-input">تاریخ شمسی (سال/ماه/روز)</label><input class="input" id="tx-jalali-input" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۸"><label class="form-label" for="tx-date">یا انتخاب تاریخ میلادی</label>
-              <input type="date" class="input" id="tx-date" required /><span class="form-hint" id="tx-jalali-hint"></span>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="tx-category">دسته‌بندی</label>
-              <select class="select" id="tx-category" required></select>
+            <div class="form-group full">
+              <label class="form-label" for="tx-desc">بابت چی؟</label>
+              <input type="text" class="input" id="tx-desc" placeholder="توضیح کوتاه (مثلاً خرید میوه و سبزیجات)" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="tx-account" id="tx-account-label">حساب / کارت</label>
@@ -1461,6 +1364,22 @@
                 <option value="سارا">سارا</option>
               </select>
             </div>
+            <details class="full tx-details" id="tx-details"><summary>جزئیات بیشتر</summary><div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="tx-currency">واحد مبلغ</label>
+              <select class="select" id="tx-currency">
+                <option value="IRT">تومان</option>
+                <option value="IRR">ریال</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-jalali-input">تاریخ شمسی (سال/ماه/روز)</label><input class="input" id="tx-jalali-input" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۸"><label class="form-label" for="tx-date">یا انتخاب تاریخ میلادی</label>
+              <input type="date" class="input" id="tx-date" required /><span class="form-hint" id="tx-jalali-hint"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-category">دسته‌بندی</label>
+              <select class="select" id="tx-category" required></select>
+            </div>
             <div class="form-group">
               <label class="form-label" for="tx-status">وضعیت بررسی</label>
               <select class="select" id="tx-status">
@@ -1468,15 +1387,12 @@
                 <option value="pending">در انتظار بررسی</option>
               </select>
             </div>
-            <div class="form-group full">
-              <label class="form-label" for="tx-desc">شرح تراکنش</label>
-              <input type="text" class="input" id="tx-desc" placeholder="توضیح کوتاه (مثلاً خرید میوه و سبزیجات)" required />
-            </div>
+            </div></details>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn" data-close-modal="tx-modal">انصراف</button>
-          <button type="submit" class="btn btn-primary">ذخیره تراکنش</button>
+          <button type="submit" class="btn btn-primary">ثبت</button>
         </div>
       </form>
     </div>
@@ -1783,8 +1699,7 @@
         const device=FinanceSync.device(),pending=FinanceSync.pendingInvite();
         document.getElementById('device-link-title').textContent=device?'این دستگاه متعلق به '+device.role+' است':'اتصال خودکار دستگاه';
         document.getElementById('device-link-status').textContent=device?'اتصال دستگاه آماده است.':pending?'در حال فعال‌سازی دستگاه…':'این دستگاه هنوز به حساب مشترک متصل نشده است.';
-        document.getElementById('join-input-row').hidden=!!device;
-        document.getElementById('invite-create-btn').hidden=!device;
+        document.getElementById('assistant-connect-btn').hidden=!!device;
         document.getElementById('test-sync-btn').hidden=!device;
         document.getElementById('settings-user').value = u;
         document.getElementById('settings-currency').value = state.settings.currency;
@@ -1805,125 +1720,76 @@
         document.getElementById('last-sync-info').textContent=state.settings.lastSyncedAt?'آخرین همگام‌سازی: '+formatDateTimeFa(state.settings.lastSyncedAt):'هنوز همگام‌سازی انجام نشده';
       }
       const VIEW_TITLES = {
-        dashboard: 'داشبورد ثروت',
+        dashboard: 'خانه',
         transactions: 'مدیریت تراکنش‌ها',
         statements: 'صورت‌های مالی',
-        audit: 'حسابرسی و مغایرت‌گیری',
-        sync: 'همگام‌سازی و تنظیمات', planning:'برنامه‌ریزی مالی', advanced:'صورت‌حساب و تحلیل مالی'
+        audit: 'بررسی موجودی', accounts:'حساب‌های ما', finance: 'مالی', monthly: 'گزارش این ماه', programs: 'برنامه‌ها',
+        sync: 'بیشتر', planning:'برنامه‌ریزی مالی', advanced:'صورت‌حساب و تحلیل مالی'
       };
 
-      function switchView(view) {
+      function switchView(view, tab) {
+        if(tab) Planning.selectTab(tab);
         currentView = view;
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById('view-' + view).classList.add('active');
         document.querySelectorAll('.nav-item, .bnav-item').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.view === view);
+          const mainView = ['transactions','statements','accounts','audit','planning','advanced','monthly'].includes(view) ? 'finance' : view;
+          const active = btn.dataset.view === mainView;
+          btn.classList.toggle('active', active);
+          if(active) btn.setAttribute('aria-current','page'); else btn.removeAttribute('aria-current');
         });
         document.getElementById('topbar-title').textContent = VIEW_TITLES[view] || '';
         renderAll();
       }
 
-      function renderDashboard() {
-        const nw = computeNetWorth();
-        const periodEl=document.getElementById('dashboard-period');
-        const monthKeys=[...new Set([Core.monthKey(Core.today()),...state.transactions.map(t=>Core.monthKey(t.date))].filter(Boolean))].sort().reverse();
-        const selected=state.settings.dashPeriod||Core.monthKey(Core.today());
-        periodEl.innerHTML='<option value="all">کل دوره</option>'+monthKeys.map(m=>'<option value="'+m+'">'+formatJalaliMonth(m)+'</option>').join('');
-        periodEl.value=selected; if(!periodEl.value)periodEl.value=Core.monthKey(Core.today());
-        const period=periodEl.value;
-        const txs=state.transactions.filter(t=>t.date<=Core.today()&&(period==='all'||Core.monthKey(t.date)===period));
-        const previous=period==='all'?[]:state.transactions.filter(t=>Core.monthKey(t.date)===Core.previousMonth(period));
-        const previousTotal=Core.totals(previous);
-        const totalIncome = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amountToman || 0), 0);
-        const totalExpense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amountToman || 0), 0);
-        const netSavings = totalIncome - totalExpense;
-        const savingsRate = totalIncome > 0 ? Math.round((netSavings / totalIncome) * 100) : 0;
-
-        document.getElementById('kpi-networth').textContent = formatMoney(nw.netWorth);
-        document.getElementById('hero-assets').textContent = formatMoney(nw.assets);
-        document.getElementById('hero-liabilities').textContent = formatMoney(nw.liabilities);
-        document.getElementById('kpi-income').textContent = formatMoney(totalIncome);
-        document.getElementById('kpi-expense').textContent = formatMoney(totalExpense);
-        document.getElementById('kpi-savings-rate').textContent = toFa(savingsRate) + '٪';
-        const change=(v,old)=>old>0?(v>=old?'+':'')+toFa(Math.round((v-old)/old*100))+'٪ نسبت به ماه قبل':'مقایسه‌پذیر نیست';
-        document.getElementById('income-change').textContent=period==='all'?'':change(totalIncome,previousTotal.income);
-        document.getElementById('expense-change').textContent=period==='all'?'':change(totalExpense,previousTotal.expense);
-        document.getElementById('dashboard-insight').innerHTML=Planning.dashboard(state,{Core,formatMoney,escapeHtml,toFa});
-
-
-        const accEl = document.getElementById('dash-accounts');
-        if (state.accounts.length === 0) {
-          accEl.innerHTML = '<div class="empty-state">هنوز حسابی تعریف نشده است.</div>';
-        } else {
-          accEl.innerHTML = state.accounts.map(a => {
-            const bal = getAccountBalance(a.id);
-            const isLiab = a.type === 'liability';
-            const ownerBadge = a.owner === 'امیررضا' ? 'badge-amir' : a.owner === 'سارا' ? 'badge-sara' : 'badge-shared';
-            const hasDisc = a.actualBalance !== null && a.actualBalance !== '' && Math.abs(Number(a.actualBalance) - bal) > 0;
-            return `<div class="acc-card">
-              <div class="acc-top">
-                <div>
-                  <div class="acc-name">${escapeHtml(a.name)}${a.archived?' (بایگانی)':''}</div>
-                  ${a.digits ? `<span class="acc-digits">•••• ${escapeHtml(a.digits)}</span>` : `<span class="card-sub">${isLiab ? 'بدهی / وام' : a.type === 'investment' ? 'پس‌انداز / طلا' : 'حساب'}</span>`}
-                </div>
-                <span class="badge ${ownerBadge}">${escapeHtml(a.owner)}</span>
-              </div>
-              <div class="acc-bal ${isLiab ? 'text-expense' : ''}">${formatMoney(isLiab?-bal:bal)}</div>
-              ${hasDisc ? '<span class="badge badge-warning">دارای مغایرت حسابرسی</span>' : ''}
-            </div>`;
-          }).join('');
-        }
-
-        const spouseEl = document.getElementById('spouse-breakdown');
-        const spouses = [
-          { name: 'امیررضا', color: 'var(--amir)', badge: 'badge-amir' },
-          { name: 'سارا', color: 'var(--sara)', badge: 'badge-sara' }
-        ];
-        spouseEl.innerHTML = spouses.map(sp => {
-          const inc = txs.filter(t => t.type === 'income' && t.user === sp.name).reduce((s, t) => s + Number(t.amountToman || 0), 0);
-          const exp = txs.filter(t => t.type === 'expense' && t.user === sp.name).reduce((s, t) => s + Number(t.amountToman || 0), 0);
-          const incPct = totalIncome > 0 ? Math.round((inc / totalIncome) * 100) : 0;
-          const expPct = totalExpense > 0 ? Math.round((exp / totalExpense) * 100) : 0;
-          const pending = txs.filter(t => t.user === sp.name && t.status === 'pending').length;
-          return `<div class="spouse-row">
-            <div class="spouse-meta">
-              <span class="badge ${sp.badge}">${sp.name}</span>
-              <span class="card-sub">${toFa(pending)} در انتظار بررسی</span>
-            </div>
-            <div class="spouse-meta"><span>درآمد (${toFa(incPct)}٪)</span><strong class="text-income">${formatMoney(inc)}</strong></div>
-            <div class="progress-track"><div class="progress-fill" style="width:${incPct}%; background:var(--income);"></div></div>
-            <div class="spouse-meta"><span>هزینه (${toFa(expPct)}٪)</span><strong class="text-expense">${formatMoney(exp)}</strong></div>
-            <div class="progress-track"><div class="progress-fill" style="width:${expPct}%; background:${sp.color};"></div></div>
-          </div>`;
-        }).join('');
-
-        renderCharts(txs);
+      function monthTotals() {
+        const today=Core.today(), month=Core.monthKey(today);
+        return Core.totals(state.transactions.filter(t=>t.date<=today && Core.monthKey(t.date)===month));
       }
 
-      function renderCharts(periodTxs) {
-        const palette=['#D4AF37','#34C78D','#E56B7A','#8BA4F6','#6CC4E8','#C792EA','#A98039','#E5C76B'];
-        const monthMap=new Map();
-        for(const t of state.transactions){
-          if(t.date>Core.today()||!['income','expense'].includes(t.type))continue;
-          const key=Core.monthKey(t.date);if(!key)continue;
-          if(!monthMap.has(key))monthMap.set(key,{income:0,expense:0});
-          monthMap.get(key)[t.type]+=Number(t.amountToman||0);
-        }
-        const months=[...monthMap.keys()].sort().slice(-6), values=months.map(k=>monthMap.get(k));
-        const max=Math.max(1,...values.flatMap(x=>[x.income,x.expense]));
-        const cf=document.getElementById('chart-cashflow');
-        cf.innerHTML=months.length?'<div class="finance-chart-legend"><span><i style="background:var(--income)"></i>درآمد</span><span><i style="background:var(--expense)"></i>هزینه</span></div><div class="bar-chart" role="list" aria-label="جریان نقدی ماهانه">'+months.map((key,i)=>{
-          const v=values[i];
-          return '<div class="bar-month" role="listitem" aria-label="'+escapeHtml(formatJalaliMonth(key)+'؛ درآمد '+formatMoney(v.income)+'؛ هزینه '+formatMoney(v.expense))+'"><div class="bar-pair"><div class="chart-bar" title="'+escapeHtml(formatMoney(v.income))+'" style="height:'+Math.max(0,v.income/max*100)+'%;background:var(--income)"></div><div class="chart-bar" title="'+escapeHtml(formatMoney(v.expense))+'" style="height:'+Math.max(0,v.expense/max*100)+'%;background:var(--expense)"></div></div><small>'+escapeHtml(formatJalaliMonth(key))+'</small></div>';
-        }).join('')+'</div><details class="chart-values"><summary>مشاهده ارقام نمودار</summary>'+months.map((k,i)=>'<div>'+formatJalaliMonth(k)+' — درآمد '+formatMoney(values[i].income)+'؛ هزینه '+formatMoney(values[i].expense)+'</div>').join('')+'</details>':'<div class="empty-state">برای نمایش جریان نقدی، تراکنش ثبت کنید.</div>';
-        const catMap=new Map();
-        for(const t of periodTxs)if(t.type==='expense')catMap.set(t.category,(catMap.get(t.category)||0)+Number(t.amountToman||0));
-        const cats=[...catMap.entries()].sort((a,b)=>b[1]-a[1]), total=cats.reduce((sum,x)=>sum+x[1],0);
-        let offset=0;
-        const stops=cats.map(([name,n],i)=>{const start=offset;offset+=n/total*100;return palette[i%palette.length]+' '+start+'% '+offset+'%';});
-        const chart=document.getElementById('chart-categories');
-        chart.innerHTML=total>0?'<div class="donut" style="background:conic-gradient('+stops.join(',')+')" role="img" aria-label="سهم دسته‌های هزینه؛ جزئیات در فهرست پایین"><div class="donut-center"><span class="card-sub">هزینه دوره</span><strong>'+formatMoney(total)+'</strong></div></div>':'<div class="empty-state">هزینه‌ای در دوره انتخابی وجود ندارد.</div>';
-        document.getElementById('category-legend').innerHTML=cats.map(([name,n],i)=>'<div class="category-line"><span><i style="background:'+palette[i%palette.length]+'"></i>'+escapeHtml(name)+'</span><strong>'+toFa(Math.round(n/total*100))+'٪ · '+formatMoney(n,false)+'</strong></div>').join('');
+      function renderDashboard() {
+        const today=Core.today(), totals=monthTotals();
+        const balance=state.accounts.filter(a=>!a.archived && a.type!=='liability')
+          .reduce((sum,a)=>sum+Core.balance(a,state.transactions,today),0);
+        const set=(id,text)=>{document.getElementById(id).textContent=text;};
+        set('home-greeting','سلام '+state.settings.activeUser+'!');
+        set('home-date',formatJalali(today));
+        set('home-balance',formatMoney(balance));
+        set('home-income',formatMoney(totals.income));
+        set('home-expense',formatMoney(totals.expense));
+        const list=(id,rows,empty)=>{document.getElementById(id).innerHTML=rows.join('')||'<p class="home-empty">'+empty+'</p>';};
+        const row=(title,detail,amount,kind='')=>'<div class="home-row"><div><strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(detail)+'</small></div><b class="'+kind+'">'+escapeHtml(amount)+'</b></div>';
+        list('home-goals',state.goals.filter(g=>g.target>g.saved).slice(0,2).map(g=>{
+          const percent=Math.max(0,Math.min(100,Math.round(100*g.saved/g.target)));
+          return row(g.name,formatMoney(g.saved)+' از '+formatMoney(g.target),toFa(percent)+'٪')+
+            '<progress max="100" value="'+percent+'" aria-label="'+escapeHtml(g.name)+'"></progress><small>'+escapeHtml(formatMoney(g.target-g.saved))+' باقی‌مانده</small>';
+        }),'هنوز هدف فعالی ندارید.');
+        list('home-payments',state.schedules.filter(r=>r.active!==false && r.kind!=='income')
+          .sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,3)
+          .map(r=>row(r.name,formatJalali(r.nextDate)+(r.nextDate<=today?' · موعد رسیده':''),formatMoney(r.dueAmount))), 'پرداختی برای پیگیری ندارید.');
+        const kinds={income:'درآمد',expense:'خرج',transfer:'انتقال',adjustment:'اصلاح موجودی'};
+        list('home-recent',[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,5)
+          .map(t=>row(t.description,kinds[t.type]+' · '+formatJalali(t.date),(t.type==='income'?'+':t.type==='expense'?'−':'')+formatMoney(t.amountToman), 'text-'+t.type)), 'هنوز تراکنشی ثبت نشده.');
+      }
+
+      function renderAccounts() {
+        const owners=['امیررضا','سارا','مشترک'];
+        const container=document.getElementById('assistant-accounts');
+        container.innerHTML=owners.map(owner=>{
+          const accounts=state.accounts.filter(a=>!a.archived&&a.owner===owner);
+          const rows=accounts.map(a=>'<button class="home-row account-row" data-account-history="'+escapeHtml(a.id)+'"><strong>'+escapeHtml(a.name)+'</strong><b>'+escapeHtml(formatMoney(Core.balance(a,state.transactions,Core.today())))+'</b></button>');
+          return '<section class="card home-card"><header><h2>حساب‌های '+owner+'</h2></header>'+
+            (rows.join('')||'<p class="home-empty">حساب فعالی ثبت نشده.</p>')+'</section>';
+        }).join('');
+      }
+
+      function renderMonthly() {
+        const {income,expense,net}=monthTotals(), max=Math.max(income,expense,1);
+        document.getElementById('monthly-title').textContent=formatJalaliMonth(Core.monthKey(Core.today()));
+        document.getElementById('monthly-summary').innerHTML=[
+          ['درآمد',income,'income'],['خرج',expense,'expense'],['مانده درآمد بعد از خرج',net,'']
+        ].map(([label, amount, kind])=>'<div class="home-row"><strong>'+label+'</strong><b>'+escapeHtml(formatMoney(amount))+'</b></div>'+
+          (kind?'<progress class="bar-'+kind+'" max="'+max+'" value="'+amount+'" aria-label="'+label+'"></progress>':'')).join('');
       }
 
       function populateAccountFilter() {
@@ -2204,13 +2070,11 @@
         updateUserPills();
         updateSyncIndicators();
         document.getElementById('sample-banner').style.display = state.isSampleData ? 'flex' : 'none';
-        const pendingCount = state.transactions.filter(t => t.status === 'pending').length;
-        const pBadge = document.getElementById('nav-pending-badge');
-        pBadge.textContent = toFa(pendingCount);
-        pBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
         document.getElementById('settings-user').value=state.settings.activeUser;
         document.getElementById('settings-currency').value=state.settings.currency;
         if (currentView === 'dashboard') renderDashboard();
+        if (currentView === 'monthly') renderMonthly();
+        if (currentView === 'accounts') renderAccounts();
         if (currentView === 'transactions') renderTransactions();
         if (currentView === 'statements') renderStatements();
         if (currentView === 'audit') renderAudit();
@@ -2251,9 +2115,10 @@
       }
 
       function openTxModal(tx = null) {
+        document.getElementById('tx-details').open=false;
         if (state.accounts.length === 0) {
-          showToast('ابتدا حداقل یک حساب در بخش حسابرسی اضافه کنید.', 'error');
-          switchView('audit'); openAccModal(); return;
+          showToast('اول یک حساب اضافه کنید.', 'error');
+          switchView('accounts'); openAccModal(); return;
         }
         const available=state.accounts.filter(a=>!a.archived || (tx&&(a.id===tx.accountId||a.id===tx.toAccountId)));
         if(!available.length){showToast('حساب فعال ندارید.','error');switchView('audit');return;}
@@ -2368,7 +2233,7 @@
             FinanceSync.rememberDevice(state.settings.syncUrl,FinanceSync.token(state.settings.syncUrl),auth.actor);
           }
           if(!FinanceSync.device()){
-            if(manual||pending)report(pending?'لینک دعوت با نقش دستگاه مطابقت ندارد. لینک همان نقش را باز کنید.':'هنوز دستگاه فعال نشده؛ لینک نصب خصوصی را در همین مرورگر باز کنید یا در کادر اتصال دستگاه وارد کنید.');
+            if(manual||pending)report(pending?'لینک دعوت با نقش دستگاه مطابقت ندارد. لینک همان نقش را باز کنید.':'برای همگام‌سازی، از بخش «بیشتر» اتصال با کد را انجام دهید.');
             return;
           }
           if(manual||!state.isSampleData||state.settings.replaceSampleOnConnect){
@@ -2382,19 +2247,31 @@
           report(reason);
         }finally{autoRunning=false;}
       }
+      let connectRole='', connectionAttempt=null;
       function showRole(){
+        connectRole='';
+        document.getElementById('assistant-connect-form').hidden=true;
         const p=FinanceSync.pendingInvite(),roleCover=document.getElementById('role-cover');
-        document.getElementById('role-join-hint').textContent=p?'نقش خودت را انتخاب کن؛ اتصال خودکار انجام می‌شود.':'نقش خودت را انتخاب کن تا ثبت‌ها به نام تو انجام شوند.';
+        document.getElementById('role-join-hint').textContent=p?'نقش خودت را انتخاب کن؛ اتصال خودکار انجام می‌شود.':'امیررضا یا سارا را انتخاب کن.';
         document.getElementById('role-status').textContent='';
         document.getElementById('role-paste').open=false;
         roleCover.hidden=false;document.getElementById('app-shell').inert=true;
         roleCover.querySelector('[data-role]')?.focus({preventScroll:true});
       }
       function hideRole(){document.getElementById('role-cover').hidden=true;document.getElementById('app-shell').inert=false;}
-      function chooseRole(role){
+      function chooseRole(role, localOnly=false){
         const p=FinanceSync.pendingInvite(),d=FinanceSync.device(),status=document.getElementById('role-status');
         if(d&&role!==d.role){status.textContent='این دستگاه به نقش دیگری متصل است؛ ابتدا اتصال را قطع کنید.';return;}
         if(p&&!d&&p.role!==role){status.textContent='این لینک برای '+p.role+' است. نقش درست را انتخاب کنید.';return;}
+        if(!d&&!p&&!localOnly){
+          connectRole=role;
+          const form=document.getElementById('assistant-connect-form');
+          form.hidden=false;
+          document.getElementById('assistant-server').value=state.settings.syncUrl||FinanceSync.DEFAULT_URL;
+          document.getElementById('role-status').textContent='ورود به نام '+role;
+          document.getElementById('assistant-code').focus();
+          return;
+        }
         state.settings.activeUser=role;state.settings.onboarded=true;
         state.settings.syncUrl=d?.url||p?.url||state.settings.syncUrl||FinanceSync.DEFAULT_URL;
         state.settings.autoSync=true;
@@ -2444,23 +2321,8 @@
         });
       }
 
-      function copyText(text, successMsg) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
-        } else fallbackCopy(text, successMsg);
-      }
-      function fallbackCopy(text, successMsg) {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); showToast(successMsg, 'success'); }
-        catch (e) { showToast('کپی خودکار انجام نشد؛ لطفاً متن را دستی کپی کنید.', 'error'); }
-        ta.remove();
-      }
-
       function initEvents() {
-        document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
-        document.getElementById('dash-go-audit-btn').addEventListener('click', () => switchView('audit'));
+        document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view, btn.dataset.tab)));
         document.querySelectorAll('[data-set-user]').forEach(btn => {
           btn.addEventListener('click', () => {
             if(FinanceSync.currentActor()||state.settings.onboarded)return;state.settings.activeUser = btn.dataset.setUser; saveState(); updateUserPills();
@@ -2478,7 +2340,6 @@
 
         document.getElementById('new-tx-btn').addEventListener('click', () => openTxModal());
         document.getElementById('mobile-quick-tx').addEventListener('click',()=>openTxModal());
-        document.getElementById('quick-sync-btn').addEventListener('click', () => syncPush());
         document.getElementById('retry-sync-btn').addEventListener('click',()=>syncPush());
         document.getElementById('new-acc-btn').addEventListener('click', () => openAccModal());
         document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
@@ -2696,13 +2557,46 @@
         });
 
         document.querySelectorAll('[data-role]').forEach(btn=>btn.addEventListener('click',()=>chooseRole(btn.dataset.role)));
+        document.getElementById('assistant-connect-btn').addEventListener('click',showRole);
+        document.getElementById('assistant-local').addEventListener('click',()=>chooseRole(connectRole,true));
+        document.getElementById('assistant-connect-form').addEventListener('submit',async e=>{
+          e.preventDefault();
+          if(!connectRole)return;
+          const form=e.currentTarget, role=connectRole, status=document.getElementById('role-status');
+          const input=document.getElementById('assistant-code');
+          const url=document.getElementById('assistant-server').value.trim()||FinanceSync.DEFAULT_URL;
+          if(url!==state.settings.syncUrl&&state.syncMeta?.base){
+            status.textContent='این دستگاه سابقه همگام‌سازی دارد. برای انتخاب سرور دیگر، از دستگاه یا مرورگر دیگری استفاده کنید.';
+            return;
+          }
+          const code=input.value.trim().replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)-(d<='٩'?0x660:0x6f0)));
+          if(!connectionAttempt||connectionAttempt.role!==role||connectionAttempt.url!==url){
+            connectionAttempt={role,url,token:FinanceSync.randomSecret()};
+          }
+          const controls=[...form.querySelectorAll('button,input'),...document.querySelectorAll('[data-role]'),document.getElementById('role-apply-link')];
+          controls.forEach(control=>control.disabled=true);
+          input.value='';
+          status.textContent='در حال اتصال…';
+          try{
+            await syncClient.connect(role,url,code,connectionAttempt.token);
+            connectionAttempt=null;
+            chooseRole(role);
+          }catch(error){status.textContent=error.message;}
+          finally{controls.forEach(control=>control.disabled=false);}
+        });
         document.getElementById('role-apply-link').addEventListener('click',async()=>{const el=document.getElementById('role-link');const value=el.value.trim();el.value='';await useJoinLink(value);});
-        document.getElementById('join-link-btn').addEventListener('click',async()=>{const el=document.getElementById('join-link-input'),value=el.value.trim();el.value='';await useJoinLink(value);});
-        document.getElementById('invite-create-btn').addEventListener('click',async()=>{try{const result=await syncClient.call('createInvite');const link=FinanceSync.inviteLink(result.invite,result.actor,state.settings.syncUrl);document.getElementById('invite-generated-link').value=link;document.getElementById('invite-generated').hidden=false;showToast('لینک خصوصی یک‌بارمصرف برای '+result.actor+' آماده است.','success');}catch(e){showToast('ساخت لینک ممکن نشد: '+e.message,'error');}});
-        document.getElementById('invite-copy-btn').addEventListener('click',()=>{const link=document.getElementById('invite-generated-link').value;if(link)copyText(link,'لینک خصوصی کپی شد.');});
-        document.getElementById('change-role-btn').addEventListener('click',()=>askConfirm('تغییر نقش دستگاه','اتصال آنلاین این دستگاه قطع می‌شود؛ اطلاعات محلی حذف نمی‌شود. برای نقش دیگر، لینک خصوصی همان نقش را باز کنید.',async()=>{state.settings.autoSync=false;try{if(FinanceSync.device())await syncClient.call('revokeDevice');}catch(e){}syncClient.logout();state.settings.onboarded=false;state.settings.replaceSampleOnConnect=false;saveState();renderAll();showRole();}));
+        document.getElementById('change-role-btn').addEventListener('click',()=>askConfirm('تغییر نقش دستگاه','اتصال آنلاین این دستگاه قطع می‌شود؛ اطلاعات محلی حذف نمی‌شود. برای اتصال دوباره، نقش و کد را وارد کنید.',async()=>{state.settings.autoSync=false;try{if(FinanceSync.device())await syncClient.call('revokeDevice');}catch(e){}syncClient.logout();state.settings.onboarded=false;state.settings.replaceSampleOnConnect=false;saveState();renderAll();showRole();}));
         document.getElementById('test-sync-btn').addEventListener('click',async()=>{const el=document.getElementById('diagnostic-status');if(!FinanceSync.device()){el.textContent='ابتدا دستگاه را فعال کنید.';return;}el.textContent='در حال آزمایش اتصال بدون تغییر تراکنش‌ها…';try{const r=await syncClient.call('selfTest');if(!r.readVerified||!r.writeVerified)throw Error('تست ناقص');el.textContent='خواندن و نوشتن روی تب تشخیصی موفق بود؛ هویت: '+r.actor;showToast('تست اتصال موفق بود.','success');}catch(e){el.textContent='تست ناموفق: '+e.message;showToast(el.textContent,'error');}});
-        document.getElementById('dashboard-period').addEventListener('change',e=>{state.settings.dashPeriod=e.target.value;saveState();renderDashboard();});
+        document.getElementById('assistant-new-account').addEventListener('click',()=>openAccModal());
+        document.getElementById('assistant-accounts').addEventListener('click',e=>{
+          const account=e.target.closest('[data-account-history]');
+          if(!account)return;
+          switchView('transactions');
+          document.getElementById('tx-filter-account').value=account.dataset.accountHistory;
+          renderTransactions();
+        });
+        const txDetails=document.getElementById('tx-details');
+        txDetails.addEventListener('invalid',()=>{txDetails.open=true;},true);
         document.getElementById('tx-date').addEventListener('change',updateTxDateHint);
         document.getElementById('tx-jalali-input').addEventListener('input',e=>{
           const parts=e.target.value.split(/[/.-]/).map(Core.num);const date=parts.length===3?Core.fromJalali(...parts):'';

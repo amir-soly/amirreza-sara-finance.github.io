@@ -104,5 +104,5 @@ function dashboard(s,h){
     card('پیش‌بینی هزینه ماه',m(projection),'بر اساس میانگین روزانه؛ نه مقدار قطعی')+
     (target?card('پیشرفت اهداف',f(Math.round(saved/target*100))+'٪',m(saved)+' از '+m(target)):'');
 }
-window.Planning={bind,render,dashboard};
+window.Planning={bind,render,dashboard,selectTab(next){if(keys[next]){tab=next;editing=null;}}};
 })();

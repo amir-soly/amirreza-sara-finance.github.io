@@ -29,14 +29,14 @@ function validURL(v){try{const u=new URL(v);return u.protocol==='https:'&&u.host
 function create(opts){
   let busy=false;
   const C=FinanceCore;
-  async function api(url, secret, action, extra={}){
+  async function api(url, secret, action, extra={}, expectedRole){
     const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),20000);
     try{
       const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:secret,...extra}),signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'follow'});
       const result=await res.json();
       if(result.protocol!==3)throw Error('نسخه قدیمی سرور؛ Code.gs جدید را دوباره Deploy کنید.');
       if(!result.ok){if(result.conflict){const e=Error('نسخه داده روی سرور تغییر کرده؛ دوباره تلاش کنید.');e.conflict=true;throw e;}throw Error(result.error||'پاسخ نامعتبر');}
-      if(result.actor){const d=device(), expected=d?.role||(opts.getState().settings.onboarded?opts.getState().settings.activeUser:'');if(expected&&result.actor!==expected)throw Error('لینک اتصال برای نقش دیگری است.');actor=result.actor;opts.actor?.(actor);if('aiEnabled' in result)aiEnabled=!!result.aiEnabled;}
+      if(result.actor){const d=device(), expected=expectedRole||d?.role||(opts.getState().settings.onboarded?opts.getState().settings.activeUser:'');if(expected&&result.actor!==expected)throw Error('لینک اتصال برای نقش دیگری است.');actor=result.actor;opts.actor?.(actor);if('aiEnabled' in result)aiEnabled=!!result.aiEnabled;}
       return result;
     }finally{clearTimeout(timer);}
   }
@@ -60,6 +60,14 @@ function create(opts){
     try{localStorage.removeItem(PENDING);}catch(e){}
     return result;
   }
+  async function connect(role, url, code, deviceToken){
+    if(device())throw Error('این دستگاه قبلاً متصل شده.');
+    if(!validRole(role)||!validURL(url))throw Error('نقش یا آدرس سرور درست نیست.');
+    const result=await api(url,'','connectWithCode',{role,code,deviceToken},role);
+    if(!result.deviceLinked||result.actor!==role)throw Error('اتصال دستگاه تأیید نشد.');
+    rememberDevice(url,deviceToken,role);
+    localStorage.removeItem(PENDING);
+  }
   async function login(){
     try{await call('login');opts.status('idle');opts.toast('ورود امن به حساب '+actor+' انجام شد.','success');opts.render();return true;}
     catch(e){actor='';opts.actor?.('');opts.status('error');opts.toast('ورود انجام نشد: '+e.message,'error');return false;}
@@ -68,11 +76,11 @@ function create(opts){
   async function sync(testOnly=false,automatic=false){
     if(busy)return;
     const s=opts.getState(),url=s.settings.syncUrl||'',secret=token(url);
-    if(!validURL(url)||secret.length<24){const msg='ابتدا دستگاه را با لینک نصب خصوصی فعال کنید.';opts.status('error',msg);if(!automatic)opts.toast(msg,'error');return;}
+    if(!validURL(url)||secret.length<24){const msg='ابتدا دستگاه را با کد اتصال فعال کنید.';opts.status('error',msg);if(!automatic)opts.toast(msg,'error');return;}
     busy=true;opts.status('busy');
     const buttonState=disabled=>{for(const id of ['quick-sync-btn','push-sync-btn','pull-sync-btn','test-sync-btn']){const el=document.getElementById(id);if(el)el.disabled=disabled;}};
     buttonState(true);
-    const notice=(status,msg)=>{if(status==='error'&&/Unauthorized/i.test(msg))msg='اتصال دستگاه معتبر نیست. اطلاعات را پاک نکنید؛ برای همین دستگاه پیوند فعال‌سازی تازه لازم است.';else if(status==='error'&&/fetch|network|abort|load failed/i.test(msg))msg='دسترسی به گوگل برقرار نشد. اتصال اینترنت را بررسی کنید؛ ثبت‌ها همچنان روی دستگاه محفوظ‌اند.';opts.status(status,msg);if(!automatic)opts.toast(msg,status==='ok'?'success':'error');};
+    const notice=(status,msg)=>{if(status==='error'&&/Unauthorized/i.test(msg))msg='اتصال دستگاه معتبر نیست. اطلاعات را پاک نکنید؛ دستگاه را دوباره با کد اتصال فعال کنید.';else if(status==='error'&&/fetch|network|abort|load failed/i.test(msg))msg='دسترسی به گوگل برقرار نشد. اتصال اینترنت را بررسی کنید؛ ثبت‌ها همچنان روی دستگاه محفوظ‌اند.';opts.status(status,msg);if(!automatic)opts.toast(msg,status==='ok'?'success':'error');};
     try{
       if(testOnly){await api(url,secret,'login');notice('ok','ورود امن به حساب '+actor+' موفق بود؛ داده‌ای ارسال نشده است.');opts.render();return;}
       const remote=await api(url,secret,'read'), data=C.validate(remote.data);
@@ -129,7 +137,7 @@ function create(opts){
     }catch(e){notice(e.conflict?'conflict':'error','همگام‌سازی انجام نشد: '+e.message);}
     finally{busy=false;buttonState(false);}
   }
-  return {sync,call,login,logout,pair,isBusy:()=>busy};
+  return {sync,call,login,logout,pair,connect,isBusy:()=>busy};
 }
 window.FinanceSync={create,token,setToken,validURL,currentActor,aiAvailable,device,rememberDevice,forgetDevice,randomSecret,parseInvite,captureInvite,pendingInvite,acceptInvite,inviteLink,DEFAULT_URL};
 })();

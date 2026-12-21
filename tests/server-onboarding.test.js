@@ -16,3 +16,16 @@ assert.equal(call({action:'login',token:device}).actor,'سارا');
 assert.equal(call({action:'revokeDevice',token:device}).ok,true);assert.equal(call({action:'login',token:device}).ok,false);
 assert.equal(call(body).ok,false);
 console.log('Server invitation tests passed');
+
+const codeDevice='e'.repeat(64), join={action:'connectWithCode',role:'سارا',deviceToken:codeDevice,code:'7712'};
+assert.equal(call(join).ok,false,'code disabled until configured');
+props.set('FINANCE_CONNECT_CODE_SARA','7712');
+access='ANYONE_WITH_LINK';assert.equal(call(join).ok,false);access='PRIVATE';
+assert.equal(call({...join,role:'امیررضا'}).ok,false,'the code cannot authorize the other role');
+assert.equal(call({...join,code:'0000'}).ok,false);
+assert.equal(call(join).deviceLinked,true);
+assert.equal(call(join).deviceLinked,true,'lost response can be retried');
+assert.equal(call({action:'login',token:codeDevice}).actor,'سارا');
+assert.equal(call({action:'revokeDevice',token:codeDevice}).ok,true);
+for(let attempt=0;attempt<5;attempt++)assert.equal(call({...join,code:'0000'}).ok,false);
+assert.equal(call(join).ok,false,'rate limit applies to a correct code after too many guesses');

@@ -53,6 +53,33 @@ function redeemInvite(body){
   p.setProperty(device,body.role);p.deleteProperty(key);
   return {ok:true,protocol:PROTOCOL,actor:body.role,deviceLinked:true};
 }
+function connectWithCode(body){
+  const role=body.role, token=body.deviceToken;
+  const suffix=role==='امیررضا'?'AMIR':role==='سارا'?'SARA':'';
+  if(!suffix||typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))throw Error('درخواست اتصال نامعتبر است.');
+  const p=PropertiesService.getScriptProperties(), device=deviceKey(token);
+  const existing=p.getProperty(device);
+  if(existing===role)return {ok:true,protocol:PROTOCOL,actor:role,deviceLinked:true};
+  if(existing)throw Error('این دستگاه به نقش دیگری متصل است.');
+  const expected=p.getProperty('FINANCE_CONNECT_CODE_'+suffix);
+  if(!expected||expected.length<4||expected.length>80)throw Error('کد اتصال این حساب روی سرور تنظیم نشده.');
+  const key='FINANCE_CONNECT_ATTEMPTS_'+suffix;
+  const now=Date.now();
+  let attempts=JSON.parse(p.getProperty(key)||'null');
+  if(!attempts||now>=attempts.until)attempts={count:0,until:now+15*60*1000};
+  if(attempts.count>=5)throw Error('تعداد تلاش‌ها زیاد بود. کمی بعد دوباره امتحان کنید.');
+  const code=typeof body.code==='string'&&body.code.length<=80?body.code:'';
+  let diff=code.length^expected.length;
+  for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^(code.charCodeAt(i)||0);
+  if(diff){
+    attempts.count++;
+    p.setProperty(key,JSON.stringify(attempts));
+    throw Error('کد اتصال درست نیست.');
+  }
+  p.setProperty(device,role);
+  p.deleteProperty(key);
+  return {ok:true,protocol:PROTOCOL,actor:role,deviceLinked:true};
+}
 function assertPrivateSheet(ss) {
   const access=DriveApp.getFileById(ss.getId()).getSharingAccess();
   if(access!==DriveApp.Access.PRIVATE)throw Error('Set spreadsheet General access to Restricted before syncing financial records.');
@@ -197,10 +224,10 @@ function doPost(e){
     const raw=e.postData.contents||'{}';
     if(raw.length>12000000)return response({ok:false,protocol:PROTOCOL,error:'Request too large'});
     const body=JSON.parse(raw);
-    if(body.action==='redeemInvite'){
+    if(body.action==='redeemInvite'||body.action==='connectWithCode'){
       const ss=spreadsheet();assertPrivateSheet(ss);
       lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('Busy, retry later');
-      return response(redeemInvite(body));
+      return response(body.action==='connectWithCode'?connectWithCode(body):redeemInvite(body));
     }
     const actor=authorizedActor(body.token);
     if(!actor)return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or individual tokens not configured'});
