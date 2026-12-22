@@ -1,5 +1,5 @@
 /* Versioned app-only offline shell; never cache personal API requests. */
-const CACHE_NAME = 'amirreza-sara-finance-v19';
+const CACHE_NAME = 'amirreza-sara-finance-v20';
 const PREFIX = 'amirreza-sara-finance-';
 const ASSETS = ['./','./index.html','./finance-core.js','./finance-sync.js','./planning.js','./receipts.js','./advanced.js','./onboarding.css','./assistant.css','./manifest.json','./launcher-180.png','./launcher-192.png','./launcher-512.png'];
 const allowed = new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));

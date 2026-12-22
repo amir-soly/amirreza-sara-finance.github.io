@@ -1300,8 +1300,28 @@
             </details>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title">نصب برنامه</div><button class="btn btn-primary btn-sm" id="install-app-btn" hidden>نصب برنامه</button></div>
-            <p class="card-sub" id="install-info">اندروید: در Chrome گزینه «نصب برنامه» را بزنید. آیفون: در Safari از منوی اشتراک‌گذاری، «افزودن به صفحه اصلی» را بزنید.</p>
+            <div class="card-header"><h2 class="card-title">نصب برنامه</h2></div>
+            <div class="install-devices" id="install-devices">
+              <button type="button" class="btn" data-install="android" aria-expanded="false" aria-controls="install-android">نصب روی اندروید</button>
+              <button type="button" class="btn" data-install="ios" aria-expanded="false" aria-controls="install-ios">نصب روی آیفون و آیپد</button>
+              <button type="button" class="btn" data-install="desktop" aria-expanded="false" aria-controls="install-desktop">نصب روی کامپیوتر</button>
+            </div>
+            <p class="card-sub" id="install-info" role="status"></p>
+            <div id="install-ios" class="install-guide" hidden>
+              <p class="card-sub">این صفحه را در Safari باز کنید و مراحل زیر را انجام دهید.</p>
+              <ol class="install-steps">
+                <li><div class="install-visual" aria-hidden="true"><span class="install-illustration">↑</span></div><strong>اشتراک‌گذاری</strong><small>در Safari روی مربع با فلش بالا بزنید.</small></li>
+                <li><div class="install-visual" aria-hidden="true"><span class="install-illustration">＋</span></div><strong>افزودن به صفحه اصلی</strong><small lang="en" dir="ltr">Add to Home Screen</small></li>
+                <li><div class="install-visual" aria-hidden="true"><img src="./launcher-180.png" alt="" width="44" height="44"></div><strong>افزودن</strong><small>اگر «Open as Web App» را دیدید، روشنش کنید و «Add» را بزنید.</small></li>
+              </ol>
+              <p class="card-sub">اگر گزینه مرحله دوم را ندیدید، پایین منوی اشتراک‌گذاری «Edit Actions» را بزنید.</p>
+            </div>
+            <div id="install-android" class="install-guide" hidden>
+              <p class="card-sub">اگر پنجره نصب باز نشد، لینک را در Chrome باز کنید و از منوی سه‌نقطه «افزودن به صفحه اصلی» و سپس «نصب» را بزنید.</p>
+            </div>
+            <div id="install-desktop" class="install-guide" hidden>
+              <p class="card-sub">اگر پنجره نصب باز نشد، سایت را در Chrome یا Edge باز کنید و روی آیکون نصب کنار نوار آدرس بزنید.</p>
+            </div>
           </div>
         </section>
       </main>
@@ -2631,8 +2651,45 @@
       function updateTxDateHint(){const day=document.getElementById('tx-date').value;const jalali=Core.jalaliParts(day);document.getElementById('tx-jalali-hint').textContent=formatJalali(day);const input=document.getElementById('tx-jalali-input');input.value=jalali?toFa(jalali.year+'/'+String(jalali.month).padStart(2,'0')+'/'+String(jalali.day).padStart(2,'0')):'';input.setCustomValidity('');}
       function renderPlanning(){Planning.render();}
       let installPrompt;
-      window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('install-app-btn').hidden=false;});
-      document.getElementById('install-app-btn').addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;document.getElementById('install-app-btn').hidden=true;}});
+      const installDevices=document.getElementById('install-devices');
+      const installInfo=document.getElementById('install-info');
+      const installButtons=[...installDevices.querySelectorAll('[data-install]')];
+      const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+      function showInstallGuide(platform){
+        for(const button of installButtons){
+          const visible=button.dataset.install===platform;
+          button.setAttribute('aria-expanded',String(visible));
+          document.getElementById(button.getAttribute('aria-controls')).hidden=!visible;
+        }
+      }
+      function showInstalled(){
+        installPrompt=null;
+        showInstallGuide('');
+        installInfo.textContent='برنامه روی این دستگاه نصب شده است.';
+      }
+      if(standalone())showInstalled();
+      window.addEventListener('beforeinstallprompt',event=>{
+        event.preventDefault();
+        installPrompt=event;
+        const platform=/Android/i.test(navigator.userAgent)?'android':'desktop';
+        installButtons.find(button=>button.dataset.install===platform).classList.add('btn-primary');
+      });
+      window.addEventListener('appinstalled',showInstalled);
+      for(const button of installButtons)button.addEventListener('click',async()=>{
+        const platform=button.dataset.install;
+        if(standalone()&&platform!=='ios'){showInstalled();return;}
+        const currentPlatform=/Android/i.test(navigator.userAgent)?'android':'desktop';
+        if(platform!==currentPlatform||!installPrompt){showInstallGuide(platform);return;}
+        const prompt=installPrompt;
+        installPrompt=null;
+        button.classList.remove('btn-primary');
+        showInstallGuide('');
+        try{
+          await prompt.prompt();
+          const choice=await prompt.userChoice;
+          if(choice?.outcome==='accepted')installInfo.textContent='درخواست نصب تأیید شد.';
+        }catch(error){showInstallGuide(platform);}
+      });
       initPwa();initEvents();renderAll();launchApp();
       if(storageFailed)showToast('خواندن داده‌های محلی ناموفق بود؛ داده قبلی بازنویسی نمی‌شود.','error');
       else saveState();

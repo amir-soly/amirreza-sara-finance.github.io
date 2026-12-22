@@ -75,3 +75,11 @@ summary { cursor: pointer; }
 }
 .account-row { width: 100%; background: transparent; color: var(--text); border-inline: 0; border-bottom: 0; font: inherit; text-align: start; cursor: pointer; }
 .account-row:hover { background: var(--surface-2); }
+.install-devices { display:flex; flex-wrap:wrap; gap:.55rem; }
+.install-guide { margin-top:.85rem; }
+.install-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; padding:0; list-style:none; }
+.install-steps li { min-width:0; padding:.65rem; border:1px solid var(--border); border-radius:12px; }
+.install-steps strong,.install-steps small { display:block; margin-top:.35rem; }
+.install-visual { display:grid; place-items:center; min-height:52px; border-radius:10px; background:var(--primary-soft); color:var(--primary); }
+.install-visual img { border-radius:10px; }
+.install-illustration { display:grid; place-items:center; width:28px; height:28px; border:1px solid currentColor; border-radius:6px; font-size:1.2rem; line-height:1; }
