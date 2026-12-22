@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-title" content="امیررضا و سارا" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./onboarding.css" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./launcher-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./launcher-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -916,7 +916,7 @@
   </div>
   <div class="role-cover" id="role-cover" role="dialog" aria-modal="true" aria-labelledby="role-title" hidden>
     <div class="role-card">
-      <img src="./icon-192.png" class="role-mark" alt="نشان امیررضا و سارا">
+      <img src="./launcher-192.png" class="role-mark" alt="نشان امیررضا و سارا">
       <h1 id="role-title">خوش آمدی!</h1>
       <p>فقط یک بار بگو چه کسی هستی. از این به بعد ثبت‌ها به نام تو انجام می‌شوند.</p>
       <div class="role-options">
@@ -1301,7 +1301,7 @@
           </div>
           <div class="card">
             <div class="card-header"><div class="card-title">نصب برنامه</div><button class="btn btn-primary btn-sm" id="install-app-btn" hidden>نصب برنامه</button></div>
-            <p class="card-sub" id="install-info">از منوی مرورگر «افزودن به صفحه اصلی» را انتخاب کنید.</p>
+            <p class="card-sub" id="install-info">اندروید: در Chrome گزینه «نصب برنامه» را بزنید. آیفون: در Safari از منوی اشتراک‌گذاری، «افزودن به صفحه اصلی» را بزنید.</p>
           </div>
         </section>
       </main>
@@ -2621,33 +2621,11 @@
         setInterval(()=>autoConnect(),35000);
       }
 
-      // PWA setup: uses external manifest.json & sw.js when hosted on HTTP/HTTPS, with inline fallback
       function initPwa() {
-        try {
-          if (location.protocol === 'https:' || location.protocol === 'http:') {
-
-            if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.register('./sw.js').catch(() => {document.getElementById('install-info').textContent='آماده‌سازی آفلاین ممکن نشد؛ اتصال اینترنت را بررسی کنید.';});
-            }
-          } else {
-            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0B0E13" stroke="#D4AF37" stroke-width="6"/><polygon points="96,34 158,96 96,158 34,96" fill="none" stroke="#D4AF37" stroke-width="5"/><path d="M68 122 L96 64 L124 122" fill="none" stroke="#F6F2EA" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-            const manifest = {
-              name: 'امیررضا و سارا - مدیریت مالی و حسابرسی',
-              short_name: 'امیررضا و سارا',
-              start_url: '.',
-              display: 'standalone',
-              background_color: '#0B0E13',
-              theme_color: '#0B0E13',
-              lang: 'fa-IR',
-              dir: 'rtl',
-              icons: [{ src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg), sizes: '192x192 512x512', type: 'image/svg+xml' }]
-            };
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-            document.head.appendChild(link);
-          }
-        } catch (e) {}
+        if (!['https:', 'http:'].includes(location.protocol) || !('serviceWorker' in navigator)) return;
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          document.getElementById('install-info').textContent='آماده‌سازی آفلاین ممکن نشد؛ اتصال اینترنت را بررسی کنید.';
+        });
       }
 
       function updateTxDateHint(){const day=document.getElementById('tx-date').value;const jalali=Core.jalaliParts(day);document.getElementById('tx-jalali-hint').textContent=formatJalali(day);const input=document.getElementById('tx-jalali-input');input.value=jalali?toFa(jalali.year+'/'+String(jalali.month).padStart(2,'0')+'/'+String(jalali.day).padStart(2,'0')):'';input.setCustomValidity('');}
