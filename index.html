@@ -1020,6 +1020,7 @@
           <div class="home-columns">
             <section class="card home-card"><header><h2>هدف‌های ما</h2><button class="btn btn-sm" data-view="planning" data-tab="goals">همه هدف‌ها</button></header><div id="home-goals"></div></section>
             <section class="card home-card"><header><h2>پرداخت‌های پیش رو</h2><button class="btn btn-sm" data-view="planning" data-tab="calendar">همه پرداخت‌ها</button></header><div id="home-payments"></div></section>
+          <div id="home-payment-forecast"></div>
           </div>
           <section class="card home-card"><header><h2>آخرین اتفاقات مالی</h2><button class="btn btn-sm" data-view="transactions">همه تراکنش‌ها</button></header><div id="home-recent"></div></section>
         </section>
@@ -1763,6 +1764,8 @@
         list('home-payments',state.schedules.filter(r=>r.active!==false && r.kind!=='income')
           .sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,3)
           .map(r=>row(r.name,formatJalali(r.nextDate)+(r.nextDate<=today?' · موعد رسیده':''),formatMoney(r.dueAmount))), 'پرداختی برای پیگیری ندارید.');
+        document.getElementById('home-payment-forecast').innerHTML=
+          Planning.paymentSummary(state,{Core,escapeHtml,formatMoney});
         const kinds={income:'درآمد',expense:'خرج',transfer:'انتقال',adjustment:'اصلاح موجودی'};
         list('home-recent',[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,5)
           .map(t=>row(t.description,kinds[t.type]+' · '+formatJalali(t.date),(t.type==='income'?'+':t.type==='expense'?'−':'')+formatMoney(t.amountToman), 'text-'+t.type)), 'هنوز تراکنشی ثبت نشده.');
@@ -2197,8 +2200,18 @@
         showToast('فایل CSV آماده باز شدن در Excel و Google Sheets دانلود شد.', 'success');
       }
 
+      function hasOpenDraft() {
+        return !!document.querySelector('.modal-backdrop.open, .view.active #planning-form[data-dirty="true"]') ||
+          [...document.querySelectorAll('.view.active [data-actual-input]')].some(input=>input.value!==input.defaultValue);
+      }
+
+      function refreshAfterSync() {
+        if(hasOpenDraft())updateSyncIndicators();
+        else renderAll();
+      }
+
       const syncClient = FinanceSync.create({
-        getState:()=>state, save:()=>saveState(), render:()=>renderAll(), toast:showToast,
+        getState:()=>state, save:()=>saveState(), render:refreshAfterSync, toast:showToast,
         status:(status,detail='')=>{syncStatus=status;syncDetail=detail;updateSyncIndicators();},
         audit:(msg)=>addAudit('sync',msg),
         confirm:askConfirm, actor:(a)=>{if(a)state.settings.activeUser=a;updateUserPills();saveState();}
@@ -2211,7 +2224,7 @@
       }
       async function autoConnect(manual=false){
         if(autoRunning||syncClient.isBusy()){if(manual)showToast('همگام‌سازی در حال اجراست؛ کمی صبر کنید.','success');return;}
-        if(!manual&&(!state.settings.autoSync||document.hidden))return;
+        if(!manual&&(!state.settings.autoSync||document.hidden||hasOpenDraft()))return;
         const report=(msg)=>{syncStatus='error';syncDetail=msg;updateSyncIndicators();if(manual)showToast(msg,'error');};
         if(storageFailed){report('ذخیرهٔ محلی مشکل دارد؛ اطلاعات را پاک نکنید و نسخه پشتیبان بگیرید.');return;}
         if(!navigator.onLine){report('اینترنت دستگاه در دسترس نیست. بعد از وصل‌شدن دوباره تلاش می‌شود.');return;}
@@ -2221,7 +2234,7 @@
           const pending=FinanceSync.pendingInvite(),device=FinanceSync.device();
           if(pending&&!device&&pending.role===state.settings.activeUser){
             state.settings.syncUrl=pending.url;syncStatus='busy';syncDetail='در حال فعال‌سازی دستگاه…';updateSyncIndicators();
-            await syncClient.pair(state.settings.activeUser);state.settings.autoSync=true;saveState();renderAll();
+            await syncClient.pair(state.settings.activeUser);state.settings.autoSync=true;saveState();refreshAfterSync();
           }
           // Migrate a previously authorized session without forcing a new login on daily use.
           if(!FinanceSync.device()&&FinanceSync.token(state.settings.syncUrl)){

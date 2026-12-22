@@ -196,5 +196,36 @@
     }else return '';
     return d.toISOString().slice(0,10);
   }
-  return {KEYS,num,finite,today,validDate,jalaliParts,monthKey,monthLabel,monthEnds,fromJalali,previousMonth,balance,netWorth,totals,snapshot,withoutSampleData,normalize,validate,merge,eq,parseCSV,csvCell,advance};
+  function paymentForecast(accounts, transactions, schedules, date=today()) {
+    const month=monthKey(date), end=monthEnds(month);
+    const byId=new Map(accounts.map(account=>[account.id,account]));
+    const posted=new Set(transactions.map(tx=>tx.id));
+    const projected=[];
+    let due=0, overdue=0;
+    for(const schedule of schedules){
+      if(schedule.active===false || !validDate(schedule.nextDate))continue;
+      for(let day=schedule.nextDate;day&&day<=end;day=advance(day,schedule.interval)){
+        if(posted.has('schedule_'+schedule.id+'_'+day))continue;
+        const amount=finite(schedule.dueAmount);
+        const isPayment=schedule.kind==='expense'||(schedule.kind==='transfer'&&byId.get(schedule.toAccountId)?.type==='liability');
+        if(isPayment){
+          if(monthKey(day)===month)due+=amount;
+          else overdue+=amount;
+        }
+        projected.push({date:day<date?date:day,type:schedule.kind,amountToman:amount,accountId:schedule.accountId,toAccountId:schedule.toAccountId});
+      }
+    }
+    const rows=accounts.filter(account=>account.type!=='liability'&&(!account.archived||projected.some(tx=>tx.accountId===account.id||tx.toAccountId===account.id)))
+      .map(account=>({
+        account,
+        current:balance(account,transactions,date),
+        expected:balance(account,[...transactions,...projected],end)
+      }));
+    return {
+      due,overdue,rows,
+      current:rows.reduce((sum,row)=>sum+row.current,0),
+      expected:rows.reduce((sum,row)=>sum+row.expected,0)
+    };
+  }
+  return {KEYS,num,finite,today,validDate,jalaliParts,monthKey,monthLabel,monthEnds,fromJalali,previousMonth,balance,netWorth,totals,snapshot,withoutSampleData,normalize,validate,merge,eq,parseCSV,csvCell,advance,paymentForecast};
 });

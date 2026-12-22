@@ -22,7 +22,7 @@ function render(){
   const bar=(v,max)=>'<div class="progress-track"><div class="progress-fill" style="width:'+Math.max(0,Math.min(100,v/max*100))+'%;background:'+(v>=max?'var(--expense)':'var(--income)')+'"></div></div>';
   const header='<div class="section-toolbar"><div><strong>برنامه‌ریزی مالی مشترک</strong><div class="card-sub">بودجه، هدف‌ها، تعهدات و ارزش دارایی‌ها در یک نگاه</div></div></div><div class="planning-tabs">'+tabs.map(([id,label])=>'<button class="btn '+(tab===id?'btn-primary':'')+'" data-plan-tab="'+id+'">'+label+'</button>').join('')+'</div>';
   const x=editing&&s[keys[tab]].find(r=>r.id===editing)||{};
-  let title='',hint='',form='',list='';
+  let title='',hint='',form='',list='',summary='';
   if(tab==='budget'){
     title='بودجه ماهانه';hint='بودجه و هزینه واقعی همان ماه شمسی، شامل تراکنش‌های در انتظار بررسی.';
     form=select('دوره','month',months.map(mo=>opt(mo,ml(mo))).join(''))+select('دسته هزینه','category',categories.map(c=>opt(c,c)).join(''))+amountField('سقف بودجه (تومان)','limit',x.limit||'');
@@ -32,6 +32,7 @@ function render(){
     form=field('نام هدف','name','text',x.name||'')+amountField('مبلغ هدف (تومان)','target',x.target||'')+amountField('مبلغ پس‌اندازشده (تومان)','saved',x.saved||0)+field('تاریخ هدف','dueDate','date',x.dueDate||Core.today());
     list=s.goals.map(g=>'<article class="planning-item"><h3>'+e(g.name)+'</h3><div class="card-sub">'+m(g.saved)+' از '+m(g.target)+'</div>'+bar(g.saved,g.target)+'<strong>'+f(Math.min(100,Math.round(g.saved/g.target*100)))+'٪ پیشرفت</strong><div class="card-sub">تاریخ هدف: '+date(g.dueDate)+'</div><div class="actions">'+button('به‌روزرسانی','edit',g.id)+erase(g.id)+'</div></article>').join('');
   }else if(tab==='calendar'){
+    summary=paymentSummary(s,ctx,true);
     title='تقویم مالی، اقساط و تراکنش‌های تکرارشونده';hint='با ثبت وقوع، فقط یک تراکنش دفتری ساخته می‌شود؛ این برنامه پول واقعی جابه‌جا نمی‌کند. اصل وام را به‌صورت انتقال به حساب بدهی، سود یا کارمزد را به‌صورت هزینه جدا ثبت کنید.';
     form=field('نام تعهد یا تراکنش','name','text',x.name||'')+amountField('مبلغ (تومان)','dueAmount',x.dueAmount||'')+field('سررسید بعدی','nextDate','date',x.nextDate||Core.today())+select('تکرار','interval',opt('once','یک‌بار')+opt('weekly','هفتگی')+opt('monthly','ماهانه شمسی'))+select('نوع','kind',opt('expense','هزینه')+opt('income','درآمد')+opt('transfer','انتقال / اصل بدهی'))+select('حساب','accountId',opt('','انتخاب حساب')+accountOptions)+select('حساب مقصد (انتقال)','toAccountId',opt('','ندارد')+accountOptions)+select('دسته هزینه/درآمد','category',opt('سایر هزینه‌ها','سایر هزینه‌ها')+categories.map(c=>opt(c,c)).join('')+['حقوق و دستمزد','درآمد جانبی / فریلنس','انتقال داخلی بین حساب‌ها'].map(c=>opt(c,c)).join(''));
     list=[...s.schedules].sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).map(r=>'<article class="planning-item"><h3>'+e(r.name)+'</h3><div class="card-sub">سررسید: '+date(r.nextDate)+(r.active!==false&&r.nextDate<=Core.today()?' · <span class="text-expense">موعد رسیده</span>':'')+'</div><strong>'+m(r.dueAmount)+'</strong><div class="card-sub">'+(r.interval==='monthly'?'ماهانه':r.interval==='weekly'?'هفتگی':'یک‌بار')+' · '+(r.active===false?'پایان‌یافته':'فعال')+'</div><div class="actions">'+(r.active!==false?button('ثبت وقوع','post',r.id):'')+button('ویرایش','edit',r.id)+erase(r.id)+'</div></article>').join('');
@@ -44,7 +45,7 @@ function render(){
     form=field('نام دسته','name','text',x.name||'')+select('نوع','type',opt('expense','هزینه')+opt('income','درآمد')+opt('transfer','انتقال'));
     list=s.categories.map(c=>'<article class="planning-item"><h3>'+e(c.name)+'</h3><div class="card-sub">'+({income:'درآمد',expense:'هزینه',transfer:'انتقال'}[c.type])+'</div><div class="actions">'+button('ویرایش','edit',c.id)+erase(c.id)+'</div></article>').join('');
   }
-  root.innerHTML=header+'<div class="card"><div class="card-header"><div><h2 class="card-title">'+title+'</h2><p class="card-sub">'+hint+'</p></div></div><form id="planning-form" class="planning-form">'+form+'<div><button class="btn btn-primary" type="submit">'+(editing?'ذخیره تغییرات':'افزودن')+'</button> '+(editing?'<button type="button" class="btn" data-plan-action="cancel">انصراف</button>':'')+'</div></form></div><div class="planning-list">'+(list||'<div class="empty-state">هنوز موردی ثبت نشده است.</div>')+'</div>';
+  root.innerHTML=header+summary+'<div class="card"><div class="card-header"><div><h2 class="card-title">'+title+'</h2><p class="card-sub">'+hint+'</p></div></div><form id="planning-form" class="planning-form">'+form+'<div><button class="btn btn-primary" type="submit">'+(editing?'ذخیره تغییرات':'افزودن')+'</button> '+(editing?'<button type="button" class="btn" data-plan-action="cancel">انصراف</button>':'')+'</div></form></div><div class="planning-list">'+(list||'<div class="empty-state">هنوز موردی ثبت نشده است.</div>')+'</div>';
   const fm=root.querySelector('form');
   for(const [key,value] of Object.entries(x))if(fm.elements[key]&&fm.elements[key].tagName==='SELECT')fm.elements[key].value=value;
   if(tab==='budget')fm.elements.month.value=x.month||selectedMonth;
@@ -71,6 +72,10 @@ function bind(o){
       });
     }
   });
+  root.addEventListener('input',ev=>{
+    const form=ev.target.closest('#planning-form');
+    if(form)form.dataset.dirty='true';
+  });
   root.addEventListener('change',ev=>{if(tab==='budget'&&ev.target.name==='month'){selectedMonth=ev.target.value;editing=null;render();}});
   root.addEventListener('submit',ev=>{
     if(ev.target.id!=='planning-form')return;ev.preventDefault();
@@ -86,6 +91,17 @@ function bind(o){
       s[k]=candidate[k];ctx.audit(editing?'edit':'create','به‌روزرسانی '+tabs.find(x=>x[0]===tab)[1]);editing=null;ctx.save();ctx.render();ctx.toast('اطلاعات برنامه‌ریزی ثبت شد.','success');
     }catch(err){ctx.toast(err.message,'error');}
   });
+}
+function paymentSummary(s,{Core,escapeHtml:e,formatMoney:m},detailed=false){
+  const p=Core.paymentForecast(s.accounts,s.transactions,s.schedules);
+  const row=(label,value)=>'<div class="stmt-row"><span>'+label+'</span><strong>'+value+'</strong></div>';
+  const totals=row('موجودی فعلی',m(p.current))+row('پرداخت‌های باقی‌مانده این ماه',m(p.due))+
+    (p.overdue?row('بدهی سررسیدشده از ماه‌های قبل',m(p.overdue)):'')+
+    row('موجودی برآوردی پایان ماه',m(p.expected));
+  const accounts=detailed?p.rows.map(({account,current,expected})=>row(e(account.name),m(current)+' ← '+m(expected))).join(''):'';
+  return '<div class="card"><h3 class="card-title">برآورد مالی تا پایان ماه</h3>'+totals+
+    '<p class="card-sub">بر اساس ثبت‌های فعلی و برنامه‌های درآمد و پرداخت، با احتساب معوقه‌ها.</p>'+
+    (accounts?'<details><summary>مانده فعلی و برآورد هر حساب</summary>'+accounts+'</details>':'')+'</div>';
 }
 function dashboard(s,h){
   const {Core,escapeHtml:e,formatMoney:m,toFa:f}=h,month=Core.monthKey(Core.today());
@@ -104,5 +120,5 @@ function dashboard(s,h){
     card('پیش‌بینی هزینه ماه',m(projection),'بر اساس میانگین روزانه؛ نه مقدار قطعی')+
     (target?card('پیشرفت اهداف',f(Math.round(saved/target*100))+'٪',m(saved)+' از '+m(target)):'');
 }
-window.Planning={bind,render,dashboard,selectTab(next){if(keys[next]){tab=next;editing=null;}}};
+window.Planning={bind,render,dashboard,paymentSummary,selectTab(next){if(keys[next]){tab=next;editing=null;}}};
 })();

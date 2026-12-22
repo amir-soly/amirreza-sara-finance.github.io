@@ -30,3 +30,23 @@ assert.deepEqual(clean.transactions.map(row=>row.id), ['real-expense']);
 assert.deepEqual(clean.auditLog.map(row=>row.id), ['actual-log']);
 const afterMerge = C.merge(C.snapshot({}), clean, C.withoutSampleData(sampleAndReal, [clean]));
 assert.deepEqual(afterMerge.data, clean, 'legacy rows do not return on a fresh pull');
+
+const forecastAccounts=[
+  {id:'cash',type:'cash',openingBalance:1000},
+  {id:'bank',type:'bank',openingBalance:400},
+  {id:'loan',type:'liability',openingBalance:500}
+];
+const forecastSchedules=[
+  {id:'weekly',kind:'expense',accountId:'cash',dueAmount:30,nextDate:'2026-12-21',interval:'weekly'},
+  {id:'loan',kind:'transfer',accountId:'bank',toAccountId:'loan',dueAmount:100,nextDate:'2026-12-19',interval:'once'},
+  {id:'internal',kind:'transfer',accountId:'cash',toAccountId:'bank',dueAmount:50,nextDate:'2026-12-21',interval:'once'},
+  {id:'income',kind:'income',accountId:'bank',dueAmount:20,nextDate:'2026-12-21',interval:'once'}
+];
+const forecast=C.paymentForecast(forecastAccounts,[],forecastSchedules,'2026-12-22');
+assert.equal(forecast.current,1400);
+assert.equal(forecast.due,120,'all four remaining weekly payments in Dey');
+assert.equal(forecast.overdue,130,'overdue loan and weekly payment');
+assert.equal(forecast.expected,1170);
+assert.deepEqual(forecast.rows.map(x=>x.expected),[800,370]);
+const alreadyPosted={id:'schedule_loan_2026-12-19',date:'2026-12-19',type:'transfer',accountId:'bank',toAccountId:'loan',amountToman:100};
+assert.equal(C.paymentForecast(forecastAccounts,[alreadyPosted],forecastSchedules,'2026-12-22').expected,1170);
