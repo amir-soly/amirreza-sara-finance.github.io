@@ -1013,15 +1013,15 @@
         <!-- VIEW: DASHBOARD -->
         <section class="view active" id="view-dashboard">
           <div class="home-greeting"><div><h2 id="home-greeting"></h2><p id="home-date"></p></div><button class="btn btn-sm" data-view="sync">تنظیمات</button></div>
-          <div class="home-money card">
-            <div class="home-balance"><span>مجموع موجودی حساب‌ها</span><strong id="home-balance"></strong></div>
-            <div class="home-month"><div><span>درآمد این ماه</span><strong id="home-income"></strong></div><div><span>خرج این ماه</span><strong id="home-expense"></strong></div></div>
+          <div class="home-money">
+            <div class="home-balance card"><span>مجموع موجودی حساب‌ها</span><strong id="home-balance"></strong></div>
+            <div class="home-month"><div class="card"><span>درآمد این ماه</span><strong id="home-income"></strong></div><div class="card"><span>خرج این ماه</span><strong id="home-expense"></strong></div></div>
           </div>
           <div class="home-columns">
-            <section class="card home-card"><header><h2>هدف‌های ما</h2><button class="btn btn-sm" data-view="planning" data-tab="goals">همه هدف‌ها</button></header><div id="home-goals"></div></section>
+            <div id="home-payment-forecast"></div>
             <section class="card home-card"><header><h2>پرداخت‌های پیش رو</h2><button class="btn btn-sm" data-view="planning" data-tab="calendar">همه پرداخت‌ها</button></header><div id="home-payments"></div></section>
-          <div id="home-payment-forecast"></div>
           </div>
+          <section class="card home-card"><header><h2>هدف‌های ما</h2><button class="btn btn-sm" data-view="planning" data-tab="goals">همه هدف‌ها</button></header><div id="home-goals"></div></section>
           <section class="card home-card"><header><h2>آخرین اتفاقات مالی</h2><button class="btn btn-sm" data-view="transactions">همه تراکنش‌ها</button></header><div id="home-recent"></div></section>
         </section>
 
@@ -1520,6 +1520,12 @@
         return sign + toFa(abs) + unit;
       }
 
+      function dashboardMoney(amount, prefix='') {
+        const value=formatMoney(amount,false);
+        return '<span class="money-value"><bdi dir="ltr">'+(value.startsWith('−')?'':prefix)+value+
+          '</bdi><span class="money-unit">'+(state.settings.currency==='IRR'?'ریال':'تومان')+'</span></span>';
+      }
+
       function formatJalali(isoDate) {
         if (!isoDate) return '—';
         try {
@@ -1771,11 +1777,11 @@
         const set=(id,text)=>{document.getElementById(id).textContent=text;};
         set('home-greeting','سلام '+state.settings.activeUser+'!');
         set('home-date',formatJalali(today));
-        set('home-balance',formatMoney(balance));
-        set('home-income',formatMoney(totals.income));
-        set('home-expense',formatMoney(totals.expense));
+        document.getElementById('home-balance').innerHTML=dashboardMoney(balance);
+        document.getElementById('home-income').innerHTML=dashboardMoney(totals.income);
+        document.getElementById('home-expense').innerHTML=dashboardMoney(totals.expense);
         const list=(id,rows,empty)=>{document.getElementById(id).innerHTML=rows.join('')||'<p class="home-empty">'+empty+'</p>';};
-        const row=(title,detail,amount,kind='')=>'<div class="home-row"><div><strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(detail)+'</small></div><b class="'+kind+'">'+escapeHtml(amount)+'</b></div>';
+        const row=(title,detail,amount,kind='',prefix='')=>'<div class="home-row"><div><strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(detail)+'</small></div><b class="'+kind+'">'+(typeof amount==='number'?dashboardMoney(amount,prefix):escapeHtml(amount))+'</b></div>';
         list('home-goals',state.goals.filter(g=>g.target>g.saved).slice(0,2).map(g=>{
           const percent=Math.max(0,Math.min(100,Math.round(100*g.saved/g.target)));
           return row(g.name,formatMoney(g.saved)+' از '+formatMoney(g.target),toFa(percent)+'٪')+
@@ -1783,12 +1789,12 @@
         }),'هنوز هدف فعالی ندارید.');
         list('home-payments',state.schedules.filter(r=>r.active!==false && r.kind!=='income')
           .sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,3)
-          .map(r=>row(r.name,formatJalali(r.nextDate)+(r.nextDate<=today?' · موعد رسیده':''),formatMoney(r.dueAmount))), 'پرداختی برای پیگیری ندارید.');
+          .map(r=>row(r.name,formatJalali(r.nextDate)+(r.nextDate<=today?' · موعد رسیده':''),r.dueAmount)), 'پرداختی برای پیگیری ندارید.');
         document.getElementById('home-payment-forecast').innerHTML=
-          Planning.paymentSummary(state,{Core,escapeHtml,formatMoney});
+          Planning.paymentSummary(state,{Core,escapeHtml,formatMoney:dashboardMoney});
         const kinds={income:'درآمد',expense:'خرج',transfer:'انتقال',adjustment:'اصلاح موجودی'};
         list('home-recent',[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,5)
-          .map(t=>row(t.description,kinds[t.type]+' · '+formatJalali(t.date),(t.type==='income'?'+':t.type==='expense'?'−':'')+formatMoney(t.amountToman), 'text-'+t.type)), 'هنوز تراکنشی ثبت نشده.');
+          .map(t=>row(t.description,kinds[t.type]+' · '+formatJalali(t.date),t.amountToman, 'text-'+t.type,t.type==='income'?'+':t.type==='expense'?'−':'')), 'هنوز تراکنشی ثبت نشده.');
       }
 
       function renderAccounts() {

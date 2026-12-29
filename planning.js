@@ -99,7 +99,7 @@ function paymentSummary(s,{Core,escapeHtml:e,formatMoney:m},detailed=false){
     (p.overdue?row('بدهی سررسیدشده از ماه‌های قبل',m(p.overdue)):'')+
     row('موجودی برآوردی پایان ماه',m(p.expected));
   const accounts=detailed?p.rows.map(({account,current,expected})=>row(e(account.name),m(current)+' ← '+m(expected))).join(''):'';
-  return '<div class="card"><h3 class="card-title">برآورد مالی تا پایان ماه</h3>'+totals+
+  return '<div class="card payment-summary"><h3 class="card-title">برآورد مالی تا پایان ماه</h3>'+totals+
     '<p class="card-sub">بر اساس ثبت‌های فعلی و برنامه‌های درآمد و پرداخت، با احتساب معوقه‌ها.</p>'+
     (accounts?'<details><summary>مانده فعلی و برآورد هر حساب</summary>'+accounts+'</details>':'')+'</div>';
 }
