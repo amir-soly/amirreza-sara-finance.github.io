@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0E13" />
+  <meta name="theme-color" content="#f5f4fb" />
   <meta name="referrer" content="no-referrer" />
   <meta name="description" content="دستیار روزمره امیررضا و سارا" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,9 +13,7 @@
   <link rel="stylesheet" href="./onboarding.css" />
   <link rel="icon" type="image/png" href="./launcher-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./launcher-180.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="./fonts/shabnam-regular.woff2" as="font" type="font/woff2" crossorigin>
   <title>امیررضا و سارا | دستیار روزمره</title>
   <script src="./finance-core.js"></script>
   <script src="./planning.js"></script>
@@ -65,7 +63,7 @@
       --radius-sm: 11px;
       --sidebar-w: 272px;
       --bottom-nav-h: 70px;
-      --font: 'Vazirmatn', 'Vazirmatn FD', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+      --font: 'Shabnam', 'Estedad', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
     }
 
     /* Warm Ivory & Champagne (Daytime Light Mode) */
@@ -897,11 +895,11 @@
   <div id="launch-cover" class="launch-cover" role="status" aria-label="در حال آماده‌سازی اپلیکیشن">
     <div class="launch-inner">
       <svg class="launch-mark" viewBox="0 0 144 144" fill="none" aria-hidden="true">
-        <defs><linearGradient id="splashGold" x1="5" y1="5" x2="138" y2="142" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe69b"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#967220"/></linearGradient></defs>
-        <path class="launch-outline" d="M72 11 133 72 72 133 11 72Z" stroke="url(#splashGold)" stroke-width="3.2" stroke-linejoin="round"/>
-        <rect class="launch-square" x="35" y="35" width="74" height="74" rx="2" stroke="url(#splashGold)" stroke-width="1.5" opacity=".65"/>
-        <path class="launch-letter" d="M48 94 72 43 96 94" stroke="#f8f0dc" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="launch-diamond" d="m72 73 9 9-9 9-9-9z" fill="url(#splashGold)"/>
+        <defs><linearGradient id="splashTint" x1="5" y1="5" x2="138" y2="142" gradientUnits="userSpaceOnUse"><stop stop-color="#8297d8"/><stop offset=".5" stop-color="#846cbc"/><stop offset="1" stop-color="#55488e"/></linearGradient></defs>
+        <path class="launch-outline" d="M72 11 133 72 72 133 11 72Z" stroke="url(#splashTint)" stroke-width="3.2" stroke-linejoin="round"/>
+        <rect class="launch-square" x="35" y="35" width="74" height="74" rx="2" stroke="url(#splashTint)" stroke-width="1.5" opacity=".65"/>
+        <path class="launch-letter" d="M48 94 72 43 96 94" stroke="#40386d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="launch-diamond" d="m72 73 9 9-9 9-9-9z" fill="url(#splashTint)"/>
       </svg>
       <div class="launch-name">امیررضا و سارا</div>
       <div class="launch-sub">برای زندگی دونفره</div>
@@ -940,16 +938,16 @@
         <div class="monogram" aria-hidden="true">
           <svg viewBox="0 0 64 64" fill="none">
             <defs>
-              <linearGradient id="goldGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#F0D67E"/>
-                <stop offset="50%" stop-color="#D4AF37"/>
-                <stop offset="100%" stop-color="#9E7716"/>
+              <linearGradient id="brandTint" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8297d8"/>
+                <stop offset="50%" stop-color="#846cbc"/>
+                <stop offset="100%" stop-color="#55488e"/>
               </linearGradient>
             </defs>
-            <polygon points="32,6 58,32 32,58 6,32" stroke="url(#goldGrad)" stroke-width="2.2"/>
-            <rect x="16" y="16" width="32" height="32" stroke="url(#goldGrad)" stroke-width="1.3" opacity="0.65"/>
-            <path d="M22 41 L32 20 L42 41" stroke="#F6F2EA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <polygon points="32,33 35.5,36.5 32,40 28.5,36.5" fill="url(#goldGrad)"/>
+            <polygon points="32,6 58,32 32,58 6,32" stroke="url(#brandTint)" stroke-width="2.2"/>
+            <rect x="16" y="16" width="32" height="32" stroke="url(#brandTint)" stroke-width="1.3" opacity="0.65"/>
+            <path d="M22 41 L32 20 L42 41" stroke="#40386d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="32,33 35.5,36.5 32,40 28.5,36.5" fill="url(#brandTint)"/>
           </svg>
         </div>
         <div>
@@ -1012,23 +1010,77 @@
 
         <!-- VIEW: DASHBOARD -->
         <section class="view active" id="view-dashboard">
-          <div class="home-greeting"><div><h2 id="home-greeting"></h2><p id="home-date"></p></div><button class="btn btn-sm" data-view="sync">تنظیمات</button></div>
-          <div class="home-money">
-            <div class="home-balance card"><span>مجموع موجودی حساب‌ها</span><strong id="home-balance"></strong></div>
-            <div class="home-month"><div class="card"><span>درآمد این ماه</span><strong id="home-income"></strong></div><div class="card"><span>خرج این ماه</span><strong id="home-expense"></strong></div></div>
+          <div class="home-overview">
+            <div class="home-stack">
+              <section class="home-balance finance-wallet home-hero" aria-label="نمای کلی موجودی">
+                <span id="home-balance-label">مجموع موجودی حساب‌ها</span>
+                <strong id="home-balance" aria-live="polite"></strong>
+                <div class="home-month" role="group" aria-label="درآمد و خرج ماه">
+                  <div class="home-month-stat">
+                    <span class="home-month-icon home-month-income" aria-hidden="true">↙</span>
+                    <div><span>درآمد این ماه</span><strong id="home-income"></strong></div>
+                  </div>
+                  <div class="home-month-stat">
+                    <span class="home-month-icon home-month-expense" aria-hidden="true">↗</span>
+                    <div><span>خرج این ماه</span><strong id="home-expense"></strong></div>
+                  </div>
+                </div>
+                <div class="wallet-slider">
+                  <button type="button" class="slide-step" data-step="-1" aria-label="حساب قبلی">›</button>
+                  <div id="home-balance-choices" class="balance-choices" role="group" aria-label="انتخاب حساب برای نمایش موجودی"></div>
+                  <button type="button" class="slide-step" data-step="1" aria-label="حساب بعدی">‹</button>
+                </div>
+              </section>
+              <section class="home-shortcuts" aria-label="دسترسی سریع">
+                <button type="button" class="home-shortcut" id="home-add-transaction"><span class="shortcut-icon shortcut-plus" aria-hidden="true"></span>ثبت تراکنش</button>
+                <button type="button" class="home-shortcut" data-view="accounts"><span class="shortcut-icon shortcut-card" aria-hidden="true"></span>حساب‌ها</button>
+                <button type="button" class="home-shortcut" data-view="planning" data-tab="calendar"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span>اقساط</button>
+                <button type="button" class="home-shortcut" data-view="planning" data-tab="goals"><span class="shortcut-icon shortcut-goal" aria-hidden="true"></span>هدف‌ها</button>
+              </section>
+              <section class="home-trend card" id="home-trend" hidden></section>
+              <div class="plan-glance">
+                <button class="card" data-view="planning" data-tab="calendar">
+                  <span>پرداخت‌های مانده این ماه</span>
+                  <strong id="glance-due"></strong>
+                  <small id="glance-next"></small>
+                </button>
+                <button class="card" data-view="planning" data-tab="goals">
+                  <span>هدف‌های مشترک</span>
+                  <strong id="glance-goal"></strong>
+                  <progress id="glance-progress" aria-label="پیشرفت هدف‌ها" max="100"></progress>
+                </button>
+              </div>
+            </div>
+            <div class="history-slot">
+              <section class="card home-card recent-sheet">
+                <button class="history-grip" type="button" id="home-history-expand" aria-label="باز کردن تاریخچه" aria-controls="home-recent" aria-expanded="false"><span>باز کردن تاریخچه</span></button>
+                <header><h2 id="home-recent-title">تراکنش‌های اخیر</h2><button class="btn btn-sm" type="button" id="home-history-link">همه تراکنش‌ها</button></header>
+                <div id="home-recent" class="recent-scroll" role="region" aria-labelledby="home-recent-title" tabindex="0"></div>
+              </section>
+            </div>
+            <dialog id="history-dialog" aria-labelledby="home-recent-title"></dialog>
           </div>
-          <div class="home-columns">
-            <div id="home-payment-forecast"></div>
-            <section class="card home-card"><header><h2>پرداخت‌های پیش رو</h2><button class="btn btn-sm" data-view="planning" data-tab="calendar">همه پرداخت‌ها</button></header><div id="home-payments"></div></section>
-          </div>
-          <section class="card home-card"><header><h2>هدف‌های ما</h2><button class="btn btn-sm" data-view="planning" data-tab="goals">همه هدف‌ها</button></header><div id="home-goals"></div></section>
-          <section class="card home-card"><header><h2>آخرین اتفاقات مالی</h2><button class="btn btn-sm" data-view="transactions">همه تراکنش‌ها</button></header><div id="home-recent"></div></section>
         </section>
 
         <section class="view" id="view-finance">
+          <div class="finance-layout">
+            <section class="finance-wallet card" aria-label="موجودی حساب‌ها">
+              <span id="finance-balance-label">مجموع موجودی حساب‌ها</span>
+              <strong id="finance-balance" aria-live="polite"></strong>
+              <div class="wallet-slider">
+                <button type="button" class="slide-step" data-step="-1" aria-label="حساب قبلی">›</button>
+                <div id="finance-balance-choices" class="balance-choices" role="group" aria-label="انتخاب حساب"></div>
+                <button type="button" class="slide-step" data-step="1" aria-label="حساب بعدی">‹</button>
+              </div>
+            </section>
+            <section class="finance-activity card home-card">
+              <header><h2>تراکنش‌های اخیر</h2><button class="btn btn-sm" data-view="transactions" data-history-reset>همه تراکنش‌ها</button></header>
+              <div id="finance-recent"></div>
+            </section>
+            <div class="finance-tools">
           <div class="finance-links">
             <button class="card" data-view="accounts"><strong>حساب‌های ما</strong><span>موجودی و جزئیات حساب‌ها</span></button>
-            <button class="card" data-view="transactions"><strong>درآمد و خرج</strong><span>مرور و جست‌وجوی ثبت‌ها</span></button>
+            <button class="card" data-view="transactions" data-history-reset><strong>درآمد و خرج</strong><span>مرور و جست‌وجوی ثبت‌ها</span></button>
             <button class="card" data-view="planning" data-tab="calendar"><strong>پرداخت‌های پیش رو</strong><span>اقساط و یادآوری پرداخت‌ها</span></button>
             <button class="card" data-view="planning" data-tab="goals"><strong>هدف‌های مالی</strong><span>پیشرفت پس‌انداز</span></button>
             <button class="card" data-view="monthly"><strong>گزارش این ماه</strong><span>خلاصه درآمد و خرج</span></button>
@@ -1038,17 +1090,28 @@
             <button class="btn" data-view="advanced">صورت‌حساب بانکی و تحلیل</button>
             <button class="btn" data-view="planning" data-tab="budget">برنامه خرج</button>
           </div></details>
+            </div>
+          </div>
         </section>
         <section class="view" id="view-monthly">
           <div class="card home-card"><header><h2 id="monthly-title"></h2></header><div id="monthly-summary"></div></div>
         </section>
-        <section class="view" id="view-programs"><div class="card home-card"><h2>برنامه‌های مشترک</h2><p>تقویم مشترک، لیست خرید و یادداشت‌ها برای نسخه‌های بعدی در نظر گرفته شده‌اند.</p></div></section>
+        <section class="view" id="view-programs">
+          <div class="finance-links">
+            <button class="card" data-view="planning" data-tab="calendar"><strong>تقویم و اقساط</strong><span>پرداخت‌های پیش رو</span></button>
+            <button class="card" data-view="planning" data-tab="goals"><strong>هدف‌های مشترک</strong><span>پس‌انداز و پیشرفت هدف‌ها</span></button>
+            <button class="card" data-view="planning" data-tab="budget"><strong>بودجه ماهانه</strong><span>برنامه خرج هر دسته</span></button>
+            <button class="card" data-view="planning" data-tab="assets"><strong>دارایی‌ها</strong><span>ارزش دارایی‌های ما</span></button>
+          </div>
+        </section>
 
         <!-- VIEW: TRANSACTIONS -->
         <section class="view" id="view-transactions">
           <div class="card">
             <div class="filters-bar">
               <input type="text" class="input search-input" id="tx-search" placeholder="جستجو در شرح، دسته‌بندی یا مبلغ..." />
+              <details id="tx-filters" class="history-filters">
+                <summary>فیلترها</summary><div class="filters-bar">
               <select class="select" id="tx-filter-type">
                 <option value="all">همه انواع</option>
                 <option value="income">درآمد</option>
@@ -1068,7 +1131,12 @@
               <select class="select" id="tx-filter-account">
                 <option value="all">همه حساب‌ها</option>
               </select>
-              <label class="period-label">از <input type="date" class="input" id="tx-date-from" aria-label="از تاریخ"></label><label class="period-label">تا <input type="date" class="input" id="tx-date-to" aria-label="تا تاریخ"></label><button class="btn btn-sm" id="export-csv-top-btn">خروجی CSV</button>
+              <label class="period-label">از <input type="text" inputmode="text" dir="ltr" placeholder="۱۴۰۵/۱۰/۰۱" class="input" id="tx-date-from" aria-label="از تاریخ شمسی"></label>
+              <label class="period-label">تا <input type="text" inputmode="text" dir="ltr" placeholder="۱۴۰۵/۱۰/۳۰" class="input" id="tx-date-to" aria-label="تا تاریخ شمسی"></label>
+              <button type="button" class="btn btn-sm" id="reset-tx-filters">پاک‌کردن فیلترها</button>
+              </div></details>
+              <button class="btn btn-sm" id="export-csv-top-btn">خروجی CSV</button>
+              <p class="card-sub" id="tx-filter-status-summary" role="status"></p>
             </div>
 
             <div class="table-wrap tx-table-wrap">
@@ -1158,6 +1226,7 @@
             <div class="card">
               <div class="filters-bar">
                 <input type="text" class="input search-input" id="log-search" placeholder="جستجو در جزئیات لاگ..." />
+                <details class="history-filters"><summary>فیلترها</summary><div class="filters-bar">
                 <select class="select" id="log-filter-user">
                   <option value="all">همه کاربران</option>
                   <option value="امیررضا">امیررضا</option>
@@ -1174,6 +1243,7 @@
                   <option value="sync">همگام‌سازی</option>
                   <option value="system">سیستم</option>
                 </select>
+                </div></details>
               </div>
               <div class="table-wrap">
                 <table>
@@ -1389,8 +1459,8 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="tx-jalali-input">تاریخ شمسی (سال/ماه/روز)</label><input class="input" id="tx-jalali-input" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۸"><label class="form-label" for="tx-date">یا انتخاب تاریخ میلادی</label>
-              <input type="date" class="input" id="tx-date" required /><span class="form-hint" id="tx-jalali-hint"></span>
+              <label class="form-label" for="tx-jalali-input">تاریخ شمسی (سال/ماه/روز)</label><input class="input" id="tx-jalali-input" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۸">
+              <input type="hidden" id="tx-date" /><span class="form-hint" id="tx-jalali-hint"></span>
             </div>
             <div class="form-group">
               <label class="form-label" for="tx-category">دسته‌بندی</label>
@@ -1454,7 +1524,7 @@
               <label class="form-label" for="acc-opening">مانده اولیه (تومان)</label>
               <input type="number" step="any" class="input" id="acc-opening" required value="0" />
               <span class="form-hint">در ترازنامه به‌عنوان بدهی یا دارایی محاسبه می‌شود.</span>
-            <label class="form-label" for="acc-opening-date">تاریخ مانده اولیه (اختیاری برای حساب‌های قدیمی)</label><input class="input" type="date" id="acc-opening-date">
+            <label class="form-label" for="acc-opening-date">تاریخ شمسی مانده اولیه (اختیاری)</label><input class="input" type="text" dir="ltr" placeholder="۱۴۰۵/۱۰/۰۱" id="acc-opening-date">
             </div>
           </div>
         </div>
@@ -1639,7 +1709,7 @@
       let categoryChart = null;
 
       function migrate(raw) {
-        const defaults = {activeUser:'امیررضا',currency:'IRT',theme:'dark',syncUrl:FinanceSync.DEFAULT_URL,lastSyncedAt:'',autoSync:true,onboarded:false,dashPeriod:Core.monthKey(Core.today())};
+        const defaults = {activeUser:'امیررضا',currency:'IRT',theme:'light',syncUrl:FinanceSync.DEFAULT_URL,lastSyncedAt:'',autoSync:true,onboarded:false,dashPeriod:Core.monthKey(Core.today())};
         raw.settings = Object.assign({}, defaults, raw.settings || {});
         raw.settings.autoSync=true;
         // Existing device data is retained. Legacy secret is removed from persistent storage.
@@ -1703,6 +1773,7 @@
       function applyTheme() {
         const t = state.settings.theme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', t);
+        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f5f4fb' : '#33364a';
         const icon = document.getElementById('theme-icon');
         if (icon) {
           icon.innerHTML = t === 'dark'
@@ -1756,7 +1827,7 @@
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById('view-' + view).classList.add('active');
         document.querySelectorAll('.nav-item, .bnav-item').forEach(btn => {
-          const mainView = ['transactions','statements','accounts','audit','planning','advanced','monthly'].includes(view) ? 'finance' : view;
+          const mainView = ['transactions','statements','accounts','audit','advanced','monthly'].includes(view) ? 'finance' : view === 'planning' ? 'programs' : view;
           const active = btn.dataset.view === mainView;
           btn.classList.toggle('active', active);
           if(active) btn.setAttribute('aria-current','page'); else btn.removeAttribute('aria-current');
@@ -1765,46 +1836,168 @@
         renderAll();
       }
 
-      function monthTotals() {
+      function monthTotals(account=null) {
         const today=Core.today(), month=Core.monthKey(today);
-        return Core.totals(state.transactions.filter(t=>t.date<=today && Core.monthKey(t.date)===month));
+        return Core.totals(state.transactions.filter(t=>t.date<=today&&Core.monthKey(t.date)===month&&
+          (!account||t.accountId===account)));
       }
 
-      function renderDashboard() {
-        const today=Core.today(), totals=monthTotals();
-        const balance=state.accounts.filter(a=>!a.archived && a.type!=='liability')
-          .reduce((sum,a)=>sum+Core.balance(a,state.transactions,today),0);
-        const set=(id,text)=>{document.getElementById(id).textContent=text;};
-        set('home-greeting','سلام '+state.settings.activeUser+'!');
-        set('home-date',formatJalali(today));
-        document.getElementById('home-balance').innerHTML=dashboardMoney(balance);
+      let selectedBalanceAccount=null;
+
+      function renderBalancePicker(rebuild=false) {
+        const prefix=currentView==='finance'?'finance':'home';
+        const accounts=state.accounts.filter(a=>!a.archived&&a.type!=='liability');
+        const selected=accounts.find(a=>a.id===selectedBalanceAccount);
+        selectedBalanceAccount=selected?.id??null;
+        const choices=document.getElementById(prefix+'-balance-choices');
+        const balances=accounts.map(account=>getAccountBalance(account.id));
+        const total=balances.reduce((sum,value)=>sum+value,0);
+        if(rebuild){
+          const scroll=choices.scrollLeft;
+          const accountButton=(account,index)=>{
+            const detail=escapeHtml(account.owner||'بدون مالک')+(account.digits?' · '+escapeHtml(toFa(account.digits)):'');
+            return '<button type="button" class="balance-choice" data-balance-index="'+index+'"><strong>'+
+              escapeHtml(account.name)+'</strong><small>'+detail+'</small>'+
+              (prefix==='home'?dashboardMoney(balances[index]):'')+'</button>';
+          };
+          const owners=['امیررضا','سارا','مشترک'];
+          const ordered=accounts.map((account,index)=>({account,index})).sort((a,b)=>
+            (owners.indexOf(a.account.owner)+1||4)-(owners.indexOf(b.account.owner)+1||4));
+          const markup='<button type="button" class="balance-choice" data-balance-index="-1"><strong>همه حساب‌ها</strong>'+
+            (prefix==='home'?dashboardMoney(total):'')+'</button>'+
+            ordered.map(({account,index})=>accountButton(account,index)).join('');
+          if(choices.dataset.items!==markup){
+            choices.innerHTML=markup;
+            choices.dataset.items=markup;
+            choices.scrollLeft=scroll;
+          }
+          choices.parentElement.hidden=accounts.length===0;
+        }
+        for(const button of choices.querySelectorAll('button')){
+          const account=accounts[Number(button.dataset.balanceIndex)];
+          button.setAttribute('aria-pressed',String((account?.id??null)===selectedBalanceAccount));
+        }
+        const active=choices.querySelector('[aria-pressed="true"]');
+        const slider=choices.parentElement;
+        slider.querySelector('[data-step="-1"]').disabled=!active.previousElementSibling;
+        slider.querySelector('[data-step="1"]').disabled=!active.nextElementSibling;
+        const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(!slider.hidden && (!rebuild || !choices.matches(':focus-within'))){
+          const offset=active.getBoundingClientRect().left-choices.getBoundingClientRect().left;
+          choices.scrollBy({left:offset+(active.offsetWidth-choices.clientWidth)/2,behavior:rebuild||reducedMotion?'instant':'smooth'});
+        }
+        document.getElementById(prefix+'-balance-label').textContent=selected
+          ?selected.name+(selected.owner?' · '+selected.owner:'')
+          :'مجموع موجودی حساب‌ها';
+        const balance=selected?balances[accounts.indexOf(selected)]:total;
+        const amount=document.getElementById(prefix+'-balance');
+        amount.innerHTML=dashboardMoney(balance);
+        if(!rebuild&&!reducedMotion&&amount.animate){
+          amount.getAnimations().forEach(animation=>animation.cancel());
+          amount.animate([{transform:'translateY(3px)'},{transform:'translateY(0)'}],{duration:175,easing:'ease-out'});
+        }
+      }
+
+      function renderHomeTrend(account) {
+        const root=document.getElementById('home-trend');
+        root.hidden=true;
+        root.replaceChildren();
+        const today=Core.today();
+        const months=new Map();
+        for(let month=Core.monthKey(today),i=0;i<6;i++,month=Core.previousMonth(month))months.set(month,0);
+        for(const tx of state.transactions){
+          if(tx.type!=='expense'||(account&&tx.accountId!==account)||tx.date>today)continue;
+          const month=Core.monthKey(tx.date);
+          if(months.has(month))months.set(month,months.get(month)+Core.finite(tx.amountToman));
+        }
+        const peak=Math.max(...months.values());
+        if(peak<=0)return;
+        const bars=[...months].reverse().map(([month,amount])=>{
+          const label=formatJalaliMonth(month);
+          const description=escapeHtml(label+'، '+formatMoney(amount));
+          const height=100*amount/peak;
+          return '<li aria-label="'+description+'" title="'+description+'"><span class="home-trend-track" aria-hidden="true">'+
+            '<i style="--bar-height:'+height+'%"></i></span><small aria-hidden="true">'+escapeHtml(label.replace(/^\S+\s/,''))+'</small></li>';
+        });
+        root.innerHTML='<h2>خرج ۶ ماه اخیر</h2><ul class="home-trend-bars">'+bars.join('')+'</ul>';
+        root.hidden=false;
+      }
+
+      function renderPlanGlance(){
+        const forecast=Core.paymentForecast(state.accounts,state.transactions,state.schedules);
+        document.getElementById('glance-due').innerHTML=dashboardMoney(forecast.due);
+        const next=state.schedules.filter(item=>item.active!==false && Core.validDate(item.nextDate) &&
+          (item.kind==='expense'||(item.kind==='transfer'&&state.accounts.some(a=>a.id===item.toAccountId&&a.type==='liability'))))
+          .sort((a,b)=>a.nextDate.localeCompare(b.nextDate))[0];
+        document.getElementById('glance-next').textContent=next
+          ?next.name+' · '+formatJalali(next.nextDate):'تنظیم سررسید';
+        const target=state.goals.reduce((sum,g)=>sum+Core.finite(g.target),0);
+        const saved=state.goals.reduce((sum,g)=>sum+Math.min(Core.finite(g.saved),Core.finite(g.target)),0);
+        const percent=target?Math.round(100*saved/target):0;
+        document.getElementById('glance-goal').textContent=target?toFa(percent)+'٪ پیشرفت':'افزودن هدف';
+        const progress=document.getElementById('glance-progress');
+        progress.hidden=!target;
+        progress.value=percent;
+      }
+
+      function renderDashboard(rebuild=true) {
+        renderBalancePicker(rebuild);
+        const totals=monthTotals(selectedBalanceAccount);
         document.getElementById('home-income').innerHTML=dashboardMoney(totals.income);
         document.getElementById('home-expense').innerHTML=dashboardMoney(totals.expense);
-        const list=(id,rows,empty)=>{document.getElementById(id).innerHTML=rows.join('')||'<p class="home-empty">'+empty+'</p>';};
-        const row=(title,detail,amount,kind='',prefix='')=>'<div class="home-row"><div><strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(detail)+'</small></div><b class="'+kind+'">'+(typeof amount==='number'?dashboardMoney(amount,prefix):escapeHtml(amount))+'</b></div>';
-        list('home-goals',state.goals.filter(g=>g.target>g.saved).slice(0,2).map(g=>{
-          const percent=Math.max(0,Math.min(100,Math.round(100*g.saved/g.target)));
-          return row(g.name,formatMoney(g.saved)+' از '+formatMoney(g.target),toFa(percent)+'٪')+
-            '<progress max="100" value="'+percent+'" aria-label="'+escapeHtml(g.name)+'"></progress><small>'+escapeHtml(formatMoney(g.target-g.saved))+' باقی‌مانده</small>';
-        }),'هنوز هدف فعالی ندارید.');
-        list('home-payments',state.schedules.filter(r=>r.active!==false && r.kind!=='income')
-          .sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).slice(0,3)
-          .map(r=>row(r.name,formatJalali(r.nextDate)+(r.nextDate<=today?' · موعد رسیده':''),r.dueAmount)), 'پرداختی برای پیگیری ندارید.');
-        document.getElementById('home-payment-forecast').innerHTML=
-          Planning.paymentSummary(state,{Core,escapeHtml,formatMoney:dashboardMoney});
-        const kinds={income:'درآمد',expense:'خرج',transfer:'انتقال',adjustment:'اصلاح موجودی'};
-        list('home-recent',[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,5)
-          .map(t=>row(t.description,kinds[t.type]+' · '+formatJalali(t.date),t.amountToman, 'text-'+t.type,t.type==='income'?'+':t.type==='expense'?'−':'')), 'هنوز تراکنشی ثبت نشده.');
+        document.getElementById('home-history-link').textContent=selectedBalanceAccount?'تاریخچه حساب':'همه تراکنش‌ها';
+        renderHomeTrend(selectedBalanceAccount);
+        if(rebuild)renderPlanGlance();
+        renderRecentTransactions('home-recent',selectedBalanceAccount,12);
+      }
+
+      function renderRecentTransactions(id,account,limit) {
+        const types={income:'درآمد',expense:'خرج',transfer:'انتقال',adjustment:'اصلاح موجودی'};
+        const marks={income:'↙',expense:'↗',transfer:'⇄',adjustment:'±'};
+        const recent=state.transactions.filter(tx=>!account||tx.accountId===account||tx.toAccountId===account)
+          .sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,limit);
+        const container=document.getElementById(id);
+        const grouped=id==='home-recent';
+        let previousDate;
+        const markup=recent.map(tx=>{
+          const kind=Object.hasOwn(types,tx.type)?tx.type:'adjustment';
+          const sign=kind==='income'?'+':kind==='expense'?'−':'';
+          const date=formatJalali(tx.date);
+          const heading=grouped&&previousDate!==tx.date?'<h3 class="recent-day">'+escapeHtml(date)+'</h3>':'';
+          previousDate=tx.date;
+          const detail=grouped
+            ?types[kind]+(!account?' · '+getAccountName(tx.accountId):'')
+            :types[kind]+' · '+date;
+          return heading+'<div class="home-row finance-transaction"><div class="recent-description">'+
+            '<span class="recent-mark recent-'+kind+'" aria-hidden="true">'+marks[kind]+'</span><div><strong>'+
+            escapeHtml(tx.description||types[kind])+'</strong><small>'+escapeHtml(detail)+'</small></div></div>'+
+            '<b class="text-'+kind+'">'+dashboardMoney(tx.amountToman,sign)+'</b></div>';
+        }).join('')||'<p class="home-empty">تراکنشی برای نمایش وجود ندارد.</p>';
+        if(container.dataset.markup!==markup){
+          const scroll=container.dataset.account===(account||'')?container.scrollTop:0;
+          container.innerHTML=markup;
+          container.dataset.markup=markup;
+          container.dataset.account=account||'';
+          container.scrollTop=scroll;
+        }
+      }
+
+      function renderFinance(rebuild=true) {
+        renderBalancePicker(rebuild);
+        renderRecentTransactions('finance-recent',selectedBalanceAccount,5);
       }
 
       function renderAccounts() {
         const owners=['امیررضا','سارا','مشترک'];
         const container=document.getElementById('assistant-accounts');
         container.innerHTML=owners.map(owner=>{
-          const accounts=state.accounts.filter(a=>!a.archived&&a.owner===owner);
-          const rows=accounts.map(a=>'<button class="home-row account-row" data-account-history="'+escapeHtml(a.id)+'"><strong>'+escapeHtml(a.name)+'</strong><b>'+escapeHtml(formatMoney(Core.balance(a,state.transactions,Core.today())))+'</b></button>');
+          const accounts=state.accounts.filter(a=>a.owner===owner);
+          const rows=accounts.map(a=>'<div class="account-entry"><button class="home-row account-row" data-account-history="'+escapeHtml(a.id)+
+            '"><strong>'+escapeHtml(a.name)+(a.archived?' · بایگانی‌شده':'')+'</strong><b>'+dashboardMoney(getAccountBalance(a.id))+
+            '</b></button><div class="account-entry-actions"><button class="btn btn-sm" data-edit-acc="'+escapeHtml(a.id)+
+            '">ویرایش</button><button class="btn btn-sm" data-del-acc="'+escapeHtml(a.id)+'">'+(a.archived?'فعال‌سازی':'بایگانی')+'</button></div></div>').join('');
           return '<section class="card home-card"><header><h2>حساب‌های '+owner+'</h2></header>'+
-            (rows.join('')||'<p class="home-empty">حساب فعالی ثبت نشده.</p>')+'</section>';
+            (rows||'<p class="home-empty">حسابی ثبت نشده.</p>')+'</section>';
         }).join('');
       }
 
@@ -1815,6 +2008,14 @@
           ['درآمد',income,'income'],['خرج',expense,'expense'],['مانده درآمد بعد از خرج',net,'']
         ].map(([label, amount, kind])=>'<div class="home-row"><strong>'+label+'</strong><b>'+escapeHtml(formatMoney(amount))+'</b></div>'+
           (kind?'<progress class="bar-'+kind+'" max="'+max+'" value="'+amount+'" aria-label="'+label+'"></progress>':'')).join('');
+      }
+
+      function resetTransactionFilters(account='all'){
+        for(const id of ['tx-filter-type','tx-filter-user','tx-filter-status'])document.getElementById(id).value='all';
+        for(const id of ['tx-search','tx-date-from','tx-date-to'])document.getElementById(id).value='';
+        populateAccountFilter();
+        document.getElementById('tx-filter-account').value=account;
+        document.getElementById('tx-filters').open=false;
       }
 
       function populateAccountFilter() {
@@ -1831,8 +2032,8 @@
         const user = document.getElementById('tx-filter-user').value;
         const status = document.getElementById('tx-filter-status').value;
         const acc = document.getElementById('tx-filter-account').value;
-        const start = document.getElementById('tx-date-from').value;
-        const end = document.getElementById('tx-date-to').value;
+        const start = Core.parseJalaliInput(document.getElementById('tx-date-from').value);
+        const end = Core.parseJalaliInput(document.getElementById('tx-date-to').value);
 
         return state.transactions.filter(t => {
           if ((start&&t.date<start)||(end&&t.date>end)) return false;
@@ -1851,6 +2052,15 @@
       function renderTransactions() {
         populateAccountFilter();
         const list = getFilteredTransactions();
+        const selected=document.getElementById('tx-filter-account').value;
+        const invalidDate=['tx-date-from','tx-date-to'].some(id=>{
+          const value=document.getElementById(id).value.trim();
+          return value&&!Core.parseJalaliInput(value);
+        });
+        const filtersActive=['type','user','status','account'].some(key=>document.getElementById('tx-filter-'+key).value!=='all')||
+          ['tx-date-from','tx-date-to'].some(id=>document.getElementById(id).value.trim());
+        document.getElementById('tx-filter-status-summary').textContent=invalidDate?'تاریخ نامعتبر در فیلتر اعمال نشد.':
+          (selected==='all'?'':getAccountName(selected)+' · ')+(filtersActive?toFa(list.length)+' نتیجه با فیلتر فعال':'');
         const tbody = document.getElementById('tx-tbody');
         const cards = document.getElementById('tx-cards');
         const empty = document.getElementById('tx-empty');
@@ -1877,7 +2087,7 @@
             <td>${escapeHtml(t.category)}</td>
             <td>${escapeHtml(t.description)}</td>
             <td>${accText}</td>
-            <td class="nowrap ${amtClass[t.type]}">${amtPrefix[t.type]}${formatMoney(t.amountToman)}</td>
+            <td class="nowrap ${amtClass[t.type]}">${dashboardMoney(t.amountToman,amtPrefix[t.type])}</td>
             <td><span class="badge ${uBadge}">${escapeHtml(t.user)}</span></td>
             <td>${sBadge}</td>
             <td class="nowrap">
@@ -1900,7 +2110,7 @@
                 <div class="tx-card-title">${escapeHtml(t.description)}</div>
                 <div class="card-sub">${escapeHtml(t.category)} · ${formatJalali(t.date)}</div>
               </div>
-              <div class="${amtClass[t.type]} nowrap" style="font-size:0.95rem;">${amtPrefix[t.type]}${formatMoney(t.amountToman)}</div>
+              <div class="${amtClass[t.type]} nowrap" style="font-size:0.95rem;">${dashboardMoney(t.amountToman,amtPrefix[t.type])}</div>
             </div>
             <div class="tx-card-meta">
               <span class="badge ${typeClass[t.type]}">${typeLabel[t.type]}</span>
@@ -2098,6 +2308,7 @@
         document.getElementById('settings-user').value=state.settings.activeUser;
         document.getElementById('settings-currency').value=state.settings.currency;
         if (currentView === 'dashboard') renderDashboard();
+        if (currentView === 'finance') renderFinance();
         if (currentView === 'monthly') renderMonthly();
         if (currentView === 'accounts') renderAccounts();
         if (currentView === 'transactions') renderTransactions();
@@ -2180,6 +2391,22 @@
         openModal('tx-modal');
       }
 
+      function handleAccountAction(e) {
+      const editAcc = e.target.closest('[data-edit-acc]');
+      if (editAcc) { const acc = state.accounts.find(a => a.id === editAcc.dataset.editAcc); if (acc) openAccModal(acc); return; }
+      const delAcc = e.target.closest('[data-del-acc]');
+      if (delAcc) {
+        const acc = state.accounts.find(a => a.id === delAcc.dataset.delAcc);
+        if (acc) {
+          askConfirm(acc.archived?'فعال‌سازی حساب':'بایگانی حساب', `تاریخچه و مانده حساب «${acc.name}» حفظ می‌شود.`, () => {
+            acc.archived=!acc.archived;
+            addAudit('edit', `تغییر وضعیت حساب «${acc.name}»`);
+            saveState(); renderAll(); showToast('وضعیت حساب تغییر کرد.', 'success');
+          });
+        }
+      }
+      }
+
       function openAccModal(acc = null) {
         if (acc) {
           document.getElementById('acc-modal-title').textContent = 'ویرایش حساب';
@@ -2189,7 +2416,7 @@
           document.getElementById('acc-owner').value = acc.owner;
           document.getElementById('acc-digits').value = acc.digits || '';
           document.getElementById('acc-opening').value = acc.openingBalance || 0;
-          document.getElementById('acc-opening-date').value=acc.openingDate||'';
+          document.getElementById('acc-opening-date').value=toFa(Core.jalaliInput(acc.openingDate));
         } else {
           document.getElementById('acc-modal-title').textContent = 'افزودن حساب جدید';
           document.getElementById('acc-id').value = '';
@@ -2198,7 +2425,7 @@
           document.getElementById('acc-owner').value = 'مشترک';
           document.getElementById('acc-digits').value = '';
           document.getElementById('acc-opening').value = '0';
-          document.getElementById('acc-opening-date').value=Core.today();
+          document.getElementById('acc-opening-date').value=toFa(Core.jalaliInput(Core.today()));
         }
         openModal('acc-modal');
       }
@@ -2351,8 +2578,128 @@
         });
       }
 
+      function bindWalletSlider(slider){
+        const choices=slider.querySelector('.balance-choices');
+        function step(direction,focus=false){
+          const current=choices.querySelector('[aria-pressed="true"]');
+          const next=direction>0?current.nextElementSibling:current.previousElementSibling;
+          if(!next)return;
+          if(focus)next.focus({preventScroll:true});
+          next.click();
+        }
+        slider.addEventListener('click',event=>{
+          const arrow=event.target.closest('[data-step]');
+          if(arrow)return step(Number(arrow.dataset.step));
+          const button=event.target.closest('[data-balance-index]');
+          if(!button)return;
+          const accounts=state.accounts.filter(a=>!a.archived&&a.type!=='liability');
+          selectedBalanceAccount=accounts[Number(button.dataset.balanceIndex)]?.id??null;
+          if(currentView==='finance')renderFinance(false);
+          else renderDashboard(false);
+        });
+        choices.addEventListener('keydown',event=>{
+          if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+          event.preventDefault();
+          step(event.key==='ArrowLeft'?1:-1,true);
+        });
+        let start=null;
+        choices.addEventListener('pointerdown',event=>{
+          if(event.isPrimary && event.button===0)start={x:event.clientX,y:event.clientY,id:event.pointerId};
+        });
+        choices.addEventListener('pointermove',event=>{
+          if(start?.id===event.pointerId && Math.abs(event.clientX-start.x)>8)choices.setPointerCapture(event.pointerId);
+        });
+        choices.addEventListener('pointercancel',()=>{start=null;});
+        choices.addEventListener('pointerup',event=>{
+          if(start?.id!==event.pointerId)return;
+          const dx=event.clientX-start.x,dy=event.clientY-start.y;
+          start=null;
+          if(Math.abs(dx)>32 && Math.abs(dx)>Math.abs(dy))step(Math.sign(dx));
+        });
+      }
+
+      function bindHistorySheet(){
+        const slot=document.querySelector('.history-slot');
+        const sheet=slot.querySelector('.recent-sheet');
+        const grip=document.getElementById('home-history-expand');
+        const dialog=document.getElementById('history-dialog');
+        const list=document.getElementById('home-recent');
+        function setExpanded(expanded){
+          const label=expanded?'بستن تاریخچه':'باز کردن تاریخچه';
+          grip.setAttribute('aria-expanded',String(expanded));
+          grip.setAttribute('aria-label',label);
+          grip.querySelector('span').textContent=label;
+          const offset=list.scrollTop;
+          if(expanded){
+            slot.style.height=slot.offsetHeight+'px';
+            dialog.append(sheet);
+            dialog.showModal();
+          }else{
+            dialog.close();
+            slot.append(sheet);
+            slot.style.height='';
+            grip.focus({preventScroll:true});
+          }
+          list.scrollTop=offset;
+        }
+        function closeSheet(){
+          if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+            setExpanded(false);
+            return;
+          }
+          dialog.classList.add('closing');
+          const slide=dialog.getAnimations().find(animation=>animation.animationName==='sheet-leave');
+          const finish=()=>{
+            dialog.classList.remove('closing');
+            if(dialog.open)setExpanded(false);
+          };
+          if(slide)slide.finished.then(finish,finish);
+          else finish();
+        }
+        let dragY=null;
+        let dragged=false;
+        grip.addEventListener('pointerdown',event=>{
+          if(!event.isPrimary||event.button!==0)return;
+          dragged=false;
+          dragY=event.clientY;
+          grip.setPointerCapture(event.pointerId);
+        });
+        grip.addEventListener('pointercancel',()=>{dragY=null;});
+        grip.addEventListener('pointerup',event=>{
+          if(dragY===null)return;
+          const distance=event.clientY-dragY;
+          dragY=null;
+          if(Math.abs(distance)<24)return;
+          dragged=true;
+          if(distance>0 && dialog.open)closeSheet();
+          if(distance<0 && !dialog.open)setExpanded(true);
+        });
+        grip.addEventListener('click',event=>{
+          if(dragged && event.detail)return;
+          if(dialog.open)closeSheet();
+          else setExpanded(true);
+        });
+        dialog.addEventListener('cancel',event=>{
+          event.preventDefault();
+          closeSheet();
+        });
+        dialog.addEventListener('click',event=>{
+          if(event.target===dialog)closeSheet();
+        });
+        document.getElementById('home-history-link').addEventListener('click',()=>{
+          if(dialog.open)setExpanded(false);
+        },true);
+      }
+
       function initEvents() {
-        document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view, btn.dataset.tab)));
+        document.getElementById('home-add-transaction').addEventListener('click',()=>openTxModal());
+        document.getElementById('home-history-link').addEventListener('click',()=>{
+          resetTransactionFilters(selectedBalanceAccount??'all');
+          switchView('transactions');
+        });
+        bindHistorySheet();
+        document.querySelectorAll('.wallet-slider').forEach(bindWalletSlider);
+        document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {if(btn.hasAttribute('data-history-reset'))resetTransactionFilters();switchView(btn.dataset.view,btn.dataset.tab);}));
         document.querySelectorAll('[data-set-user]').forEach(btn => {
           btn.addEventListener('click', () => {
             if(FinanceSync.currentActor()||state.settings.onboarded)return;state.settings.activeUser = btn.dataset.setUser; saveState(); updateUserPills();
@@ -2424,9 +2771,10 @@
           const payload = {
             id: id || uid('acc'), name: document.getElementById('acc-name').value.trim(),
             type: document.getElementById('acc-type').value, owner: document.getElementById('acc-owner').value,
-            digits: document.getElementById('acc-digits').value.trim(), openingBalance: Core.num(document.getElementById('acc-opening').value), openingDate:document.getElementById('acc-opening-date').value, archived:false,
+            digits: document.getElementById('acc-digits').value.trim(), openingBalance: Core.num(document.getElementById('acc-opening').value), openingDate:Core.parseJalaliInput(document.getElementById('acc-opening-date').value), archived:false,
             actualBalance: null, lastReconciled: ''
           };
+          if(document.getElementById('acc-opening-date').value.trim()&&!payload.openingDate){showToast('تاریخ شمسی مانده اولیه معتبر نیست.','error');return;}
           if(payload.openingDate && state.transactions.some(t=>(t.accountId===id||t.toAccountId===id)&&t.date<payload.openingDate)){showToast('تاریخ افتتاح نمی‌تواند بعد از تراکنش‌های قبلی باشد.','error');return;}
           if(!Number.isSafeInteger(payload.openingBalance)||!payload.name){showToast('نام یا مانده اولیه نامعتبر است.','error');return;}
           if (id) {
@@ -2522,19 +2870,7 @@
             addAudit('reconcile', `ثبت تعدیل خودکار ${formatMoney(diff)} برای رفع مغایرت «${acc.name}»`);
             saveState(); renderAll(); showToast('تراکنش تعدیل ثبت شد و مانده‌ها مطابق شدند.', 'success'); return;
           }
-          const editAcc = e.target.closest('[data-edit-acc]');
-          if (editAcc) { const acc = state.accounts.find(a => a.id === editAcc.dataset.editAcc); if (acc) openAccModal(acc); return; }
-          const delAcc = e.target.closest('[data-del-acc]');
-          if (delAcc) {
-            const acc = state.accounts.find(a => a.id === delAcc.dataset.delAcc);
-            if (acc) {
-              askConfirm(acc.archived?'فعال‌سازی حساب':'بایگانی حساب', `تاریخچه و مانده حساب «${acc.name}» حفظ می‌شود.`, () => {
-                acc.archived=!acc.archived;
-                addAudit('edit', `تغییر وضعیت حساب «${acc.name}»`);
-                saveState(); renderAll(); showToast('وضعیت حساب تغییر کرد.', 'success');
-              });
-            }
-          }
+          handleAccountAction(e);
         });
 
         ['log-search', 'log-filter-user', 'log-filter-action'].forEach(id => {
@@ -2621,20 +2957,20 @@
         document.getElementById('assistant-new-account').addEventListener('click',()=>openAccModal());
         document.getElementById('assistant-accounts').addEventListener('click',e=>{
           const account=e.target.closest('[data-account-history]');
-          if(!account)return;
+          if(!account){handleAccountAction(e);return;}
+          resetTransactionFilters(account.dataset.accountHistory);
           switchView('transactions');
-          document.getElementById('tx-filter-account').value=account.dataset.accountHistory;
-          renderTransactions();
         });
         const txDetails=document.getElementById('tx-details');
         txDetails.addEventListener('invalid',()=>{txDetails.open=true;},true);
         document.getElementById('tx-date').addEventListener('change',updateTxDateHint);
         document.getElementById('tx-jalali-input').addEventListener('input',e=>{
-          const parts=e.target.value.split(/[/.-]/).map(Core.num);const date=parts.length===3?Core.fromJalali(...parts):'';
+          const date=Core.parseJalaliInput(e.target.value);
           if(date){document.getElementById('tx-date').value=date;e.target.setCustomValidity('');document.getElementById('tx-jalali-hint').textContent=formatJalali(date);}
           else e.target.setCustomValidity('تاریخ شمسی معتبر وارد کنید؛ مانند ۱۴۰۵/۰۹/۲۸.');
         });
         document.getElementById('tx-amount').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9۰-۹٠-٩,٬]/g,'');});
+        document.getElementById('reset-tx-filters').addEventListener('click',()=>{resetTransactionFilters();renderTransactions();});
         ['tx-date-from','tx-date-to'].forEach(id=>document.getElementById(id).addEventListener('change',renderTransactions));
         document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=[...document.querySelectorAll('.modal-backdrop.open')].pop();if(open){closeModal(open.id);pendingConfirmAction=null;}}});
         Planning.bind({getState:()=>state,Core,formatMoney,escapeHtml,toFa,formatJalali,formatJalaliMonth,save:()=>saveState(),render:()=>renderAll(),toast:showToast,audit:addAudit,confirm:askConfirm,uid});

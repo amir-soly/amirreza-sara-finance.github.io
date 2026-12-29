@@ -29,12 +29,12 @@ function render(){
     list=s.budgets.filter(b=>b.month===selectedMonth).map(b=>{const spent=txs.filter(t=>t.category===b.category).reduce((a,t)=>a+Number(t.amountToman||0),0);return '<article class="planning-item"><h3>'+e(b.category)+'</h3><div class="card-sub">مصرف‌شده: '+m(spent)+' از '+m(b.limit)+'</div>'+bar(spent,b.limit)+'<strong class="'+(spent>b.limit?'text-expense':'text-income')+'">'+m(Math.abs(b.limit-spent))+(spent>b.limit?' کسری':' باقی‌مانده')+'</strong><div class="actions">'+button('ویرایش','edit',b.id)+erase(b.id)+'</div></article>';}).join('');
   }else if(tab==='goals'){
     title='اهداف پس‌انداز';hint='هدف و پیشرفت دستی؛ مبلغ پس‌انداز در این بخش به‌تنهایی مانده حساب‌ها را تغییر نمی‌دهد.';
-    form=field('نام هدف','name','text',x.name||'')+amountField('مبلغ هدف (تومان)','target',x.target||'')+amountField('مبلغ پس‌اندازشده (تومان)','saved',x.saved||0)+field('تاریخ هدف','dueDate','date',x.dueDate||Core.today());
+    form=field('نام هدف','name','text',x.name||'')+amountField('مبلغ هدف (تومان)','target',x.target||'')+amountField('مبلغ پس‌اندازشده (تومان)','saved',x.saved||0)+field('تاریخ شمسی هدف','dueDate','text',f(Core.jalaliInput(x.dueDate||Core.today())),'dir="ltr" placeholder="۱۴۰۵/۱۰/۰۱"');
     list=s.goals.map(g=>'<article class="planning-item"><h3>'+e(g.name)+'</h3><div class="card-sub">'+m(g.saved)+' از '+m(g.target)+'</div>'+bar(g.saved,g.target)+'<strong>'+f(Math.min(100,Math.round(g.saved/g.target*100)))+'٪ پیشرفت</strong><div class="card-sub">تاریخ هدف: '+date(g.dueDate)+'</div><div class="actions">'+button('به‌روزرسانی','edit',g.id)+erase(g.id)+'</div></article>').join('');
   }else if(tab==='calendar'){
     summary=paymentSummary(s,ctx,true);
     title='تقویم مالی، اقساط و تراکنش‌های تکرارشونده';hint='با ثبت وقوع، فقط یک تراکنش دفتری ساخته می‌شود؛ این برنامه پول واقعی جابه‌جا نمی‌کند. اصل وام را به‌صورت انتقال به حساب بدهی، سود یا کارمزد را به‌صورت هزینه جدا ثبت کنید.';
-    form=field('نام تعهد یا تراکنش','name','text',x.name||'')+amountField('مبلغ (تومان)','dueAmount',x.dueAmount||'')+field('سررسید بعدی','nextDate','date',x.nextDate||Core.today())+select('تکرار','interval',opt('once','یک‌بار')+opt('weekly','هفتگی')+opt('monthly','ماهانه شمسی'))+select('نوع','kind',opt('expense','هزینه')+opt('income','درآمد')+opt('transfer','انتقال / اصل بدهی'))+select('حساب','accountId',opt('','انتخاب حساب')+accountOptions)+select('حساب مقصد (انتقال)','toAccountId',opt('','ندارد')+accountOptions)+select('دسته هزینه/درآمد','category',opt('سایر هزینه‌ها','سایر هزینه‌ها')+categories.map(c=>opt(c,c)).join('')+['حقوق و دستمزد','درآمد جانبی / فریلنس','انتقال داخلی بین حساب‌ها'].map(c=>opt(c,c)).join(''));
+    form=field('نام تعهد یا تراکنش','name','text',x.name||'')+amountField('مبلغ (تومان)','dueAmount',x.dueAmount||'')+field('سررسید شمسی بعدی','nextDate','text',f(Core.jalaliInput(x.nextDate||Core.today())),'dir="ltr" placeholder="۱۴۰۵/۱۰/۰۱"')+select('تکرار','interval',opt('once','یک‌بار')+opt('weekly','هفتگی')+opt('monthly','ماهانه شمسی'))+select('نوع','kind',opt('expense','هزینه')+opt('income','درآمد')+opt('transfer','انتقال / اصل بدهی'))+select('حساب','accountId',opt('','انتخاب حساب')+accountOptions)+select('حساب مقصد (انتقال)','toAccountId',opt('','ندارد')+accountOptions)+select('دسته هزینه/درآمد','category',opt('سایر هزینه‌ها','سایر هزینه‌ها')+categories.map(c=>opt(c,c)).join('')+['حقوق و دستمزد','درآمد جانبی / فریلنس','انتقال داخلی بین حساب‌ها'].map(c=>opt(c,c)).join(''));
     list=[...s.schedules].sort((a,b)=>a.nextDate.localeCompare(b.nextDate)).map(r=>'<article class="planning-item"><h3>'+e(r.name)+'</h3><div class="card-sub">سررسید: '+date(r.nextDate)+(r.active!==false&&r.nextDate<=Core.today()?' · <span class="text-expense">موعد رسیده</span>':'')+'</div><strong>'+m(r.dueAmount)+'</strong><div class="card-sub">'+(r.interval==='monthly'?'ماهانه':r.interval==='weekly'?'هفتگی':'یک‌بار')+' · '+(r.active===false?'پایان‌یافته':'فعال')+'</div><div class="actions">'+(r.active!==false?button('ثبت وقوع','post',r.id):'')+button('ویرایش','edit',r.id)+erase(r.id)+'</div></article>').join('');
   }else if(tab==='assets'){
     title='سبد دارایی';hint='ارزش‌ها دستی هستند و به‌دلیل جلوگیری از دوباره‌شماری، مستقلاً از ترازنامه نمایش داده می‌شوند. برای انعکاس ارزش در ترازنامه مانده حساب سرمایه‌گذاری را مغایرت‌گیری کنید.';
@@ -84,6 +84,11 @@ function bind(o){
     for(const [key,value] of Object.entries(data))row[key]=['limit','target','saved','dueAmount','quantity','unitPrice'].includes(key)?Core.num(value):String(value).trim();
     if(tab==='budget'){selectedMonth=row.month;const old=s.budgets.find(b=>b.month===row.month&&b.category===row.category&&b.id!==editing);if(old)row.id=old.id;}
     if(tab==='calendar'){row.active=true;if(row.kind!=='transfer')row.toAccountId='';if(row.kind==='transfer')row.category='انتقال داخلی بین حساب‌ها';}
+    const dateKey=tab==='calendar'?'nextDate':tab==='goals'?'dueDate':null;
+    if(dateKey){
+      row[dateKey]=Core.parseJalaliInput(row[dateKey]);
+      if(!row[dateKey]){ctx.toast('تاریخ شمسی را به شکل ۱۴۰۵/۱۰/۰۱ وارد کنید.','error');return;}
+    }
     if(tab==='assets')row.updatedAt=new Date().toISOString();
     if(tab==='categories'&&s.categories.some(c=>c.id!==row.id&&c.name===row.name&&c.type===row.type)){ctx.toast('دسته تکراری است.','error');return;}
     try{

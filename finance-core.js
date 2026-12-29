@@ -55,6 +55,17 @@
     const end=monthEnds(y+'-'+String(m).padStart(2,'0'));const p=jalaliParts(end);if(!p||d>p.day)return '';
     return new Date(Date.parse(end+'T12:00:00Z')-(p.day-d)*86400000).toISOString().slice(0,10);
   }
+  function jalaliInput(date){
+    const p=jalaliParts(date);
+    return p?p.year+'/'+String(p.month).padStart(2,'0')+'/'+String(p.day).padStart(2,'0'):'';
+  }
+  function parseJalaliInput(value){
+    const text=String(value||'').trim()
+      .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+      .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    if(!/^1[34]\d{2}[/.-]\d{1,2}[/.-]\d{1,2}$/.test(text))return '';
+    return fromJalali(...text.split(/[/.-]/).map(Number));
+  }
   function previousMonth(key) {
     const [y,m] = key.split('-').map(Number);
     return (m===1?y-1:y)+'-'+String(m===1?12:m-1).padStart(2,'0');
@@ -227,5 +238,5 @@
       expected:rows.reduce((sum,row)=>sum+row.expected,0)
     };
   }
-  return {KEYS,num,finite,today,validDate,jalaliParts,monthKey,monthLabel,monthEnds,fromJalali,previousMonth,balance,netWorth,totals,snapshot,withoutSampleData,normalize,validate,merge,eq,parseCSV,csvCell,advance,paymentForecast};
+  return {KEYS,num,finite,today,validDate,jalaliParts,jalaliInput,parseJalaliInput,monthKey,monthLabel,monthEnds,fromJalali,previousMonth,balance,netWorth,totals,snapshot,withoutSampleData,normalize,validate,merge,eq,parseCSV,csvCell,advance,paymentForecast};
 });
