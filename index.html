@@ -20,6 +20,7 @@
   <script src="./finance-sync.js"></script>
   <script src="./receipts.js"></script>
   <script src="./advanced.js"></script>
+  <script src="./bank-sms.js"></script>
   <style>
     /* Luxury Obsidian & Champagne Gold (Default Dark) */
     :root, [data-theme="dark"] {
@@ -1367,6 +1368,61 @@
             <details class="sync-details"><summary>مدیریت دستگاه‌ها</summary>
               <div class="sync-device-actions"><button class="btn btn-sm" id="assistant-connect-btn">فعال‌سازی با PIN</button><button class="btn btn-sm" id="test-sync-btn">بررسی اتصال</button><button class="btn btn-sm" id="change-role-btn">تغییر نقش</button></div>
               <p id="login-status" class="form-hint" role="status"></p><p id="diagnostic-status" class="form-hint" role="status"></p>
+            </details>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">ثبت خودکار پیامک بانکی</h2>
+              <span class="badge badge-transfer">بلو و سامان</span>
+            </div>
+            <details id="sms-open" class="sms-settings">
+              <summary>تنظیم اتصال پیامک‌ها</summary>
+              <p class="card-sub">بعد از تنظیم یک‌باره اتوماسیون روی گوشی، پیامک‌های جدید تراکنش مستقیماً در حساب مشترک ثبت می‌شوند، حتی وقتی وب‌اپ بسته است.</p>
+              <p id="sms-status" class="form-hint" role="status">بررسی اتصال…</p>
+              <div id="sms-controls" hidden>
+                <div class="form-group">
+                  <label class="form-label" for="sms-bank">بانک</label>
+                  <select class="select" id="sms-bank"><option value="blu">بلو</option><option value="saman">بانک سامان</option></select>
+                </div>
+                <div class="sms-state"><strong id="sms-active-status"></strong><small id="sms-last"></small><small id="sms-balance-diff"></small></div>
+                <div class="form-group">
+                  <label class="form-label" for="sms-account">حساب مربوط در اپ</label>
+                  <select class="select" id="sms-account"></select>
+                </div>
+                <div class="form-group" id="sms-saman-field" hidden>
+                  <label class="form-label" for="sms-saman-number">شماره حساب کامل درج‌شده در پیامک سامان</label>
+                  <input class="input" type="text" inputmode="numeric" id="sms-saman-number" dir="ltr" autocomplete="off">
+                  <small class="form-hint">برای جلوگیری از ثبت تراکنش در حساب اشتباه استفاده می‌شود.</small>
+                </div>
+                <div class="form-group" id="sms-round-field">
+                  <label class="form-label" for="sms-round-account">مقصد پس‌انداز رُند بلو (اختیاری)</label>
+                  <select class="select" id="sms-round-account"></select>
+                  <small class="form-hint">مبلغ رند جداگانه از حساب کم می‌شود. با انتخاب مقصد، به عنوان انتقال ثبت خواهد شد.</small>
+                </div>
+                <div class="sms-actions">
+                  <button type="button" class="btn btn-primary" id="sms-enable">فعال‌سازی اتصال پیامک</button>
+                  <button type="button" class="btn btn-sm" id="sms-refresh">بروزرسانی وضعیت</button>
+                  <button type="button" class="btn btn-sm btn-danger" id="sms-disable" disabled>قطع اتصال</button>
+                </div>
+                <div id="sms-key-panel" class="sync-simple" hidden>
+                  <label class="form-label" for="sms-endpoint">آدرس ارسال پیامک</label>
+                  <div class="sms-copy"><input class="input" dir="ltr" id="sms-endpoint" readonly><button type="button" class="btn btn-sm" id="sms-copy-url">کپی</button></div>
+                  <label class="form-label" for="sms-key">کلید اختصاصی این بانک (فقط ثبت پیامک)</label>
+                  <div class="sms-copy"><input class="input" dir="ltr" id="sms-key" type="password" readonly><button type="button" class="btn btn-sm" id="sms-copy-key">کپی</button></div>
+                  <small class="form-hint">کلید را در اتوماسیون گوشی خود ذخیره کنید و برای دیگران نفرستید.</small>
+                </div>
+                <details class="sync-details">
+                  <summary>آزمایش متن پیامک</summary>
+                  <p class="card-sub">فقط پیامک برداشت یا واریز بانکی را اینجا بچسبانید. رمز پویا و کد ورود را وارد نکنید.</p>
+                  <textarea id="sms-text" class="input" rows="5" placeholder="متن پیامک تراکنش"></textarea>
+                  <button type="button" class="btn btn-sm" id="sms-preview">تشخیص مبلغ، مانده و تاریخ</button>
+                  <p id="sms-preview-result" class="form-hint" role="status"></p>
+                </details>
+                <details class="sync-details">
+                  <summary>راهنمای راه‌اندازی گوشی</summary>
+                  <p class="card-sub"><a href="./bank-sms-guide.html" target="_blank" rel="noopener">مراحل آیفون (Shortcuts) و اندروید (Tasker)</a></p>
+                </details>
+              </div>
             </details>
           </div>
           <div class="card">
@@ -2973,6 +3029,7 @@
         document.getElementById('reset-tx-filters').addEventListener('click',()=>{resetTransactionFilters();renderTransactions();});
         ['tx-date-from','tx-date-to'].forEach(id=>document.getElementById(id).addEventListener('change',renderTransactions));
         document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=[...document.querySelectorAll('.modal-backdrop.open')].pop();if(open){closeModal(open.id);pendingConfirmAction=null;}}});
+        BankSms.bind({getState:()=>state,call:syncClient.call});
         Planning.bind({getState:()=>state,Core,formatMoney,escapeHtml,toFa,formatJalali,formatJalaliMonth,save:()=>saveState(),render:()=>renderAll(),toast:showToast,audit:addAudit,confirm:askConfirm,uid});
         FinanceReceipts.bind({getState:()=>state,escapeHtml,toFa,formatJalali,uid,openModal,audit:addAudit,toast:showToast,confirm:askConfirm,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});
         FinanceAdvanced.bind({getState:()=>state,escapeHtml,toFa,formatMoney,formatJalali,formatJalaliMonth,toast:showToast,confirm:askConfirm,audit:addAudit,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});

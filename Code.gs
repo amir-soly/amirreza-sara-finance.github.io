@@ -217,13 +217,176 @@ function aiSummary(body,actor){
   const json=JSON.parse(result.getContentText()),text=(json.output||[]).flatMap(o=>o.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('\n');
   return {ok:true,protocol:PROTOCOL,actor,text:text||'پاسخی دریافت نشد.'};
 }
+// Bank SMS intake. Only an authenticated user can configure a bank-specific,
+// write-only connector; a connector cannot read, edit or delete shared records.
+function smsNormalize(value){
+  return String(value||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ي/g,'ی').replace(/ك/g,'ک')
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\r/g,'')
+    .replace(/\u00a0/g,' ').trim();
+}
+function smsRial(value){
+  if(!/^(?:[0-9]+|[0-9]{1,3}(?:[,٬][0-9]{3})+)$/.test(value))throw Error('Invalid SMS number format');
+  const n=Number(value.replace(/[,٬]/g,''));
+  if(!Number.isSafeInteger(n)||n<0||n>1e14)throw Error('Invalid SMS amount');
+  return n;
+}
+// Gregorian date conversion for the modern Persian calendar (1390–1499).
+function smsGregorian(y,m,d){
+  if(y<1390||y>1499||m<1||m>12||d<1||d>(m<=6?31:30))throw Error('Invalid SMS date');
+  function start(yr){
+    yr-=979;
+    return Date.UTC(1600,0,1)+(365*yr+Math.floor(yr/33)*8+Math.floor((yr%33+3)/4)+79)*86400000;
+  }
+  const time=start(y)+((m<=7?(m-1)*31:186+(m-7)*30)+d-1)*86400000;
+  if(time>=start(y+1))throw Error('Invalid SMS date');
+  return new Date(time).toISOString().slice(0,10);
+}
+function parseBankSms(bank,input){
+  const text=smsNormalize(input);
+  if(text.length>1800)throw Error('Unsupported bank SMS');
+  // A transaction must have a bank header, amount, balance and exact date/time.
+  // Never interpret OTPs or advertising as a transaction.
+  const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const number='([0-9][0-9,٬]*)';
+  let type,amountRial,balanceRial,roundRial=0,account='',description;
+  if(bank==='blu'&&lines[0]==='بلو'){
+    if(/^برداشت\s+(?:پول|رند|رُند)$/.test(lines[1]||''))type='expense';
+    else if(/^واریز\s+پول$/.test(lines[1]||''))type='income';
+    else throw Error('Unsupported Blu SMS');
+    const amountLine=lines.slice(2).find(l=>new RegExp(number+'\\s*ریال').test(l));
+    const amount=amountLine&&amountLine.match(new RegExp(number+'\\s*ریال'));
+    const balance=lines.find(l=>/^موجودی\s*:/.test(l));
+    const balanceMatch=balance&&balance.match(new RegExp('^موجودی\\s*:\\s*'+number+'\\s*ریال$'));
+    if(!amount||!balanceMatch||amountLine===balance||
+      !lines.some(l=>type==='expense'?/از حساب شما پرید/.test(l):/به حساب شما/.test(l)))throw Error('Unknown Blu transaction format');
+    amountRial=smsRial(amount[1]);balanceRial=smsRial(balanceMatch[1]);
+    if(/رند|رُند/.test(lines[1])){
+      const round=text.match(new RegExp('(?:^|\\n)و\\s+'+number+'\\s*ریال\\s+هم\\s+ر[ُ]?ند\\s+شد\\.?','m'));
+      if(!round)throw Error('Missing Blu rounding amount');
+      roundRial=smsRial(round[1]);
+    }
+    description=type==='expense'?'برداشت بلو':'واریز بلو';
+  }else if(bank==='saman'&&lines[0]==='بانک سامان'){
+    const amount=(lines[1]||'').match(new RegExp('^(برداشت|واریز)\\s+مبلغ\\s+'+number+'(?:\\s*ریال)?$'));
+    const balance=lines.map(l=>l.match(new RegExp('^مانده\\s*:?\\s*'+number+'(?:\\s*ریال)?$'))).find(Boolean);
+    if(!amount||!balance)throw Error('Unknown Saman transaction format');
+    type=amount[1]==='برداشت'?'expense':'income';
+    const direction=type==='expense'?'از':'به';
+    const accountLine=lines.map(l=>l.match(new RegExp('^'+direction+'\\s+([0-9]+(?:-[0-9]+){1,5})$'))).find(Boolean);
+    if(!accountLine)throw Error('Missing Saman account');
+    account=accountLine[1].replace(/-/g,'');
+    amountRial=smsRial(amount[2]);balanceRial=smsRial(balance[1]);
+    description=(type==='expense'?'برداشت':'واریز')+' بانک سامان';
+    if(type==='expense'&&lines.some(l=>/^خرید\s*کالا$/.test(l)))description='خرید با کارت سامان';
+  }else throw Error('Unsupported bank SMS');
+  const date=lines.map(l=>l.match(/^(1[34]\d{2})[./-](\d{1,2})[./-](\d{1,2})$/)).find(Boolean);
+  const time=lines.map(l=>l.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/)).find(Boolean);
+  if(!date||!time||+time[1]>23||+time[2]>59||+(time[3]||0)>59||!amountRial)throw Error('Missing SMS transaction timestamp or amount');
+  const iso=smsGregorian(+date[1],+date[2],+date[3]);
+  const timestamp=new Date(iso+'T'+time[1].padStart(2,'0')+':'+time[2]+':'+(time[3]||'00')+'+03:30').toISOString();
+  if(Math.round(amountRial/10)<=0||(roundRial&&Math.round(roundRial/10)<=0))throw Error('Amount below ledger precision');
+  return {bank,type,amountRial,roundRial,balanceRial,account,description,date:iso,timestamp};
+}
+function smsConfigKey(actor,bank){
+  if(!['blu','saman'].includes(bank))throw Error('Unsupported bank');
+  return 'FINANCE_SMS_'+(actor==='امیررضا'?'AMIR':'SARA')+'_'+bank;
+}
+function smsReadConfig(actor,bank){
+  const raw=PropertiesService.getScriptProperties().getProperty(smsConfigKey(actor,bank));
+  return raw?JSON.parse(raw):null;
+}
+function smsPublicConfig(c){
+  if(!c)return null;
+  return {bank:c.bank,accountId:c.accountId,roundAccountId:c.roundAccountId,startedAt:c.startedAt,last:c.last||null};
+}
+function smsAccount(data,id,actor){
+  const a=data.accounts.find(row=>row.id===id);
+  if(!a||a.archived||a.type==='liability'||![actor,'مشترک'].includes(a.owner))throw Error('Select an active account belonging to your role or shared account');
+  return a;
+}
+function smsConfigure(actor,action,body,current){
+  const p=PropertiesService.getScriptProperties();
+  if(action==='smsConfig')return {ok:true,protocol:PROTOCOL,actor,banks:['blu','saman'].map(bank=>({bank,config:smsPublicConfig(smsReadConfig(actor,bank))}))};
+  const key=smsConfigKey(actor,body.bank);
+  if(action==='smsDisable'){p.deleteProperty(key);return {ok:true,protocol:PROTOCOL,actor};}
+  if(action==='smsPreview'){
+    const {account,...parsed}=parseBankSms(body.bank,body.sms);
+    return {ok:true,protocol:PROTOCOL,actor,parsed};
+  }
+  const account=smsAccount(current,body.accountId,actor);
+  const roundAccountId=String(body.roundAccountId||'');
+  if(roundAccountId&&(body.bank!=='blu'||roundAccountId===account.id))throw Error('Invalid savings account');
+  if(roundAccountId)smsAccount(current,roundAccountId,actor);
+  const samanAccount=smsNormalize(body.samanAccount).replace(/[\s-]/g,'');
+  if(body.bank==='saman'&&!/^[0-9]{8,30}$/.test(samanAccount))throw Error('Enter the complete Saman account number as shown in the bank SMS');
+  const secret=randomSecret();
+  const config={bank:body.bank,accountId:account.id,roundAccountId,accountHash:body.bank==='saman'?byteHash(samanAccount):'',tokenHash:byteHash(secret),startedAt:new Date().toISOString()};
+  p.setProperty(key,JSON.stringify(config));
+  return {ok:true,protocol:PROTOCOL,actor,token:secret,config:smsPublicConfig(config)};
+}
+function smsAuthorization(token){
+  if(typeof token!=='string'||!/^([a-f0-9]{64})$/.test(token))return null;
+  const hash=byteHash(token);
+  for(const actor of ['امیررضا','سارا'])for(const bank of ['blu','saman']){
+    const config=smsReadConfig(actor,bank);
+    if(config&&sameSecret(config.tokenHash,hash))return {actor,config};
+  }
+  return null;
+}
+function smsIntake(ss,auth,body){
+  const {actor,config}=auth,bank=config.bank,p=PropertiesService.getScriptProperties();
+  const current=readData(ss),msg=parseBankSms(bank,body.sms);
+  const source=smsAccount(current,config.accountId,actor);
+  if(bank==='saman'&&!sameSecret(config.accountHash,byteHash(msg.account)))throw Error('SMS belongs to a different Saman account');
+  const timestamp=Date.parse(msg.timestamp), now=Date.now();
+  if(timestamp<Date.parse(config.startedAt)-120000||timestamp>now+5*60000||timestamp<now-7*86400000||
+    (source.openingDate&&source.openingDate>msg.date))throw Error('SMS outside the active import period');
+  const hash=byteHash([bank,source.id,msg.timestamp,msg.type,msg.amountRial,msg.roundRial,msg.balanceRial].join('|'));
+  const ref='sms:'+hash,id='sms_'+hash, auditId='log_'+id;
+  if(current.transactions.some(t=>t.id===id||t.externalRef===ref)||current.auditLog.some(r=>r.id===auditId))
+    return {ok:true,protocol:PROTOCOL,result:'duplicate'};
+  const main=Math.round(msg.amountRial/10),rounded=Math.round(msg.roundRial/10);
+  const collision=current.transactions.some(t=>t.accountId===source.id&&t.date===msg.date&&
+    t.type===msg.type&&!String(t.externalRef||'').startsWith('sms:')&&[main,main+rounded].includes(t.amountToman));
+  const result={at:new Date(now).toISOString(),date:msg.date,timestamp:msg.timestamp,type:msg.type,amountRial:msg.amountRial,roundRial:msg.roundRial,balanceRial:msg.balanceRial,result:collision?'review_required':'imported'};
+  function finish(){config.last=result;p.setProperty(smsConfigKey(actor,bank),JSON.stringify(config));return {ok:true,protocol:PROTOCOL,result:result.result};}
+  if(collision)return finish();
+  const amount=msg.amountRial,base={id,date:msg.date,type:msg.type,amount,currency:'IRR',amountToman:main,category:msg.type==='expense'?'سایر هزینه‌ها':'سایر درآمدها',
+    accountId:source.id,toAccountId:'',description:msg.description,user:actor,status:'pending',createdAt:msg.timestamp,updatedAt:new Date(now).toISOString(),recordedBy:actor,lastEditedBy:actor,verifiedBy:'',externalRef:ref};
+  const additions=[base];
+  if(rounded){
+    const target=config.roundAccountId?smsAccount(current,config.roundAccountId,actor):null;
+    if(target&&target.openingDate&&target.openingDate>msg.date)throw Error('Savings account is not open on transaction date');
+    // Without a mapped savings account this is an outgoing adjustment, not consumption.
+    // The total debit still exactly follows the bank message at the ledger's toman precision.
+    additions.push({...base,id:id+'_round',type:target?'transfer':'adjustment',amount:target?msg.roundRial:-msg.roundRial,
+      amountToman:target?rounded:-rounded,toAccountId:target?target.id:'',category:'پس‌انداز رند بلو',
+      description:target?'انتقال مبلغ رند به پس‌انداز بلو':'مبلغ رند بلو — پس‌انداز ثبت‌نشده',externalRef:ref+':round'});
+  }
+  const audit={id:auditId,timestamp:new Date(now).toISOString(),user:actor,action:'sms_import',details:'ثبت خودکار پیامک '+msg.description+'؛ مبلغ '+amount+' ریال؛ مبلغ رند '+msg.roundRial+' ریال؛ مانده اعلامی '+msg.balanceRial+' ریال'};
+  const next=validate({...current,transactions:[...current.transactions,...additions],auditLog:[audit,...current.auditLog]},ss);
+  backup(ss,current);
+  try{writeSheet(ss,'Transactions',next.transactions);writeSheet(ss,'AuditLog',next.auditLog);SpreadsheetApp.flush();}
+  catch(err){try{writeSheet(ss,'Transactions',current.transactions);writeSheet(ss,'AuditLog',current.auditLog);SpreadsheetApp.flush();}catch(e){throw Error('Write/rollback failed; recover FinanceBackup');}throw err;}
+  return finish();
+}
+
 function doGet(){return response({ok:false,protocol:PROTOCOL,error:'Authenticated POST required.'});}
 function doPost(e){
   let lock;
   try{
     const raw=e.postData.contents||'{}';
     if(raw.length>12000000)return response({ok:false,protocol:PROTOCOL,error:'Request too large'});
-    const body=JSON.parse(raw);
+    const smsWire=raw.match(/^SMS1\r?\n([a-f0-9]{64})\r?\n([\s\S]+)$/);
+    const body=smsWire?{action:'ingestSms',token:smsWire[1],sms:smsWire[2]}:JSON.parse(raw);
+    if(body.action==='ingestSms'){
+      lock=LockService.getScriptLock();if(!lock.tryLock(15000))return response({ok:false,protocol:PROTOCOL,error:'Busy, retry later'});
+      const auth=smsAuthorization(body.token);
+      if(!auth)return response({ok:false,protocol:PROTOCOL,error:'SMS connector not authorized'});
+      const ss=spreadsheet();assertPrivateSheet(ss);
+      return response(smsIntake(ss,auth,body));
+    }
     if(body.action==='redeemInvite'||body.action==='connectWithCode'){
       const ss=spreadsheet();assertPrivateSheet(ss);
       lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('Busy, retry later');
@@ -231,7 +394,7 @@ function doPost(e){
     }
     const actor=authorizedActor(body.token);
     if(!actor)return response({ok:false,protocol:PROTOCOL,error:'Unauthorized or individual tokens not configured'});
-    if(!['login','read','commit','receiptUpload','receiptDownload','ai','selfTest','createInvite','revokeDevice'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});
+    if(!['login','read','commit','receiptUpload','receiptDownload','ai','selfTest','createInvite','revokeDevice','smsConfig','smsEnable','smsDisable','smsPreview'].includes(body.action))return response({ok:false,protocol:PROTOCOL,error:'Unsupported action; upgrade client'});
     const ss=spreadsheet();assertPrivateSheet(ss);
     if(body.action==='login')return response({ok:true,protocol:PROTOCOL,actor,aiEnabled:!!(PropertiesService.getScriptProperties().getProperty('FINANCE_AI_API_KEY')&&PropertiesService.getScriptProperties().getProperty('FINANCE_AI_MODEL'))});
     if(body.action==='ai')return response(aiSummary(body,actor));
@@ -245,6 +408,7 @@ function doPost(e){
     if(body.action==='receiptUpload')return response(uploadReceipt(body,actor));
     if(body.action==='receiptDownload')return response(fetchReceipt(ss,String(body.id||''),actor));
     const current=readData(ss),rev=revision(current);
+    if(['smsConfig','smsEnable','smsDisable','smsPreview'].includes(body.action))return response(smsConfigure(actor,body.action,body,current));
     if(body.action==='selfTest'){
       const sh=ss.getSheetByName('_FinanceSyncDiagnostics')||ss.insertSheet('_FinanceSyncDiagnostics');
       if(sh.getLastRow()===0)sh.appendRow(['timestamp','actor','nonce','result']);
