@@ -1371,14 +1371,15 @@
               <p id="login-status" class="form-hint" role="status"></p><p id="diagnostic-status" class="form-hint" role="status"></p>
             </details>
           </div>
-          <div class="card">
+          <template id="bank-sms-template">
+          <div class="card" id="bank-sms-card">
             <div class="card-header">
               <h2 class="card-title">ثبت خودکار پیامک بانکی</h2>
               <span class="badge badge-transfer">بلو و سامان</span>
             </div>
             <details id="sms-open" class="sms-settings">
               <summary>تنظیم اتصال پیامک‌ها</summary>
-              <p class="card-sub" id="sms-explanation">بعد از تنظیم یک‌باره اتوماسیون روی گوشی، پیامک‌های جدید تراکنش مستقیماً در حساب مشترک ثبت می‌شوند، حتی وقتی وب‌اپ بسته است.</p>
+              <p class="card-sub" id="sms-explanation">فقط یک بار اجازه دریافت پیامک بده و حساب مربوط به بانک را مشخص کن؛ ثبت‌های بعدی در پس‌زمینه انجام می‌شوند.</p>
               <p id="sms-status" class="form-hint" role="status">بررسی اتصال…</p>
               <div id="sms-controls" hidden>
                 <div class="form-group">
@@ -1418,13 +1419,6 @@
                   <button type="button" class="btn btn-sm" id="sms-refresh">بروزرسانی وضعیت</button>
                   <button type="button" class="btn btn-sm btn-danger" id="sms-disable" disabled>قطع اتصال</button>
                 </div>
-                <div id="sms-key-panel" class="sync-simple" hidden>
-                  <label class="form-label" for="sms-endpoint">آدرس ارسال پیامک</label>
-                  <div class="sms-copy"><input class="input" dir="ltr" id="sms-endpoint" readonly><button type="button" class="btn btn-sm" id="sms-copy-url">کپی</button></div>
-                  <label class="form-label" for="sms-key">کلید اختصاصی این بانک (فقط ثبت پیامک)</label>
-                  <div class="sms-copy"><input class="input" dir="ltr" id="sms-key" type="password" readonly><button type="button" class="btn btn-sm" id="sms-copy-key">کپی</button></div>
-                  <small class="form-hint">کلید را در اتوماسیون گوشی خود ذخیره کنید و برای دیگران نفرستید.</small>
-                </div>
                 <details class="sync-details">
                   <summary>آزمایش متن پیامک</summary>
                   <p class="card-sub">فقط پیامک برداشت یا واریز بانکی را اینجا بچسبانید. رمز پویا و کد ورود را وارد نکنید.</p>
@@ -1432,21 +1426,19 @@
                   <button type="button" class="btn btn-sm" id="sms-preview">تشخیص مبلغ، مانده و تاریخ</button>
                   <p id="sms-preview-result" class="form-hint" role="status"></p>
                 </details>
-                <details class="sync-details" id="sms-external-guide">
-                  <summary>راهنمای راه‌اندازی گوشی</summary>
-                  <p class="card-sub"><a href="./bank-sms-guide.html" target="_blank" rel="noopener">مراحل آیفون (Shortcuts) و اندروید (Tasker)</a></p>
-                </details>
               </div>
             </details>
           </div>
+          </template>
           <div class="card">
             <div class="card-header"><h2 class="card-title">نصب برنامه</h2></div>
             <div class="install-devices" id="install-devices">
-              <button type="button" class="btn" data-install="android" aria-expanded="false" aria-controls="install-android">نصب روی اندروید</button>
+              <button type="button" class="btn" data-install="android" aria-expanded="false" aria-controls="install-android">نصب وب‌اپ اندروید</button>
               <button type="button" class="btn" data-install="ios" aria-expanded="false" aria-controls="install-ios">نصب روی آیفون و آیپد</button>
               <button type="button" class="btn" data-install="desktop" aria-expanded="false" aria-controls="install-desktop">نصب روی کامپیوتر</button>
             </div>
             <p class="card-sub" id="install-info" role="status"></p>
+            <p id="install-apk-download" class="card-sub"><a class="btn btn-primary btn-sm" href="https://github.com/amir-soly/amirreza-sara-finance.github.io/releases" target="_blank" rel="noopener noreferrer">دریافت اپ اندروید (APK)</a></p>
             <div id="install-ios" class="install-guide" hidden>
               <p class="card-sub">این صفحه را در Safari باز کنید و مراحل زیر را انجام دهید.</p>
               <ol class="install-steps">
@@ -3044,7 +3036,7 @@
         document.getElementById('reset-tx-filters').addEventListener('click',()=>{resetTransactionFilters();renderTransactions();});
         ['tx-date-from','tx-date-to'].forEach(id=>document.getElementById(id).addEventListener('change',renderTransactions));
         document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=[...document.querySelectorAll('.modal-backdrop.open')].pop();if(open){closeModal(open.id);pendingConfirmAction=null;}}});
-        BankSms.bind({getState:()=>state,call:syncClient.call,onNativeImported:()=>queueAutoSync(100),onNativeCandidate:()=>showToast('پیامک بانکی جدید منتظر تأیید فرستنده است؛ بخش «بیشتر» را باز کن.','success')});
+        if(NativeBank.available)BankSms.bind({getState:()=>state,call:syncClient.call,onNativeImported:()=>queueAutoSync(100),onNativeCandidate:()=>showToast('پیامک بانکی جدید منتظر تأیید فرستنده است؛ بخش «بیشتر» را باز کن.','success')});
         Planning.bind({getState:()=>state,Core,formatMoney,escapeHtml,toFa,formatJalali,formatJalaliMonth,save:()=>saveState(),render:()=>renderAll(),toast:showToast,audit:addAudit,confirm:askConfirm,uid});
         FinanceReceipts.bind({getState:()=>state,escapeHtml,toFa,formatJalali,uid,openModal,audit:addAudit,toast:showToast,confirm:askConfirm,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});
         FinanceAdvanced.bind({getState:()=>state,escapeHtml,toFa,formatMoney,formatJalali,formatJalaliMonth,toast:showToast,confirm:askConfirm,audit:addAudit,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});
@@ -3082,6 +3074,7 @@
         showInstallGuide('');
         installInfo.textContent=NativeBank.wrapped?'نسخه نصب‌شده اندروید؛ دریافت پیامک نیتیو':'برنامه روی این دستگاه نصب شده است.';
       }
+      document.getElementById('install-apk-download').hidden=NativeBank.wrapped;
       if(standalone())showInstalled();
       window.addEventListener('beforeinstallprompt',event=>{
         event.preventDefault();

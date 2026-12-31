@@ -10,7 +10,7 @@ let configs={},localInfo={},nativeBusy=false,lastNativeImport='',lastCandidate='
 const native=()=>window.NativeBank?.available===true;
 const normalizeDigits=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 function showNative(){
-  if(!window.NativeBank?.wrapped)return;
+  if(!native())return;
   const c=localInfo.banks?.[bank()]||{},active=c.active===true;
   el('sms-native-panel').hidden=false;
   el('sms-native-status').textContent=!native()?'WebView اندروید نیاز به بروزرسانی دارد':!localInfo.permission?'مجوز دریافت پیامک هنوز فعال نیست':!active?'دریافت خودکار این بانک خاموش است':c.sender?'دریافت خودکار فعال — '+c.sender:'منتظر تأیید فرستنده بانک';
@@ -64,10 +64,8 @@ function showBank(){
   const suggested=eligible.filter(a=>(b==='blu'?/بلو|blu/i:/سامان|saman/i).test(a.name||''));
   el('sms-account').value=c?.accountId||(suggested.length===1?suggested[0].id:'');
   el('sms-round-account').value=c?.roundAccountId||'';
-  el('sms-key-panel').hidden=true;
-  el('sms-key').value='';
   el('sms-disable').disabled=!c;
-  el('sms-enable').textContent=c?'ایجاد کلید جدید و جایگزینی اتصال':'فعال‌سازی اتصال پیامک';
+  el('sms-enable').textContent=c?'راه‌اندازی مجدد دریافت پیامک':'فعال‌سازی اتصال پیامک';
   el('sms-active-status').textContent=c?'فعال — '+(options.getState().accounts.find(a=>a.id===c.accountId)?.name||'حساب قبلی'):'هنوز فعال نشده';
   const last=c?.last;
   el('sms-last').textContent=last?(last.result==='review_required'?'نیاز به بررسی احتمال ثبت تکراری: ':'آخرین پیامک ثبت‌شده: ')+money(last.amountRial)+(last.roundRial?' + رند '+money(last.roundRial):'')+' | مانده بانک: '+money(last.balanceRial)+' | '+new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(last.timestamp)):'';
@@ -101,13 +99,16 @@ async function refresh(){
   loaded=true;
   configs=Object.fromEntries(r.banks.map(b=>[b.bank,b.config]));
   showBank();
-  status(native()?'هر بانک را یک‌بار به حساب مربوط وصل کن؛ کلید اتصال خودکار تنظیم می‌شود.':'هر بانک را فقط یک بار به حساب مربوط وصل کنید.');
+  status('هر بانک را یک‌بار به حساب مربوط وصل کن؛ کلید اتصال خودکار تنظیم می‌شود.');
 }
 function bind(ctx){
+  // Never mount or bind bank SMS controls in an ordinary browser or installed PWA.
+  if(!native()||options)return;
+  const template=el('bank-sms-template');if(!template)return;
+  template.replaceWith(template.content.cloneNode(true));
   options=ctx;
-  if(window.NativeBank?.wrapped){
-    el('sms-explanation').textContent='فقط یک بار اجازه دریافت پیامک بده و حساب مربوط به بانک را مشخص کن؛ ثبت‌های بعدی در پس‌زمینه انجام می‌شوند.';
-    el('sms-external-guide').hidden=true;el('sms-native-panel').hidden=false;
+  {
+    el('sms-native-panel').hidden=false;
     el('sms-native-approve').addEventListener('click',async()=>{const b=bank(),sender=localInfo.banks?.[b]?.candidate;if(sender){const r=await nativeAction('approve',{bank:b,sender});if(r)status('فرستنده تأیید شد؛ پیامک‌ها خودکار ارسال می‌شوند.');}});
     el('sms-native-reject').addEventListener('click',async()=>{const b=bank(),sender=localInfo.banks?.[b]?.candidate;if(sender){const r=await nativeAction('reject',{bank:b,sender});if(r)status('فرستنده رد شد.');}});
     el('sms-native-retry').addEventListener('click',async()=>{if(await nativeAction('retry'))status('تلاش ارسال صف آغاز شد.');});
@@ -123,34 +124,27 @@ function bind(ctx){
     if(busy||nativeBusy)return;
     const b=bank(),accountId=el('sms-account').value,samanAccount=el('sms-saman-number').value,sender=el('sms-native-sender').value.trim(),roundAccountId=b==='blu'?el('sms-round-account').value:'';
     if(!accountId){status('حساب مقصد را انتخاب کنید.');return;}
-    if(window.NativeBank?.wrapped&&!native()){status('برای این قابلیت WebView اندروید را بروزرسانی کنید.');return;}
+    if(!native()){status('برای این قابلیت نسخه نصبی اندروید لازم است.');return;}
     if(b==='saman'&&!/^[0-9]{8,30}$/.test(normalizeDigits(samanAccount).replace(/[\s-]/g,''))){status('شماره کامل حساب سامان روی پیامک را وارد کن.');return;}
     if(roundAccountId===accountId){status('حساب پس‌انداز باید با حساب مبدأ متفاوت باشد.');return;}
-    if(native()&&sender&&!/^[+0-9A-Za-z]{2,30}$/.test(normalizeDigits(sender).replace(/[\s()-]/g,''))){status('فرستنده پیامک معتبر نیست.');return;}
-    if(native()&&(localInfo.banks?.[b]?.pending||localInfo.banks?.[b]?.candidateCount)){status('ابتدا پیامک‌های در صف یا فرستنده منتظر تأیید را بررسی کن.');return;}
-    if(configs[b]&&!confirm('اتصال قبلی این بانک (مثلاً Tasker یا Shortcuts) با کلید جدید غیرفعال می‌شود. ادامه می‌دهی؟'))return;
-    if(native()){
-      const p=await nativeAction('permission');
-      if(!p?.granted){status('مجوز دریافت پیامک فعال نشد؛ دریافت نیتیو انجام نمی‌شود.');return;}
-    }
+    if(sender&&!/^[+0-9A-Za-z]{2,30}$/.test(normalizeDigits(sender).replace(/[\s()-]/g,''))){status('فرستنده پیامک معتبر نیست.');return;}
+    if(localInfo.banks?.[b]?.pending||localInfo.banks?.[b]?.candidateCount){status('ابتدا پیامک‌های در صف یا فرستنده منتظر تأیید را بررسی کن.');return;}
+    if(configs[b]&&!confirm('اتصال قبلی این بانک با راه‌اندازی مجدد غیرفعال می‌شود. ادامه می‌دهی؟'))return;
+    const p=await nativeAction('permission');
+    if(!p?.granted){status('مجوز دریافت پیامک فعال نشد؛ دریافت نیتیو انجام نمی‌شود.');return;}
     status('در حال فعال‌سازی اتصال پیامک…');
     const r=await request('smsEnable',{bank:b,accountId,roundAccountId,samanAccount:b==='saman'?samanAccount:''});
     if(!r)return;
     configs[b]=r.config;showBank();
-    if(native()){
-      const result=await nativeAction('configure',{bank:b,token:r.token,url:options.getState().settings.syncUrl,sender,samanAccount:b==='saman'?samanAccount:''});
-      if(!result){status('اتصال سرور ساخته شد اما ذخیره در اندروید کامل نشد. دوباره راه‌اندازی کن.');return;}
-      status(sender?'دریافت پیامک خودکار فعال شد.':'آماده دریافت؛ پس از اولین پیامک بانکی، فرستنده را فقط یک بار تأیید کن.');
-      return;
-    }
-    el('sms-endpoint').value=options.getState().settings.syncUrl;el('sms-key').value=r.token;
-    el('sms-key-panel').hidden=false;status('اتصال آماده است. کلید را فقط در اتوماسیون گوشی خود وارد کنید.');
+    const result=await nativeAction('configure',{bank:b,token:r.token,url:options.getState().settings.syncUrl,sender,samanAccount:b==='saman'?samanAccount:''});
+    if(!result){status('اتصال سرور ساخته شد اما ذخیره در اندروید کامل نشد. دوباره راه‌اندازی کن.');return;}
+    status(sender?'دریافت پیامک خودکار فعال شد.':'آماده دریافت؛ پس از اولین پیامک بانکی، فرستنده را فقط یک بار تأیید کن.');
   });
   el('sms-disable').addEventListener('click',async()=>{
     if(busy||nativeBusy)return;
-    if(!confirm(native()?'ثبت خودکار این بانک متوقف می‌شود. پیامک‌های ارسال‌نشده از صف این گوشی حذف می‌شوند؛ تراکنش‌های قبلی حفظ می‌شوند.':'ثبت خودکار پیامک‌های این بانک متوقف شود؟ تراکنش‌های قبلی حفظ می‌شوند.'))return;
+    if(!confirm('ثبت خودکار این بانک متوقف می‌شود. پیامک‌های ارسال‌نشده از صف این گوشی حذف می‌شوند؛ تراکنش‌های قبلی حفظ می‌شوند.'))return;
     const b=bank(),r=await request('smsDisable',{bank:b});
-    if(r){configs[b]=null;if(native())await nativeAction('disable',{bank:b});showBank();status('اتصال غیرفعال شد.');}
+    if(r){configs[b]=null;await nativeAction('disable',{bank:b});showBank();status('اتصال غیرفعال شد.');}
   });
   el('sms-preview').addEventListener('click',async()=>{
     const text=el('sms-text').value;
@@ -163,9 +157,7 @@ function bind(ctx){
     el('sms-preview-result').textContent=(t.type==='expense'?'برداشت ':'واریز ')+money(t.amountRial)+(t.roundRial?'، پس‌انداز رند '+money(t.roundRial):'')+'، مانده '+money(t.balanceRial)+'، '+new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(t.timestamp));
     status('الگوی پیامک شناخته شد. هیچ تراکنشی ثبت نشد.');
   });
-  for(const [button,field] of [['sms-copy-url','sms-endpoint'],['sms-copy-key','sms-key']]){
-    el(button).addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el(field).value);status('کپی شد.');}catch(e){el(field).select();status('متن انتخاب شد؛ آن را کپی کنید.');}});
-  }
+
 }
 window.BankSms={bind};
 })();

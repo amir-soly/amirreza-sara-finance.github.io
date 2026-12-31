@@ -1,5 +1,6 @@
 # Amir & Sara Android (test)
-The existing RTL web UI is bundled into an Android WebView; receiving bank SMS, secure local configuration, background work, offline queue are implemented in Android Java. No Tasker, no notification listener, no inbox-history read permission and no SMS sending permission.
+The existing RTL web UI is bundled into an Android WebView; receiving bank SMS, secure local configuration, background work, offline queue are implemented in Android Java. No third-party automation apps, no notification listener, no inbox-history read permission and no SMS sending permission.
+- The browser/PWA uses the same ledger and UI but never mounts bank SMS settings. Only the trusted native bridge activates this module. The backend remains shared and no legacy connectors are revoked by this UI change.
 - Connect the APK as a new device to the existing shared sheet (no new database).
 - Settings → ثبت خودکار پیامک بانکی. Choose Blu/Saman and the existing source account; Saman uses the complete account number shown in SMS. Enter the verified bank sender or approve the first detected sender. Android asks once for RECEIVE_SMS. No copy/paste of connector keys is needed.
 - The receiver accepts only new SMS with complete, supported transaction formats. Personal message text is discarded; only canonical required fields are submitted to the existing Apps Script. Sensitive login/OTP messages are rejected. Queue and bank-scoped credentials are encrypted via Android Keystore.
