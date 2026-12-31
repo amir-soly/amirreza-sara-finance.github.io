@@ -1,0 +1,55 @@
+name: Android native bank SMS APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-build.yml'
+      - '*.js'
+      - '*.html'
+      - '*.css'
+      - 'Code.gs'
+      - 'fonts/**'
+      - 'launcher-*.png'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Web and server tests
+        run: node --test tests/*.test.js
+      - name: Android tests and test APK
+        working-directory: android
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: Check APK and create named file
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          mkdir -p dist
+          cp "$APK" dist/amirreza-sara-android-1.1.0-test.apk
+          sha256sum dist/amirreza-sara-android-1.1.0-test.apk > dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amirreza-sara-android-test
+          path: dist/*
+      - name: Publish test APK for direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-test-${GITHUB_SHA::8}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "Amirreza & Sara Android 1.1.0 test" --notes "Test APK with native bank SMS reception. Android-only test signature; not a Play Store release." dist/*
+          fi

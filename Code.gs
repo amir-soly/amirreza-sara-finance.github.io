@@ -259,7 +259,7 @@ function parseBankSms(bank,input){
     const balance=lines.find(l=>/^موجودی\s*:/.test(l));
     const balanceMatch=balance&&balance.match(new RegExp('^موجودی\\s*:\\s*'+number+'\\s*ریال$'));
     if(!amount||!balanceMatch||amountLine===balance||
-      !lines.some(l=>type==='expense'?/از حساب شما پرید/.test(l):/به حساب شما/.test(l)))throw Error('Unknown Blu transaction format');
+      !(type==='expense'?/از حساب شما پرید/.test(lines.join(' ').replace(/\s+/g,' ')):/به حساب شما نشست/.test(lines.join(' ').replace(/\s+/g,' '))))throw Error('Unknown Blu transaction format');
     amountRial=smsRial(amount[1]);balanceRial=smsRial(balanceMatch[1]);
     if(/رند|رُند/.test(lines[1])){
       const round=text.match(new RegExp('(?:^|\\n)و\\s+'+number+'\\s*ریال\\s+هم\\s+ر[ُ]?ند\\s+شد\\.?','m'));

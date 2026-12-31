@@ -20,6 +20,7 @@
   <script src="./finance-sync.js"></script>
   <script src="./receipts.js"></script>
   <script src="./advanced.js"></script>
+  <script src="./native-bank-sms.js"></script>
   <script src="./bank-sms.js"></script>
   <style>
     /* Luxury Obsidian & Champagne Gold (Default Dark) */
@@ -1377,7 +1378,7 @@
             </div>
             <details id="sms-open" class="sms-settings">
               <summary>تنظیم اتصال پیامک‌ها</summary>
-              <p class="card-sub">بعد از تنظیم یک‌باره اتوماسیون روی گوشی، پیامک‌های جدید تراکنش مستقیماً در حساب مشترک ثبت می‌شوند، حتی وقتی وب‌اپ بسته است.</p>
+              <p class="card-sub" id="sms-explanation">بعد از تنظیم یک‌باره اتوماسیون روی گوشی، پیامک‌های جدید تراکنش مستقیماً در حساب مشترک ثبت می‌شوند، حتی وقتی وب‌اپ بسته است.</p>
               <p id="sms-status" class="form-hint" role="status">بررسی اتصال…</p>
               <div id="sms-controls" hidden>
                 <div class="form-group">
@@ -1399,6 +1400,19 @@
                   <select class="select" id="sms-round-account"></select>
                   <small class="form-hint">مبلغ رند جداگانه از حساب کم می‌شود. با انتخاب مقصد، به عنوان انتقال ثبت خواهد شد.</small>
                 </div>
+                <div id="sms-native-panel" class="sync-simple" hidden>
+                  <div class="sms-state"><strong id="sms-native-status">وضعیت اندروید</strong><small id="sms-native-last"></small></div>
+                  <div class="form-group" id="sms-native-sender-field">
+                    <label class="form-label" for="sms-native-sender">فرستنده پیامک بانک (اختیاری)</label>
+                    <input class="input" type="tel" id="sms-native-sender" dir="ltr" autocomplete="off" placeholder="شماره کامل فرستنده">
+                    <small class="form-hint">اگر خالی بگذاری، پس از دریافت اولین پیامک معتبر، فرستنده را تأیید کن. این شماره با شماره کارت یا حساب فرق دارد.</small>
+                  </div>
+                  <div id="sms-native-candidate" hidden>
+                    <p class="form-hint">فرستنده پیشنهادی: <bdi id="sms-native-candidate-number"></bdi></p>
+                    <div class="sms-actions"><button type="button" class="btn btn-primary btn-sm" id="sms-native-approve">تأیید فرستنده</button><button type="button" class="btn btn-sm" id="sms-native-reject">رد</button></div>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="sms-native-retry" hidden>تلاش دوباره برای صف ارسال</button>
+                </div>
                 <div class="sms-actions">
                   <button type="button" class="btn btn-primary" id="sms-enable">فعال‌سازی اتصال پیامک</button>
                   <button type="button" class="btn btn-sm" id="sms-refresh">بروزرسانی وضعیت</button>
@@ -1418,7 +1432,7 @@
                   <button type="button" class="btn btn-sm" id="sms-preview">تشخیص مبلغ، مانده و تاریخ</button>
                   <p id="sms-preview-result" class="form-hint" role="status"></p>
                 </details>
-                <details class="sync-details">
+                <details class="sync-details" id="sms-external-guide">
                   <summary>راهنمای راه‌اندازی گوشی</summary>
                   <p class="card-sub"><a href="./bank-sms-guide.html" target="_blank" rel="noopener">مراحل آیفون (Shortcuts) و اندروید (Tasker)</a></p>
                 </details>
@@ -2487,6 +2501,7 @@
       }
 
       function downloadFile(filename, content, mime) {
+        if(NativeBank.wrapped){showToast('برای دریافت خروجی فایل، نسخه وب را باز کن.','error');return;}
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3029,19 +3044,20 @@
         document.getElementById('reset-tx-filters').addEventListener('click',()=>{resetTransactionFilters();renderTransactions();});
         ['tx-date-from','tx-date-to'].forEach(id=>document.getElementById(id).addEventListener('change',renderTransactions));
         document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=[...document.querySelectorAll('.modal-backdrop.open')].pop();if(open){closeModal(open.id);pendingConfirmAction=null;}}});
-        BankSms.bind({getState:()=>state,call:syncClient.call});
+        BankSms.bind({getState:()=>state,call:syncClient.call,onNativeImported:()=>queueAutoSync(100),onNativeCandidate:()=>showToast('پیامک بانکی جدید منتظر تأیید فرستنده است؛ بخش «بیشتر» را باز کن.','success')});
         Planning.bind({getState:()=>state,Core,formatMoney,escapeHtml,toFa,formatJalali,formatJalaliMonth,save:()=>saveState(),render:()=>renderAll(),toast:showToast,audit:addAudit,confirm:askConfirm,uid});
         FinanceReceipts.bind({getState:()=>state,escapeHtml,toFa,formatJalali,uid,openModal,audit:addAudit,toast:showToast,confirm:askConfirm,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});
         FinanceAdvanced.bind({getState:()=>state,escapeHtml,toFa,formatMoney,formatJalali,formatJalaliMonth,toast:showToast,confirm:askConfirm,audit:addAudit,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});
         window.addEventListener('online',()=>queueAutoSync(20));
         window.addEventListener('focus',()=>queueAutoSync(250));
+        window.addEventListener('nativebankresume',()=>queueAutoSync(250));
         document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueAutoSync(100);});
         window.addEventListener('hashchange',()=>{const p=FinanceSync.captureInvite();if(p&&!FinanceSync.device()){if(state.settings.onboarded&&p.role===state.settings.activeUser)chooseRole(p.role);else showRole();}});
         setInterval(()=>autoConnect(),35000);
       }
 
       function initPwa() {
-        if (!['https:', 'http:'].includes(location.protocol) || !('serviceWorker' in navigator)) return;
+        if (NativeBank.wrapped||!['https:', 'http:'].includes(location.protocol) || !('serviceWorker' in navigator)) return;
         navigator.serviceWorker.register('./sw.js').catch(() => {
           document.getElementById('install-info').textContent='آماده‌سازی آفلاین ممکن نشد؛ اتصال اینترنت را بررسی کنید.';
         });
@@ -3053,7 +3069,7 @@
       const installDevices=document.getElementById('install-devices');
       const installInfo=document.getElementById('install-info');
       const installButtons=[...installDevices.querySelectorAll('[data-install]')];
-      const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+      const standalone=()=>NativeBank.wrapped||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
       function showInstallGuide(platform){
         for(const button of installButtons){
           const visible=button.dataset.install===platform;
@@ -3064,7 +3080,7 @@
       function showInstalled(){
         installPrompt=null;
         showInstallGuide('');
-        installInfo.textContent='برنامه روی این دستگاه نصب شده است.';
+        installInfo.textContent=NativeBank.wrapped?'نسخه نصب‌شده اندروید؛ دریافت پیامک نیتیو':'برنامه روی این دستگاه نصب شده است.';
       }
       if(standalone())showInstalled();
       window.addEventListener('beforeinstallprompt',event=>{
