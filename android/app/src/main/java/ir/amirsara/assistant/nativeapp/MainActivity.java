@@ -42,7 +42,7 @@ public final class MainActivity extends Activity {
         });
         ViewCompat.requestApplyInsets(root);
         WebSettings settings=web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString()+" AmirSaraNative/1.1");
+        settings.setUserAgentString(settings.getUserAgentString()+" AmirSaraNative/1.2");
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(true);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);settings.setSupportMultipleWindows(false);
         if(android.os.Build.VERSION.SDK_INT>=26)settings.setSafeBrowsingEnabled(true);
@@ -95,7 +95,10 @@ public final class MainActivity extends Activity {
                 String raw=message.getData();if(raw==null||raw.length()>4096)return;
                 handle(raw,reply);
             });
-        web.loadUrl(HOME);
+        web.loadUrl(HOME+reviewHash(getIntent()));
+        try{JSONObject banks=new SmsVault(this).info();
+            if(banks.getJSONObject("blu").optBoolean("active")||banks.getJSONObject("saman").optBoolean("active"))SmsWorker.ensureRecovery(this);
+        }catch(Exception ignored){}
         try{if(new SmsVault(this).first()!=null)SmsWorker.schedule(this);}catch(Exception ignored){}
     }
     private static boolean isAsset(Uri u){
@@ -103,6 +106,16 @@ public final class MainActivity extends Activity {
     }
     private static WebResourceResponse blocked(){
         return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
+    }
+    private String reviewHash(Intent i){
+        if(i==null||!"ir.amirsara.SMS_REVIEW".equals(i.getAction()))return "";
+        String b="saman".equals(i.getStringExtra("bank"))?"saman":"blu";
+        return i.getBooleanExtra("setup",false)?"#setup-"+b:"#sms-review";
+    }
+    @Override protected void onNewIntent(Intent i){
+        super.onNewIntent(i);setIntent(i);
+        String hash=reviewHash(i);
+        if(web!=null&&!hash.isEmpty())web.evaluateJavascript("window.dispatchEvent(new CustomEvent('banknotice',{detail:'"+hash+"'}))",null);
     }
     private boolean permitted(){return checkSelfPermission(Manifest.permission.RECEIVE_SMS)==PackageManager.PERMISSION_GRANTED;}
     private void respond(JavaScriptReplyProxy reply,String id,JSONObject data){
@@ -116,7 +129,13 @@ public final class MainActivity extends Activity {
         try{
             JSONObject request=new JSONObject(raw);id=request.getString("id");final String rid=id;
             String action=request.getString("action"),bank=request.optString("bank");SmsVault vault=new SmsVault(this);
-            if("status".equals(action)){respond(reply,id,new JSONObject().put("permission",permitted()).put("banks",vault.info()));return;}
+            if("notifications".equals(action)){
+                if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},812);
+                else if(!BankNotice.enabled(this))startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+                respond(reply,id,new JSONObject());return;
+            }
+            if("status".equals(action)){respond(reply,id,new JSONObject().put("notifications",BankNotice.enabled(this)).put("permission",permitted()).put("banks",vault.info()));return;}
             if("permission".equals(action)){
                 if(permitted()){respond(reply,id,new JSONObject().put("granted",true));return;}
                 if(permissionReply!=null){error(reply,id,"درخواست مجوز در حال انجام است.");return;}
@@ -128,6 +147,7 @@ public final class MainActivity extends Activity {
             }
             if("configure".equals(action)){
                 if(!permitted()){error(reply,id,"مجوز پیامک فعال نیست.");return;}
+                SmsWorker.ensureRecovery(this);
                 vault.configure(bank,request.getString("token"),request.getString("url"),request.optString("sender"),request.optString("samanAccount"));
                 respond(reply,id,new JSONObject().put("banks",vault.info()).put("permission",true));return;
             }
@@ -143,7 +163,8 @@ public final class MainActivity extends Activity {
                     .setMessage((allow?"این شماره را با فرستنده رسمی پیامک بانک خود مقایسه کن. پس از تأیید، فقط پیامک‌های تراکنش همین فرستنده ثبت می‌شوند.\n\n":"پیام‌های منتظر این فرستنده ارسال نمی‌شوند.\n\n")+candidate)
                     .setNegativeButton("انصراف",(d,w)->error(reply,rid,"لغو شد."))
                     .setPositiveButton(allow?"تأیید فرستنده":"رد",(d,w)->{
-                        try{if(vault.approve(bank,candidate,allow))SmsWorker.schedule(this);respond(reply,rid,new JSONObject().put("banks",vault.info()).put("permission",permitted()));}
+                        try{if(vault.approve(bank,candidate,allow))SmsWorker.schedule(this);
+                            getSystemService(android.app.NotificationManager.class).cancel("candidate-"+bank,1);respond(reply,rid,new JSONObject().put("banks",vault.info()).put("permission",permitted()));}
                         catch(Exception e){error(reply,rid,"تغییر فرستنده انجام نشد.");}
                     }).setOnCancelListener(d->error(reply,rid,"لغو شد.")).show();return;
             }
@@ -152,6 +173,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] grants){
         super.onRequestPermissionsResult(code,names,grants);
+        if(code==812&&web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('nativebankresume'))",null);
         if(code==SMS_PERMISSION&&permissionReply!=null){
             try{respond(permissionReply,permissionId,new JSONObject().put("granted",permitted()));}catch(Exception ignored){}
             permissionReply=null;permissionId=null;

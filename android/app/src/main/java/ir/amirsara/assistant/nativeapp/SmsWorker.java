@@ -16,23 +16,40 @@ import java.util.concurrent.TimeUnit;
 
 public final class SmsWorker extends Worker {
     public SmsWorker(@NonNull Context context,@NonNull WorkerParameters parameters){super(context,parameters);}
+    static void ensureRecovery(Context context){
+        PeriodicWorkRequest recovery=new PeriodicWorkRequest.Builder(Recovery.class,15,TimeUnit.MINUTES)
+            .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build();
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork("bank-recovery",ExistingPeriodicWorkPolicy.KEEP,recovery);
+    }
+    public static final class Recovery extends Worker{
+        public Recovery(@NonNull Context context,@NonNull WorkerParameters params){super(context,params);}
+        @NonNull @Override public Result doWork(){
+            try{if(new SmsVault(getApplicationContext()).first()!=null)schedule(getApplicationContext());return Result.success();}
+            catch(Exception e){return Result.retry();}
+        }
+    }
     static void schedule(Context context){
         OneTimeWorkRequest request=new OneTimeWorkRequest.Builder(SmsWorker.class)
             .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS).build();
-        WorkManager.getInstance(context).enqueueUniqueWork("bank-sms-outbox",ExistingWorkPolicy.APPEND_OR_REPLACE,request);
+        WorkManager.getInstance(context).enqueueUniqueWork("bank-sms-outbox",ExistingWorkPolicy.REPLACE,request);
     }
     @NonNull @Override public Result doWork(){
         SmsVault vault=new SmsVault(getApplicationContext());
         if(getApplicationContext().checkSelfPermission(Manifest.permission.RECEIVE_SMS)!=PackageManager.PERMISSION_GRANTED)return Result.retry();
         try{
-            for(int i=0;i<10&&!isStopped();i++){
-                JSONObject item=vault.first();if(item==null)return Result.success();
+            java.util.HashSet<String> attempted=new java.util.HashSet<>();
+            boolean retry=false;
+            for(int i=0;i<20&&!isStopped();i++){
+                JSONObject item=vault.first(attempted);if(item==null)return retry?Result.retry():Result.success();
+                String id=item.getString("id"),bank=item.getString("bank");attempted.add(id);
                 try{
                     // Server independently checks signed connector, bank, account, date and duplicate.
                     String answer=send(item);
                     vault.complete(item,answer);
-                }catch(Exception e){vault.transientFailure(item);return Result.retry();}
+                    BankNotice.show(getApplicationContext(),bank,id,answer);
+                }catch(Exception e){vault.transientFailure(item);retry=true;
+                    if(!"retry".equals(item.optString("state")))BankNotice.show(getApplicationContext(),bank,id,"retry");}
             }
             return vault.first()==null?Result.success():Result.retry();
         }catch(Exception e){return Result.retry();}
@@ -69,7 +86,9 @@ public final class SmsWorker extends Worker {
                     throw new IllegalStateException("Unexpected response");
                 }
                 String error=response.optString("error");
-                if(error.contains("SMS connector not authorized")||error.contains("different Saman account")||
+                if(error.contains("SMS connector not authorized"))return "auth";
+                if(error.contains("outside the active import period"))return "expired";
+                if(error.contains("different Saman account")||error.contains("Select an active account")||error.contains("Savings account is not open")||
                     error.contains("outside the active import period")||error.contains("Unsupported")||error.contains("Unknown")||
                     error.contains("Invalid SMS")||error.contains("Missing SMS"))return "rejected";
                 // Lock, connectivity, Sheets and other unexpected errors remain queued.

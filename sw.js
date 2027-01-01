@@ -1,7 +1,7 @@
 /* Versioned app-only offline shell; never cache personal API requests. */
-const CACHE_NAME = 'amirreza-sara-finance-v27';
+const CACHE_NAME = 'amirreza-sara-finance-v28';
 const PREFIX = 'amirreza-sara-finance-';
-const ASSETS = ['./','./index.html','./finance-core.js','./finance-sync.js','./planning.js','./receipts.js','./advanced.js','./bank-sms.js','./native-bank-sms.js','./onboarding.css','./assistant.css','./fonts/shabnam-regular.woff2','./fonts/shabnam-medium.woff2','./fonts/shabnam-bold.woff2','./fonts/estedad-arabic.woff2','./fonts/estedad-latin.woff2','./manifest.json','./launcher-180.png','./launcher-192.png','./launcher-512.png'];
+const ASSETS = ['./','./index.html','./finance-core.js','./finance-sync.js','./planning.js','./receipts.js','./advanced.js','./bank-sms.js','./apple-bank.js','./native-bank-sms.js','./onboarding.css','./assistant.css','./fonts/shabnam-regular.woff2','./fonts/shabnam-medium.woff2','./fonts/shabnam-bold.woff2','./fonts/estedad-arabic.woff2','./fonts/estedad-latin.woff2','./manifest.json','./launcher-180.png','./launcher-192.png','./launcher-512.png'];
 const allowed = new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));

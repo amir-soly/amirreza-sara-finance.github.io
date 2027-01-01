@@ -637,3 +637,21 @@ html:has(#history-dialog[open]) { overflow:hidden; }
 .sms-copy{display:flex;gap:8px;margin:8px 0 12px}
 .sms-copy input{min-width:0;flex:1}
 .sms-settings a{color:var(--primary);text-decoration:underline}
+.source-tabs{display:inline-flex;gap:4px;background:var(--primary-soft);padding:4px;border-radius:15px}
+.source-tabs button{font:inherit;font-size:.85rem;border:0;border-radius:12px;background:transparent;color:var(--primary);padding:.52rem 1rem;cursor:pointer}
+.source-tabs button[aria-pressed=true]{background:var(--surface-solid);box-shadow:0 2px 8px #19245312;font-weight:700}
+[data-open-entry]{cursor:pointer;transition:background .16s}
+[data-open-entry]:focus-visible{outline:2px solid var(--primary);outline-offset:-3px}
+[data-open-entry]:hover{background:var(--primary-soft)}
+.origin-chip,#sms-history{background:var(--primary-soft);color:var(--primary);border:0;border-radius:12px;font-size:.74rem;white-space:nowrap}
+.origin-chip{display:inline-block;padding:.1rem .48rem;margin-inline-start:.4rem}
+#sms-history{align-self:flex-start;margin:.25rem 0 .45rem;padding:.45rem .75rem}
+#delivery-report{margin-bottom:1rem}
+#delivery-report summary,#apple-connector summary{cursor:pointer;color:var(--primary);font-weight:700}
+#delivery-events{max-height:38vh;overflow:auto}
+#delivery-events p{border-bottom:1px solid var(--border);padding:.65rem 0;margin:0;font-size:.85rem;line-height:1.9}
+#apple-connector :is(label,p,li){display:block;line-height:1.95;margin-block:.75rem;font-size:.87rem}
+#apple-connector ol{padding:0;list-style:decimal}
+#apple-connector li{display:list-item;margin-inline-start:1.3rem}
+#note-info{line-height:2}
+#tx-amount{font-size:1.25rem;font-weight:700;direction:ltr;text-align:right}

@@ -15,6 +15,17 @@ function showNative(){
   el('sms-native-panel').hidden=false;
   el('sms-native-status').textContent=!native()?'WebView اندروید نیاز به بروزرسانی دارد':!localInfo.permission?'مجوز دریافت پیامک هنوز فعال نیست':!active?'دریافت خودکار این بانک خاموش است':c.sender?'دریافت خودکار فعال — '+c.sender:'منتظر تأیید فرستنده بانک';
   const labels={queued:'آماده ارسال',imported:'ثبت خودکار موفق',duplicate:'قبلاً ثبت شده',review_required:'احتمال ثبت دستی تکراری',rejected:'پیامک ثبت نشد؛ بررسی دستی لازم است',retry:'در انتظار اینترنت یا سرور',queue_full:'صف پر است؛ وضعیت اتصال را بررسی کن',sender_rejected:'فرستنده رد شد'};
+  Object.assign(labels,{auth:'نیاز به اتصال مجدد',expired:'خارج از بازه ثبت',format:'قالب ناشناخته؛ ثبت نشد'});
+  el('sms-alerts').hidden=!!localInfo.notifications;
+  const events=Object.entries(localInfo.banks||{}).flatMap(([b,x])=>(x.events||[]).map(e=>({...e,bank:b}))).sort((x,y)=>y.at-x.at);
+  const pending=Object.values(localInfo.banks||{}).reduce((n,x)=>n+(x.pending||0),0);
+  el('delivery-title').textContent='وضعیت این گوشی · '+pending.toLocaleString('fa-IR')+' در صف';
+  const report=el('delivery-events');
+  if(report.replaceChildren)report.replaceChildren(...(events.length?events:[{}]).map(e=>{
+    const row=document.createElement('p');
+    row.textContent=e.bank?[banks[e.bank],new Date(e.at).toLocaleString('fa-IR-u-ca-persian',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}),e.rial?(e.income?'واریز ':'برداشت ')+money(Number(e.rial)):'',labels[e.result]||'بررسی شود'].filter(Boolean).join(' · '):'هنوز پیامی روی این گوشی پردازش نشده است.';
+    return row;
+  }));
   el('sms-native-last').textContent=[c.pending?'در صف ارسال: '+c.pending:'',c.candidateCount?'در انتظار تأیید: '+c.candidateCount:'',labels[c.last]||'',c.review?'نیاز به بررسی: '+c.review:'',c.rejected?'ثبت‌نشده: '+c.rejected:''].filter(Boolean).join(' | ');
   el('sms-native-candidate').hidden=!c.candidate;
   el('sms-native-candidate-number').textContent=c.candidate||'';
@@ -33,14 +44,14 @@ async function refreshNative(){
     const candidates=['blu','saman'].filter(b=>r.banks[b]?.candidate).map(b=>b+':'+r.banks[b].candidate).join('|');
     if(candidates&&lastCandidate!==candidates&&!el('sms-open').open)options.onNativeCandidate?.();
     lastCandidate=candidates;
-    const signature=JSON.stringify(['blu','saman'].map(b=>[r.banks[b]?.last,r.banks[b]?.pending]));
+    const signature=JSON.stringify(['blu','saman'].map(b=>[r.banks[b]?.last,r.banks[b]?.pending,r.banks[b]?.events?.[0]?.at]));
     if(signature!==lastNativeImport){if(['blu','saman'].some(b=>['imported','duplicate'].includes(r.banks[b]?.last)))options.onNativeImported?.();lastNativeImport=signature;}
   }catch(e){el('sms-native-status').textContent=e.message;}
 }
 async function nativeAction(action,extra={}){
   if(nativeBusy)return null;
   nativeBusy=true;el('sms-bank').disabled=true;
-  try{const r=await NativeBank.call(action,extra);if(r.banks)localInfo=r;showNative();return r;}
+  try{const r=await NativeBank.call(action,extra);if(r.banks)localInfo={...localInfo,...r};showNative();return r;}
   catch(e){status(e.message);return null;}
   finally{nativeBusy=false;el('sms-bank').disabled=false;}
 }
@@ -55,15 +66,16 @@ function updateAccounts(){
     select.value=accounts.some(a=>a.id===old)?old:'';
   }
 }
+let editing=false;
 function showBank(){
   const b=bank(),c=configs[b];
   el('sms-saman-field').hidden=b!=='saman';
   el('sms-round-field').hidden=b!=='blu';
-  el('sms-saman-number').value='';
+  if(!editing)el('sms-saman-number').value='';
   const eligible=options.getState().accounts.filter(a=>!a.archived&&a.type!=='liability'&&[options.getState().settings.activeUser,'مشترک'].includes(a.owner));
   const suggested=eligible.filter(a=>(b==='blu'?/بلو|blu/i:/سامان|saman/i).test(a.name||''));
-  el('sms-account').value=c?.accountId||(suggested.length===1?suggested[0].id:'');
-  el('sms-round-account').value=c?.roundAccountId||'';
+  if(!editing)el('sms-account').value=c?.accountId||(suggested.length===1?suggested[0].id:'');
+  if(!editing)el('sms-round-account').value=c?.roundAccountId||'';
   el('sms-disable').disabled=!c;
   el('sms-enable').textContent=c?'راه‌اندازی مجدد دریافت پیامک':'فعال‌سازی اتصال پیامک';
   el('sms-active-status').textContent=c?'فعال — '+(options.getState().accounts.find(a=>a.id===c.accountId)?.name||'حساب قبلی'):'هنوز فعال نشده';
@@ -93,6 +105,8 @@ async function refresh(){
   el('sms-controls').hidden=!linked;
   if(!linked){status('ابتدا اتصال معمول این دستگاه را فعال کنید.');return;}
   await refreshNative();
+  showBank();
+  if(!navigator.onLine){status('آفلاین هستی؛ تأیید فرستنده و صف ذخیره‌شده روی گوشی در دسترس‌اند.');el('sms-enable').disabled=true;return;}
   status('در حال بررسی اتصال پیامک…');
   const r=await request('smsConfig');
   if(!r)return;
@@ -109,15 +123,18 @@ function bind(ctx){
   options=ctx;
   {
     el('sms-native-panel').hidden=false;
+    el('sms-alerts').addEventListener('click',()=>nativeAction('notifications'));
     el('sms-native-approve').addEventListener('click',async()=>{const b=bank(),sender=localInfo.banks?.[b]?.candidate;if(sender){const r=await nativeAction('approve',{bank:b,sender});if(r)status('فرستنده تأیید شد؛ پیامک‌ها خودکار ارسال می‌شوند.');}});
     el('sms-native-reject').addEventListener('click',async()=>{const b=bank(),sender=localInfo.banks?.[b]?.candidate;if(sender){const r=await nativeAction('reject',{bank:b,sender});if(r)status('فرستنده رد شد.');}});
     el('sms-native-retry').addEventListener('click',async()=>{if(await nativeAction('retry'))status('تلاش ارسال صف آغاز شد.');});
+    window.addEventListener('online',()=>{if(el('sms-open').open&&!loaded)refresh();});
     window.addEventListener('nativebankresume',refreshNative);
     window.addEventListener('focus',refreshNative);
-    setInterval(()=>{if(el('sms-open').open&&!document.hidden)refreshNative();},5000);
+    setInterval(()=>{if(!document.hidden&&(el('sms-open').open||!el('delivery-report').hidden||Object.values(localInfo.banks||{}).some(b=>b.pending||b.candidate)))refreshNative();},5000);
     refreshNative();
   }
-  el('sms-bank').addEventListener('change',()=>{el('sms-native-sender').value='';showBank();});
+  for(const id of ['sms-account','sms-round-account','sms-saman-number'])el(id).addEventListener('input',()=>editing=true);
+  el('sms-bank').addEventListener('change',()=>{editing=false;el('sms-native-sender').value='';showBank();});
   el('sms-refresh').addEventListener('click',refresh);
   el('sms-open').addEventListener('toggle',()=>{if(el('sms-open').open&&!loaded)refresh();else if(el('sms-open').open){updateAccounts();refreshNative();}});
   el('sms-enable').addEventListener('click',async()=>{
@@ -135,9 +152,10 @@ function bind(ctx){
     status('در حال فعال‌سازی اتصال پیامک…');
     const r=await request('smsEnable',{bank:b,accountId,roundAccountId,samanAccount:b==='saman'?samanAccount:''});
     if(!r)return;
-    configs[b]=r.config;showBank();
+    editing=false;configs[b]=r.config;showBank();
     const result=await nativeAction('configure',{bank:b,token:r.token,url:options.getState().settings.syncUrl,sender,samanAccount:b==='saman'?samanAccount:''});
     if(!result){status('اتصال سرور ساخته شد اما ذخیره در اندروید کامل نشد. دوباره راه‌اندازی کن.');return;}
+    if(!localInfo.notifications)await nativeAction('notifications');
     status(sender?'دریافت پیامک خودکار فعال شد.':'آماده دریافت؛ پس از اولین پیامک بانکی، فرستنده را فقط یک بار تأیید کن.');
   });
   el('sms-disable').addEventListener('click',async()=>{

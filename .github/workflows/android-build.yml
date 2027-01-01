@@ -14,7 +14,7 @@ on:
       - 'tests/**'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,25 +35,16 @@ jobs:
           gradle-version: '8.9'
       - name: Web and server tests
         run: node --test tests/*.test.js
-      - name: Android tests and test APK
+      - name: Android tests and release APK
         working-directory: android
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
-      - name: Check APK and create named file
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: Prepare for private signing
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          mkdir -p dist
-          cp "$APK" dist/amirreza-sara-android-1.1.1-test.apk
-          sha256sum dist/amirreza-sara-android-1.1.1-test.apk > dist/SHA256SUMS.txt
+          mkdir dist
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/
+          curl --retry 3 -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/8.7.3/apksig-8.7.3.jar -o dist/apksig.jar
+          sha256sum dist/* > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: amirreza-sara-android-test
+          name: android-unsigned
           path: dist/*
-      - name: Publish test APK for direct download
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="android-test-${GITHUB_SHA::8}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "Amirreza & Sara Android 1.1.1 test" --notes "Test APK with native bank SMS reception. Android-only test signature; not a Play Store release." dist/*
-          fi

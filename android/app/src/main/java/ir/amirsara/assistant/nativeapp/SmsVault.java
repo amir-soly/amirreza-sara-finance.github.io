@@ -53,7 +53,16 @@ final class SmsVault {
                 if(c!=null)item.put("sender",c.optString("sender")).put("candidate",c.optString("candidate"))
                     .put("last",c.optString("last")).put("review",c.optInt("review")).put("rejected",c.optInt("rejected"))
                     .put("candidateCount",c.optJSONArray("candidateQueue")==null?0:c.optJSONArray("candidateQueue").length());
-                out.put(b,item);
+                JSONArray entries=new JSONArray();
+                if(c!=null){
+                    JSONArray history=c.optJSONArray("events");
+                    if(history!=null)for(int i=history.length()-1;i>=0;i--)entries.put(history.getJSONObject(i));
+                    for(int i=0;i<q.length();i++){
+                        JSONObject e=q.getJSONObject(i);
+                        if(b.equals(e.optString("bank")))entries.put(summary(e,e.optString("state","queued")));
+                    }
+                }
+                out.put(b,item.put("events",entries));
             }return out;
         }
     }
@@ -77,6 +86,25 @@ final class SmsVault {
             JSONObject st=read();st.getJSONObject("banks").remove(bank);JSONArray q=st.getJSONArray("queue"),next=new JSONArray();
             for(int i=0;i<q.length();i++)if(!bank.equals(q.getJSONObject(i).optString("bank")))next.put(q.getJSONObject(i));
             st.put("queue",next);write(st);
+        }
+    }
+    private static JSONObject summary(JSONObject item,String result)throws Exception{
+        JSONObject e=new JSONObject().put("at",item.optLong("received")).put("result",result);
+        String sms=item.optString("sms","");
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("([0-9]+) ریال").matcher(sms);
+        if(m.find())e.put("rial",m.group(1)).put("income",sms.contains("واریز"));
+        return e;
+    }
+    private static void record(JSONObject c,JSONObject item,String result)throws Exception{
+        JSONArray history=c.optJSONArray("events");if(history==null)history=new JSONArray();
+        history.put(summary(item,result));while(history.length()>40)history.remove(0);
+        c.put("events",history).put("last",result);
+    }
+    boolean unsupported(String bank,String sender,long time)throws Exception{
+        synchronized(LOCK){
+            JSONObject st=read(),c=st.getJSONObject("banks").optJSONObject(bank);
+            if(c==null||sender.isEmpty()||!sender.equals(c.optString("sender")))return false;
+            record(c,new JSONObject().put("received",time),"format");write(st);return true;
         }
     }
     boolean accept(BankMessage msg,String sender,long received) throws Exception{
@@ -118,12 +146,16 @@ final class SmsVault {
             c.remove("candidate");c.put("candidateQueue",new JSONArray()).put("last",allow?"queued":"sender_rejected");write(st);return allow;
         }
     }
-    JSONObject first()throws Exception{
+    JSONObject first()throws Exception{return first(java.util.Collections.emptySet());}
+    JSONObject first(java.util.Set<String> attempted)throws Exception{
         synchronized(LOCK){
             JSONObject st=read();JSONArray q=st.getJSONArray("queue");if(q.length()==0)return null;
-            JSONObject item=q.getJSONObject(0), c=st.getJSONObject("banks").optJSONObject(item.optString("bank"));
-            if(c==null)return null;
+            for(int i=0;i<q.length();i++){
+            JSONObject item=q.getJSONObject(i);if(attempted.contains(item.getString("id")))continue;
+            JSONObject c=st.getJSONObject("banks").optJSONObject(item.optString("bank"));
+            if(c==null)continue;
             return new JSONObject(item.toString()).put("token",c.getString("token"));
+            }return null;
         }
     }
     void complete(JSONObject item,String result)throws Exception{
@@ -133,7 +165,7 @@ final class SmsVault {
             boolean found=false;
             for(int i=0;i<q.length();i++){JSONObject entry=q.getJSONObject(i);if(!found&&entry.optString("id").equals(item.optString("id")))found=true;else next.put(entry);}
             if(!found)return;
-            c.put("last",result);
+            record(c,item,result);
             if("review_required".equals(result))c.put("review",c.optInt("review")+1);
             else if(!"imported".equals(result)&&!"duplicate".equals(result))c.put("rejected",c.optInt("rejected")+1);
             st.put("queue",next);write(st);
@@ -142,7 +174,11 @@ final class SmsVault {
     void transientFailure(JSONObject item)throws Exception{
         synchronized(LOCK){
             JSONObject st=read(),c=st.getJSONObject("banks").optJSONObject(item.optString("bank"));
-            if(c!=null&&item.optString("token").equals(c.optString("token"))){c.put("last","retry");write(st);}
+            if(c!=null&&item.optString("token").equals(c.optString("token"))){JSONArray q=st.getJSONArray("queue");
+                for(int i=0;i<q.length();i++)if(item.getString("id").equals(q.getJSONObject(i).getString("id"))){
+                    JSONObject failed=q.getJSONObject(i);q.remove(i);q.put(failed.put("state","retry"));break;
+                }
+                c.put("last","retry");write(st);}
         }
     }
 }

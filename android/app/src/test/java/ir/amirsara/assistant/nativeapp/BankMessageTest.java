@@ -33,4 +33,13 @@ public class BankMessageTest {
         assertEquals("",BankMessage.sender("https://fake.example"));
         assertEquals("12345678",BankMessage.account("۱۲۳۴-۵۶۷۸"));
     }
+
+    @Test public void transferAndSpacing(){
+        String s="بلو\r\nانتقال پل\r\nدوست عزیز، 12,000 ریال از حساب شما پرید.\r\nموجودی: 41,000 ریال\r\n۱۴۰۵.۱۰.۱۱ ۹:۲۷";
+        assertNotNull(BankMessage.parse(s));
+        assertNull(BankMessage.parse(s.replace("از حساب شما پرید","نامشخص")));
+        assertNull(BankMessage.parse(s.replace("12,000","12,000 ریال و 4,000")));
+        assertNull(BankMessage.unsupportedBank(s+" رمز پویا"));
+        assertEquals("blu",BankMessage.unsupportedBank(s));
+    }
 }
