@@ -1,0 +1,14 @@
+name: Mobile and desktop interaction checks
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-save playwright-core@1.55.1
+          python3 -m http.server 8787 --bind 127.0.0.1 >/dev/null 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node checks/ui.cjs
