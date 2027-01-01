@@ -7,7 +7,7 @@ function bind({state,api,stateSave,sync,busy}){
   const el=id=>document.getElementById(id),entry=el('bank-start');
   entry.hidden=false;
   const badge=()=>{entry.title=entry.textContent;entry.setAttribute?.('aria-label',entry.textContent);entry.classList?.toggle('attention',/بررسی|صف|تأیید|پاسخ/.test(entry.textContent));};if(typeof MutationObserver!=='undefined'){badge();new MutationObserver(badge).observe(entry,{childList:true});}
-  if(!NativeBank.available){entry.textContent='برای پیامک، Android System WebView را به‌روز کن';return;}
+  if(!NativeBank.available){entry.style.fontSize="12px";entry.style.width="auto";entry.textContent='برای پیامک، Android System WebView را به‌روز کن';return;}
   const box=document.createElement('dialog');box.id='bank-guide';box.dir='rtl';
   box.innerHTML=`<header><strong>پیامک و یادآوری</strong><button class="btn btn-sm" id="bg-close">بستن</button></header>
     <section><div id="bg-health"></div>

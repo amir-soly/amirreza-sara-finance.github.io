@@ -710,3 +710,36 @@ html:has(#history-dialog[open]) { overflow:hidden; }
 #view-dashboard .recent-sheet{border-radius:24px;box-shadow:0 -4px 24px #3532690a}
 body .bnav-item.active,body .nav-item.active{color:var(--primary);background:var(--primary-soft)}
 @media(max-width:390px){.home-overview .home-hero{padding:.9rem}.home-month-icon{display:none}.home-month-stat .money-value{font-size:.81rem}}
+/* Keep goals in the first screen while retaining the account carousel. */
+.home-hero .home-month .money-value{font-size:clamp(.93rem,2.1vw,1.08rem);font-weight:760}
+.home-hero .home-month .money-unit{font-size:.76em}
+@media(max-width:1050px){
+  .home-overview .plan-glance{order:0;gap:.55rem}
+  .home-overview .plan-glance button.card{padding:.58rem .75rem;align-content:center;gap:.06rem}
+  .home-overview .plan-glance button.card progress{height:.46rem;margin:.22rem 0}
+  .home-overview .history-slot{order:1}
+  .home-overview .home-stack .home-trend{order:2!important}
+  .home-overview .home-hero .balance-choice{min-height:0;gap:0;align-content:center;padding:.3rem .6rem}
+  .home-overview .home-hero .balance-choice .money-value{font-size:.82rem}
+  .home-overview .home-hero .balance-choice small{font-size:.69rem}
+  .home-hero .home-month-icon{display:grid;flex-basis:1.35rem;height:1.35rem;font-size:.86rem}
+  .home-hero .home-month-stat{gap:.3rem}
+  .home-hero .home-month-expense{color:#ffe0cc}
+  .home-shortcuts{gap:.15rem}
+  .home-overview .home-shortcut{padding-block:.12rem;gap:.22rem}
+  .home-overview .home-shortcut:nth-child(3){order:4}
+  .home-overview .home-shortcut:nth-child(4){order:3}
+  .home-overview .home-shortcut:nth-child(3) .shortcut-icon{background:#ffdfcf;color:#654335}
+  .home-overview .home-shortcut:nth-child(4) .shortcut-icon{background:#e6e3ff;color:#4f48c8}
+}
+@media(min-width:1051px){
+  .home-overview .home-stack{display:contents}
+  .home-overview .home-hero{grid-area:1/1}
+  .home-overview .home-shortcuts{grid-area:2/1}
+  .home-overview .plan-glance{grid-area:3/1}
+  .home-overview .history-slot{grid-area:1/2/4/3}
+  .home-overview:has(.home-trend:not([hidden])) .history-slot{grid-area:1/2/2/3}
+  .home-overview .home-trend{grid-area:2/2/4/3;align-self:stretch}
+  .home-overview .home-trend .home-trend-track{height:clamp(5rem,13vh,8rem)}
+  .home-overview .plan-glance{align-self:stretch}
+}
