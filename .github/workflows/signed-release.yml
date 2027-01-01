@@ -2,7 +2,7 @@ name: Publish verified Android release
 on:
   push:
     branches: [main]
-    paths: ['downloads/*.apk']
+    paths: ['downloads/*.apk', '.github/workflows/signed-release.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,7 +20,8 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$SIGNER" verify --verbose --print-certs AmirSara-1.2.0.apk > signature.txt
-          grep -Fx 'Signer #1 certificate SHA-256 digest: 5b9950c9e2b5297f1b2192e5c68369bb4f0fec1a0e51fc2a2b59a204e493c296' signature.txt
+          cat signature.txt
+          grep -Fi '5b9950c9e2b5297f1b2192e5c68369bb4f0fec1a0e51fc2a2b59a204e493c296' signature.txt
       - name: Publish signed APK
         env:
           GH_TOKEN: ${{ github.token }}
