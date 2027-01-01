@@ -4,11 +4,23 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
 sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=kvm
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 image='system-images;android-34;google_apis;x86_64'
 sdkmanager --install 'emulator' "$image" >/dev/null
 echo no | avdmanager create avd --force -n hamro -k "$image" --device pixel_5
+if [ ! -f "$ANDROID_AVD_HOME/hamro.ini" ]; then
+  avd_path=$(find "$HOME" -name hamro.ini -print -quit)
+  test -n "$avd_path"
+  export ANDROID_AVD_HOME="$(dirname "$avd_path")"
+fi
+emulator -list-avds | grep -Fx hamro
 emulator -avd hamro -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none >/tmp/emulator.log 2>&1 &
+runner=$!
 trap 'adb emu kill || true' EXIT
+sleep 5
+kill -0 "$runner" || { tail -40 /tmp/emulator.log;exit 1; }
 timeout 240 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -30 /tmp/emulator.log;exit 1; }
 adb shell input keyevent 82
 pkg=ir.amirsara.assistant.nativeapp
