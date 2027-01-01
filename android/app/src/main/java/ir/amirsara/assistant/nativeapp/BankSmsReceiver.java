@@ -36,7 +36,9 @@ public final class BankSmsReceiver extends BroadcastReceiver {
                     SmsWorker.schedule(context);
                 }else{
                     org.json.JSONObject info=vault.info().getJSONObject(parsed.bank);
-                    if(sender.equals(info.optString("candidate")))BankNotice.show(context,parsed.bank,"candidate-"+parsed.bank,"candidate");
+                    if(!info.optBoolean("active")&&vault.suggest(parsed,sender))BankNotice.show(context,parsed.bank,"guide-"+parsed.bank,"candidate");
+                    else if("sender_changed".equals(info.optString("last")))BankNotice.show(context,parsed.bank,"sender-"+parsed.bank,"candidate");
+                    else if(sender.equals(info.optString("candidate")))BankNotice.show(context,parsed.bank,"candidate-"+parsed.bank,"candidate");
                     else if("queue_full".equals(info.optString("last")))BankNotice.show(context,parsed.bank,"full-"+parsed.bank,"queue_full");
                 }
             }catch(Exception ignored){}finally{result.finish();}

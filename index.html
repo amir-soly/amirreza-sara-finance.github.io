@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f5f4fb" />
+  <meta name="theme-color" content="#f7f8fc" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="description" content="دستیار روزمره امیررضا و سارا" />
+  <meta name="description" content="همرو، دستیار روزمره برای مدیریت پول، برنامه‌ها و هدف‌ها" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="امیررضا و سارا" />
+  <meta name="apple-mobile-web-app-title" content="همرو" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./onboarding.css" />
-  <link rel="icon" type="image/png" href="./launcher-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./launcher-180.png" />
+  <link rel="icon" type="image/png" href="./launcher-192.png?v=13" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./launcher-180.png?v=13" />
   <link rel="preload" href="./fonts/shabnam-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <title>امیررضا و سارا | دستیار روزمره</title>
+  <title>همرو | Hamro</title>
   <script src="./finance-core.js"></script>
   <script src="./planning.js"></script>
   <script src="./finance-sync.js"></script>
@@ -22,6 +22,8 @@
   <script src="./advanced.js"></script>
   <script src="./native-bank-sms.js"></script>
   <script src="./bank-sms.js"></script>
+  <script src="./bank-ledger.js"></script>
+  <script src="./bank-assistant.js"></script>
   <script src="./apple-bank.js"></script>
   <style>
     /* Luxury Obsidian & Champagne Gold (Default Dark) */
@@ -897,28 +899,26 @@
 <body>
   <div id="launch-cover" class="launch-cover" role="status" aria-label="در حال آماده‌سازی اپلیکیشن">
     <div class="launch-inner">
-      <svg class="launch-mark" viewBox="0 0 144 144" fill="none" aria-hidden="true">
-        <defs><linearGradient id="splashTint" x1="5" y1="5" x2="138" y2="142" gradientUnits="userSpaceOnUse"><stop stop-color="#8297d8"/><stop offset=".5" stop-color="#846cbc"/><stop offset="1" stop-color="#55488e"/></linearGradient></defs>
-        <path class="launch-outline" d="M72 11 133 72 72 133 11 72Z" stroke="url(#splashTint)" stroke-width="3.2" stroke-linejoin="round"/>
-        <rect class="launch-square" x="35" y="35" width="74" height="74" rx="2" stroke="url(#splashTint)" stroke-width="1.5" opacity=".65"/>
-        <path class="launch-letter" d="M48 94 72 43 96 94" stroke="#40386d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="launch-diamond" d="m72 73 9 9-9 9-9-9z" fill="url(#splashTint)"/>
+      <svg class="launch-mark" viewBox="0 0 160 152" aria-hidden="true">
+        <defs>
+          <linearGradient id="lilac" x2=".35" y2="1"><stop stop-color="#8988FF"/><stop offset="1" stop-color="#6763ED"/></linearGradient>
+          <linearGradient id="peach" x2="0" y2="1"><stop stop-color="#FFD6BF"/><stop offset="1" stop-color="#FFB995"/></linearGradient>
+          <linearGradient id="join" x1="0" y1=".6" x2="1" y2=".35"><stop stop-color="#7775F6"/><stop offset=".55" stop-color="#BDA9EC"/><stop offset="1" stop-color="#FFD6BF"/></linearGradient>
+        </defs>
+        <g class="ribbon-a"><rect width="54" height="152" rx="27" fill="url(#lilac)"/></g>
+        <g class="ribbon-b"><rect x="106" width="54" height="152" rx="27" fill="url(#peach)"/></g>
+        <g class="ribbon-link"><path d="M0 105Q0 49 54 49H106Q160 49 160 21V47Q160 103 106 103H54Q0 103 0 131Z" fill="url(#join)"/>
+        <path d="M106 49V27a27 27 0 0 1 54 0V47q0 56-54 56H54q52 0 52-54" fill="url(#peach)"/></g>
       </svg>
-      <div class="launch-name">امیررضا و سارا</div>
-      <div class="launch-sub">برای زندگی دونفره</div>
-      <div class="launch-progress">
-        <div class="launch-progress-label"><span>در حال آماده‌سازی</span><span id="launch-percent">۰٪</span></div>
-        <div class="launch-track" role="progressbar" aria-label="آماده‌سازی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="launch-fill" class="launch-fill"></div></div>
-      </div>
-      <div class="launch-tip"><div class="launch-tip-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 .8-1 1.5-1 2h-6c0-.5 0-1.2-1-2Z"/></svg>نکته مالی دونفره</div><div id="launch-tip-text" class="launch-tip-text">هزینه‌های کوچک را همان روز ثبت کنید؛ شفافیت از جزئیات شروع می‌شود.</div></div>
+      <div class="launch-name">همرو</div>
+      <div class="launch-progress"><div class="launch-track" role="progressbar" aria-label="آماده‌سازی همرو" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="launch-fill" class="launch-fill"></div></div></div>
       <div class="launch-dots" aria-hidden="true"><span class="active"></span><span></span><span></span></div>
-      <div class="launch-footer">دستیار روزمره</div>
     </div>
   </div>
   <div class="role-cover" id="role-cover" role="dialog" aria-modal="true" aria-labelledby="role-title" hidden>
     <div class="role-card">
-      <img src="./launcher-192.png" class="role-mark" alt="نشان امیررضا و سارا">
-      <h1 id="role-title">خوش آمدی!</h1>
+      <img src="./launcher-192.png" class="role-mark" alt="نشان همرو">
+      <h1 id="role-title">به همرو خوش آمدی</h1>
       <p>فقط یک بار بگو چه کسی هستی. از این به بعد ثبت‌ها به نام تو انجام می‌شوند.</p>
       <div class="role-options">
         <button class="role-option" data-role="امیررضا"><span class="role-avatar">ا</span><strong>امیررضا هستم</strong><small>ثبت با نقش امیررضا</small></button>
@@ -939,23 +939,11 @@
     <aside class="sidebar" aria-label="منوی اصلی">
       <div class="brand">
         <div class="monogram" aria-hidden="true">
-          <svg viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="brandTint" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#8297d8"/>
-                <stop offset="50%" stop-color="#846cbc"/>
-                <stop offset="100%" stop-color="#55488e"/>
-              </linearGradient>
-            </defs>
-            <polygon points="32,6 58,32 32,58 6,32" stroke="url(#brandTint)" stroke-width="2.2"/>
-            <rect x="16" y="16" width="32" height="32" stroke="url(#brandTint)" stroke-width="1.3" opacity="0.65"/>
-            <path d="M22 41 L32 20 L42 41" stroke="#40386d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <polygon points="32,33 35.5,36.5 32,40 28.5,36.5" fill="url(#brandTint)"/>
-          </svg>
+          <img src="./hamro.svg" alt="" width="44" height="44">
         </div>
         <div>
-          <div class="brand-title">امیررضا و سارا</div>
-          <div class="brand-sub">دستیار روزمره ما</div>
+          <div class="brand-title">همرو</div>
+          <div class="brand-sub" dir="ltr">Hamro</div>
         </div>
       </div>
 
@@ -985,13 +973,14 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-right">
-          <h1 class="page-title" id="topbar-title">خانه</h1>
+          <img class="hamro-badge" src="./hamro.svg" width="33" height="33" alt="همرو"><h1 class="page-title" id="topbar-title">خانه</h1>
           <span class="sync-status" id="topbar-sync-status" hidden>
             <span class="dot" id="topbar-sync-dot"></span>
             <span id="topbar-sync-text">ذخیره‌سازی محلی</span>
           </span>
         </div>
         <div class="topbar-actions">
+          <button id="bank-start" type="button" class="btn btn-icon" title="پیامک و یادآوری" hidden>پیامک و یادآوری</button>
           <button class="btn btn-sm btn-icon" id="mobile-theme-btn" style="display:none;" title="تغییر تم">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
           </button>
@@ -1013,6 +1002,7 @@
 
         <!-- VIEW: DASHBOARD -->
         <section class="view active" id="view-dashboard">
+
           <div class="home-overview">
             <div class="home-stack">
               <section class="home-balance finance-wallet home-hero" aria-label="نمای کلی موجودی">
@@ -1035,8 +1025,8 @@
                 </div>
               </section>
               <section class="home-shortcuts" aria-label="دسترسی سریع">
-                <button type="button" class="home-shortcut" id="home-add-transaction"><span class="shortcut-icon shortcut-plus" aria-hidden="true"></span>ثبت تراکنش</button>
-                <button type="button" class="home-shortcut" data-view="accounts"><span class="shortcut-icon shortcut-card" aria-hidden="true"></span>حساب‌ها</button>
+                <button type="button" class="home-shortcut" id="home-add-transaction"><span class="shortcut-icon shortcut-plus" aria-hidden="true"></span>ثبت</button>
+                <button type="button" class="home-shortcut" id="home-transfer"><span class="shortcut-icon shortcut-transfer" aria-hidden="true">⇄</span>انتقال</button>
                 <button type="button" class="home-shortcut" data-view="planning" data-tab="calendar"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span>اقساط</button>
                 <button type="button" class="home-shortcut" data-view="planning" data-tab="goals"><span class="shortcut-icon shortcut-goal" aria-hidden="true"></span>هدف‌ها</button>
               </section>
@@ -1477,7 +1467,7 @@
 
   <div class="modal-backdrop" id="note-modal"><div class="modal" role="dialog" aria-labelledby="note-title" aria-modal="true">
     <form id="note-form"><div class="modal-header"><h2 class="modal-title" id="note-title">شرح تراکنش</h2><button type="button" class="btn btn-sm" data-close-modal="note-modal" aria-label="بستن">×</button></div>
-    <div class="modal-body"><p class="card-sub" id="note-info"></p><label for="note-text">بابت چی؟</label><input class="input" id="note-text" required maxlength="500" enterkeyhint="done"></div>
+    <div class="modal-body"><p class="card-sub" id="note-info"></p><button type="button" class="btn btn-sm" id="bank-split" hidden>جدا کردن دو پیامک</button><label for="note-text">بابت چی؟</label><input class="input" id="note-text" required maxlength="500" enterkeyhint="done"></div>
     <div class="modal-footer"><button type="button" class="btn" id="note-full">ویرایش کامل</button><button class="btn btn-primary" type="submit">ذخیره توضیح</button></div></form>
   </div></div>
   <!-- Modal: Add/Edit Transaction -->
@@ -1846,7 +1836,7 @@
       function applyTheme() {
         const t = state.settings.theme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', t);
-        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f5f4fb' : '#33364a';
+        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f7f8fc' : '#33364a';
         const icon = document.getElementById('theme-icon');
         if (icon) {
           icon.innerHTML = t === 'dark'
@@ -1961,7 +1951,7 @@
         }
         document.getElementById(prefix+'-balance-label').textContent=selected
           ?selected.name+(selected.owner?' · '+selected.owner:'')
-          :'مجموع موجودی حساب‌ها';
+          :'موجودی کل';
         const balance=selected?balances[accounts.indexOf(selected)]:total;
         const amount=document.getElementById(prefix+'-balance');
         amount.innerHTML=dashboardMoney(balance);
@@ -2014,6 +2004,7 @@
       }
 
       function renderDashboard(rebuild=true) {
+        document.getElementById('topbar-title').textContent='سلام '+state.settings.activeUser;
         renderBalancePicker(rebuild);
         const totals=monthTotals(selectedBalanceAccount);
         document.getElementById('home-income').innerHTML=dashboardMoney(totals.income);
@@ -2102,6 +2093,17 @@
         document.getElementById('note-title').textContent=isBankTx(t)?'بررسی تراکنش پیامکی':'جزئیات تعدیل';
         document.getElementById('note-info').textContent=[getAccountName(t.accountId),t.toAccountId?getAccountName(t.toAccountId):'',formatJalali(t.date),formatMoney(t.amountToman)].filter(Boolean).join(' · ');
         document.getElementById('note-full').hidden=t.type==='adjustment';
+        const split=document.getElementById('bank-split');
+        split.hidden=!BankLedger.originals(state,t);
+        split.onclick=()=>{
+          const live=state.transactions.find(x=>x.id===t.id),previous=BankLedger.originals(state,live);
+          if(!previous||!confirm('این انتقال به برداشت و واریز اولیه تبدیل شود؟'))return;
+          const old=state.transactions;
+          state.transactions=old.filter(x=>x.id!==t.id).concat(previous.map(x=>({...x,updatedAt:new Date().toISOString()})));
+          addAudit('split','تفکیک انتقال '+t.id);
+          if(!saveState()){state.transactions=old;state.auditLog.shift();return;}
+          closeModal('note-modal');renderAll();
+        };
         const field=document.getElementById('note-text');
         field.value=t.description||'';
         openModal('note-modal');field.focus();field.select();
@@ -2109,7 +2111,9 @@
       function reviewNotice(hash){
         if(!NativeBank.available||!state.settings.onboarded)return;
         if(hasOpenDraft()){showToast('پس از ذخیره فرم، بخش پیامکی را بررسی کن.');return;}
+        if(hash==='#quick'){openTxModal();return;}
         if(hash==='#sms-review')showBankHistory();
+        if(hash.startsWith('#setup-')&&/AmirSaraNative\/1\.3/.test(navigator.userAgent)){BankAssistant.open();return;}
         if(/^#setup-(blu|saman)$/.test(hash)){
           switchView('sync');const bank=document.getElementById('sms-bank');
           bank.value=hash.slice(7);bank.dispatchEvent(new Event('change'));
@@ -2610,6 +2614,7 @@
 
       const syncClient = FinanceSync.create({
         getState:()=>state, save:()=>saveState(), render:refreshAfterSync, toast:showToast,
+        prepare:data=>{if(NativeBank.available)BankLedger.reconcile(data,state.settings.activeUser,state.settings.bankPairSince?.[state.settings.activeUser]);},
         status:(status,detail='')=>{syncStatus=status;syncDetail=detail;updateSyncIndicators();},
         audit:(msg)=>addAudit('sync',msg),
         confirm:askConfirm, actor:(a)=>{if(a)state.settings.activeUser=a;updateUserPills();saveState();}
@@ -2683,22 +2688,23 @@
         if(state.isSampleData&&(p||d||FinanceSync.token(state.settings.syncUrl))){
           try{localStorage.setItem('finance-pre-link-sample-backup',JSON.stringify(Core.snapshot(state)));state.settings.replaceSampleOnConnect=true;}catch(e){}
         }
-        saveState();hideRole();renderAll();queueAutoSync(20);
+        saveState();hideRole();renderAll();queueAutoSync(20);BankAssistant.resume();
       }
       function launchApp(){
-        const cover=document.getElementById('launch-cover'),fill=document.getElementById('launch-fill'),percent=document.getElementById('launch-percent'),tip=document.getElementById('launch-tip-text'),track=cover.querySelector('[role=progressbar]'),dots=[...cover.querySelectorAll('.launch-dots span')];
-        const tips=['هر هزینه را همان روز ثبت کنید؛ حتی خریدهای کوچک.','قبل از خریدهای بزرگ، با هم درباره اولویت و بودجه صحبت کنید.','انتقال بین حساب‌های خودتان درآمد یا هزینه جدید نیست.','رسید پرداخت را نگه دارید تا بررسی حساب‌ها آسان‌تر شود.','هر هفته چند دقیقه برای بررسی مخارج مشترک وقت بگذارید.','برای هزینه‌های غیرمنتظره، صندوق اضطراری مشترک داشته باشید.','بودجه ماهانه را اول ماه با هم مشخص کنید.','مانده دفتری حساب را مرتب با موجودی واقعی مقایسه کنید.','هزینه‌های شخصی و مشترک را شفاف و بدون قضاوت ثبت کنید.'];
-        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=reduced?80:(state.settings.onboarded?430:1250),start=performance.now();
-        let tipIndex=Math.floor(Math.random()*tips.length),last=-1;
+        const cover=document.getElementById('launch-cover'),fill=document.getElementById('launch-fill'),track=cover.querySelector('[role=progressbar]'),dots=cover.querySelectorAll('.launch-dots span');
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=reduced?60:(state.settings.onboarded?850:1320),start=performance.now();
+        cover.style.setProperty('--intro',duration+'ms');
         document.getElementById('app-shell').inert=true;
-        const step=now=>{const elapsed=now-start,progress=Math.min(1,elapsed/duration),stepIndex=Math.min(2,Math.floor(progress*3));
-          const value=Math.round((1-Math.pow(1-progress,1.3))*100);fill.style.transform='scaleX('+value/100+')';percent.textContent=toFa(value)+'٪';track.setAttribute('aria-valuenow',String(value));
-          if(stepIndex!==last){last=stepIndex;tip.textContent=tips[(tipIndex+stepIndex)%tips.length];tip.classList.remove('slide');void tip.offsetWidth;tip.classList.add('slide');dots.forEach((d,i)=>d.classList.toggle('active',i===stepIndex));}
+        const step=now=>{
+          const progress=Math.min(1,Math.max(0,(now-start)/duration));
+          fill.style.transform='scaleX('+ (1-Math.pow(1-progress,1.8)) +')';
+          track.setAttribute('aria-valuenow',String(Math.round(progress*100)));
+          dots.forEach((dot,i)=>dot.classList.toggle('active',i===Math.min(2,Math.floor(progress*3))));
           if(progress<1){requestAnimationFrame(step);return;}
           cover.classList.add('done');setTimeout(()=>{cover.hidden=true;const p=FinanceSync.pendingInvite(),d=FinanceSync.device();
             if(!state.settings.onboarded||(!d&&p&&p.role!==state.settings.activeUser))showRole();
-            else{hideRole();queueAutoSync(20);reviewNotice(location.hash);}
-          },reduced?0:180);
+            else{hideRole();queueAutoSync(20);reviewNotice(location.hash);if(!location.hash)BankAssistant.resume();}
+          },reduced?0:155);
         };requestAnimationFrame(step);
       }
       function clearAllData() {
@@ -2839,7 +2845,12 @@
 
       function initEvents() {
         bindReview();
+        BankAssistant.bind({state:()=>state,api:syncClient.call,stateSave:saveState,sync:queueAutoSync,busy:()=>hasOpenDraft()||!document.getElementById('role-cover').hidden});
         AppleBank.bind({getState:()=>state,call:syncClient.call});
+        document.getElementById('home-transfer').onclick=()=>{
+          if(state.accounts.filter(a=>!a.archived).length<2){switchView('accounts');showToast('برای انتقال دو حساب فعال لازم است.');return;}
+          openTxModal();setTxTypeUI('transfer');
+        };
         document.getElementById('home-add-transaction').addEventListener('click',()=>openTxModal());
         document.getElementById('home-history-link').addEventListener('click',()=>{
           resetTransactionFilters(selectedBalanceAccount??'all');
@@ -3126,7 +3137,7 @@
         document.getElementById('reset-tx-filters').addEventListener('click',()=>{resetTransactionFilters();renderTransactions();});
         ['tx-date-from','tx-date-to'].forEach(id=>document.getElementById(id).addEventListener('change',renderTransactions));
         document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=[...document.querySelectorAll('.modal-backdrop.open')].pop();if(open){closeModal(open.id);pendingConfirmAction=null;}}});
-        if(NativeBank.available)BankSms.bind({getState:()=>state,call:syncClient.call,onNativeImported:()=>queueAutoSync(100),onNativeCandidate:()=>showToast('پیامک بانکی جدید منتظر تأیید فرستنده است؛ بخش «بیشتر» را باز کن.','success')});
+        if(NativeBank.available)BankSms.bind({getState:()=>state,call:syncClient.call,onNativeImported:()=>queueAutoSync(100),onNativeCandidate:()=>{showToast('فرستنده را در «پیامک و یادآوری» تأیید کن.','success');if(document.getElementById('launch-cover').hidden&&!document.hidden)BankAssistant.open();}});
         Planning.bind({getState:()=>state,Core,formatMoney,escapeHtml,toFa,formatJalali,formatJalaliMonth,save:()=>saveState(),render:()=>renderAll(),toast:showToast,audit:addAudit,confirm:askConfirm,uid});
         FinanceReceipts.bind({getState:()=>state,escapeHtml,toFa,formatJalali,uid,openModal,audit:addAudit,toast:showToast,confirm:askConfirm,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});
         FinanceAdvanced.bind({getState:()=>state,escapeHtml,toFa,formatMoney,formatJalali,formatJalaliMonth,toast:showToast,confirm:askConfirm,audit:addAudit,save:()=>saveState(),render:()=>renderAll(),call:syncClient.call});

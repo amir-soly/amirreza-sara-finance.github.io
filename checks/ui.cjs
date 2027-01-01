@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
  try{
- for(const mode of ['desktop','iPhone','AmirSaraNative/1.2']){
+ for(const mode of ['desktop','iPhone','AmirSaraNative/1.3']){
  const mobile=mode!=='desktop',errors=[];
  const page=await browser.newPage({viewport:{width:mobile?390:1400,height:850},userAgent:'Mozilla/5.0 '+mode,serviceWorkers:'block',reducedMotion:'reduce'});
  page.setDefaultTimeout(5000);

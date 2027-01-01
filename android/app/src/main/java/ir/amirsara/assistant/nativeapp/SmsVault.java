@@ -77,13 +77,18 @@ final class SmsVault {
                 .put("started",System.currentTimeMillis()).put("last","").put("candidateQueue",new JSONArray());
             JSONArray next=new JSONArray();
             for(int i=0;i<q.length();i++)if(!bank.equals(q.getJSONObject(i).optString("bank")))next.put(q.getJSONObject(i));
+            if(next.length()!=q.length())throw new IllegalStateException("Pending queue");
+            JSONObject prior=banks.optJSONObject(bank);
+            if(prior!=null&&prior.optJSONArray("candidateQueue")!=null&&prior.optJSONArray("candidateQueue").length()>0)throw new IllegalStateException("Pending sender");
+            JSONArray hints=st.optJSONArray("suggestions");
+            if(hints!=null)for(int i=hints.length()-1;i>=0;i--)if(bank.equals(hints.getJSONObject(i).optString("bank")))hints.remove(i);
             st.put("queue",next);banks.put(bank,c);write(st);
         }
     }
     void disable(String bank) throws Exception{
         if(!bank(bank))throw new IllegalArgumentException("Invalid bank");
         synchronized(LOCK){
-            JSONObject st=read();st.getJSONObject("banks").remove(bank);JSONArray q=st.getJSONArray("queue"),next=new JSONArray();
+            JSONObject st=read();st.getJSONObject("banks").remove(bank);st.put("discover",false);st.remove("suggestions");JSONArray q=st.getJSONArray("queue"),next=new JSONArray();
             for(int i=0;i<q.length();i++)if(!bank.equals(q.getJSONObject(i).optString("bank")))next.put(q.getJSONObject(i));
             st.put("queue",next);write(st);
         }
@@ -107,6 +112,27 @@ final class SmsVault {
             record(c,new JSONObject().put("received",time),"format");write(st);return true;
         }
     }
+    void discovery(boolean enabled)throws Exception{
+        synchronized(LOCK){
+            JSONObject st=read();st.put("discover",enabled);
+            if(!enabled)st.remove("suggestions");
+            write(st);
+        }
+    }
+    JSONObject suggestions()throws Exception{
+        synchronized(LOCK){
+            JSONObject st=read();JSONArray rows=st.optJSONArray("suggestions");
+            return new JSONObject().put("active",st.optBoolean("discover")).put("rows",rows==null?new JSONArray():rows);
+        }
+    }
+    boolean suggest(BankMessage msg,String sender)throws Exception{
+        synchronized(LOCK){
+            JSONObject st=read();if(!st.optBoolean("discover")||st.getJSONObject("banks").has(msg.bank))return false;
+            JSONArray rows=st.optJSONArray("suggestions");if(rows==null)rows=new JSONArray();
+            if(rows.length()>=100)return false;
+            rows.put(BankInbox.fields(msg,sender));st.put("suggestions",rows);write(st);return true;
+        }
+    }
     boolean accept(BankMessage msg,String sender,long received) throws Exception{
         if(sender.isEmpty())return false;
         synchronized(LOCK){
@@ -126,7 +152,7 @@ final class SmsVault {
                 if(local.length()>=25){c.put("last","queue_full");write(st);return false;}
                 local.put(entry);c.put("candidate",sender).put("candidateQueue",local);write(st);return false;
             }
-            if(!approved.equals(sender))return false;
+            if(!approved.equals(sender)){record(c,new JSONObject().put("received",received),"sender_changed");write(st);return false;}
             for(int i=0;i<q.length();i++)if(id.equals(q.getJSONObject(i).optString("id")))return false;
             if(q.length()>=250){c.put("last","queue_full");write(st);return false;}
             q.put(entry);c.put("last","queued");write(st);return true;

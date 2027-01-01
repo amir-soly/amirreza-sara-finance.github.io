@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x2=".95" y2="1"><stop stop-color="#8786ff"/><stop offset="1" stop-color="#5651ea"/></linearGradient>
+    <linearGradient id="weave" x1="0" y1=".5" x2="1" y2=".5"><stop stop-color="#fff"/><stop offset=".52" stop-color="#ffefe8"/><stop offset="1" stop-color="#FFD6BF"/></linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#tile)"/>
+  <rect x="48" y="52" width="54" height="152" rx="27" fill="#fff"/>
+  <rect x="154" y="52" width="54" height="152" rx="27" fill="#FFD6BF"/>
+  <path d="M48 153Q48 101 102 101H154Q208 101 208 74V103Q208 155 154 155H102Q48 155 48 182Z" fill="url(#weave)"/>
+  <path d="M48 153Q48 101 102 101H154Q154 155 102 155Q48 155 48 182Z" fill="#ebe4ff" opacity=".48"/>
+  <path d="M154 101V79a27 27 0 0 1 54 0V103q0 52-54 52H102q52 0 52-54" fill="#FFD6BF"/>
+</svg>

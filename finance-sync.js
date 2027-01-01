@@ -108,6 +108,7 @@ function create(opts){
       const apply=async()=>{
         try{
           if(opts.getState()!==s||s.settings.syncUrl!==url||token(url)!==secret||!C.eq(local,C.normalize(C.snapshot(s))))throw Error('داده‌های محلی در حال تغییر است؛ دوباره همگام‌سازی کنید.');
+          opts.prepare?.(merged.data);
           const next=C.validate(merged.data);
           if(next.receipts.length&&window.FinanceReceipts){
             const before=new Map(data.receipts.map(r=>[r.id,r.sha256]));

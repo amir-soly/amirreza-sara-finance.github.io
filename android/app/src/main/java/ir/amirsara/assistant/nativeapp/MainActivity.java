@@ -32,9 +32,26 @@ public final class MainActivity extends Activity {
     private String permissionId;
     private ValueCallback<Uri[]> files;
     private boolean bridge;
+
+    private long permittedStart;
+    private void scan(JavaScriptReplyProxy reply,String rid,long start){
+        new Thread(()->{
+            try{
+                JSONObject result=BankInbox.scan(getApplicationContext(),start);
+                runOnUiThread(()->respond(reply,rid,result));
+            }catch(Exception e){
+                runOnUiThread(()->error(reply,rid,e instanceof IllegalArgumentException?"بازه کوتاه‌تری انتخاب کن.":"خواندن پیامک‌ها ممکن نشد. مجوز پیامک را بررسی کن."));
+            }
+        },"bank-history").start();
+    }
+    private void ask(JavaScriptReplyProxy reply,String id,String permission,int code){
+        if(permissionReply!=null){error(reply,id,"درخواست دیگری در جریان است.");return;}
+        permissionReply=reply;permissionId=id;
+        requestPermissions(new String[]{permission},code);
+    }
     @Override public void onCreate(Bundle saved){
         super.onCreate(saved);
-        FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff5f4fb);
+        FrameLayout root=new FrameLayout(this);root.setBackgroundColor(0xfff7f8fc);
         web=new WebView(this);web.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));root.addView(web);setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root,(view,insets)->{
             Insets i=insets.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout()|WindowInsetsCompat.Type.ime());
@@ -42,7 +59,7 @@ public final class MainActivity extends Activity {
         });
         ViewCompat.requestApplyInsets(root);
         WebSettings settings=web.getSettings();settings.setJavaScriptEnabled(true);settings.setDomStorageEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString()+" AmirSaraNative/1.2");
+        settings.setUserAgentString(settings.getUserAgentString()+" AmirSaraNative/1.3");
         settings.setAllowFileAccess(false);settings.setAllowContentAccess(true);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);settings.setSupportMultipleWindows(false);
         if(android.os.Build.VERSION.SDK_INT>=26)settings.setSafeBrowsingEnabled(true);
@@ -86,11 +103,12 @@ public final class MainActivity extends Activity {
             }
         });
         bridge=WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER);
+        if(!bridge)android.widget.Toast.makeText(this,"برای فعال شدن پیامک، Android System WebView را به‌روز کن.",android.widget.Toast.LENGTH_LONG).show();
         if(bridge) WebViewCompat.addWebMessageListener(web,"NativeBankSms",Collections.singleton(ORIGIN),
             (view,message,origin,isMainFrame,reply)->{
                 // Only the bundled main page, never an iframe or an external page. The channel cannot
                 // read SMS bodies, send SMS, access files, or retrieve connector credentials.
-                if(!isMainFrame||!ORIGIN.equals(origin.toString())||view.getUrl()==null||
+                if(!isMainFrame||!"https".equals(origin.getScheme())||!ASSET_HOST.equals(origin.getHost())||(origin.getPort()!=-1&&origin.getPort()!=443)||view.getUrl()==null||
                     !isAsset(Uri.parse(view.getUrl()))||!"/assets/index.html".equals(Uri.parse(view.getUrl()).getPath()))return;
                 String raw=message.getData();if(raw==null||raw.length()>4096)return;
                 handle(raw,reply);
@@ -108,6 +126,7 @@ public final class MainActivity extends Activity {
         return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
     }
     private String reviewHash(Intent i){
+        if(i!=null&&"ir.amirsara.QUICK".equals(i.getAction()))return "#quick";
         if(i==null||!"ir.amirsara.SMS_REVIEW".equals(i.getAction()))return "";
         String b="saman".equals(i.getStringExtra("bank"))?"saman":"blu";
         return i.getBooleanExtra("setup",false)?"#setup-"+b:"#sms-review";
@@ -129,13 +148,50 @@ public final class MainActivity extends Activity {
         try{
             JSONObject request=new JSONObject(raw);id=request.getString("id");final String rid=id;
             String action=request.getString("action"),bank=request.optString("bank");SmsVault vault=new SmsVault(this);
-            if("notifications".equals(action)){
-                if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
-                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},812);
-                else if(!BankNotice.enabled(this))startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+            if("history".equals(action)){
+                if(permissionReply!=null){error(reply,id,"کمی صبر کن.");return;}
+                String iso=request.getString("date");
+                java.time.LocalDate day=java.time.LocalDate.parse(iso);
+                if(day.isAfter(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Tehran")))||day.getYear()<1970)throw new IllegalArgumentException();
+                String label=request.getString("label");
+                if(!label.matches("[0-9]{4}/[0-9]{2}/[0-9]{2}"))throw new IllegalArgumentException();
+                final long start=day.atStartOfDay(java.time.ZoneId.of("Asia/Tehran")).toInstant().toEpochMilli();
+                new AlertDialog.Builder(this).setTitle("مرور پیامک‌های بانک از "+label)
+                  .setMessage("فقط این بار صندوق دریافتی برای یافتن تراکنش‌های بلو و سامان از این تاریخ روی گوشی بررسی می‌شود. متن پیامک‌ها ارسال نمی‌شود. ثبت پس از انتخاب و تأیید توست.")
+                  .setNegativeButton("انصراف",(d,w)->error(reply,rid,"لغو شد."))
+                  .setOnCancelListener(d->error(reply,rid,"لغو شد."))
+                  .setPositiveButton("بررسی کن",(d,w)->{
+                     if(checkSelfPermission(Manifest.permission.READ_SMS)==PackageManager.PERMISSION_GRANTED)scan(reply,rid,start);
+                     else if(permissionReply==null){permittedStart=start;ask(reply,rid,Manifest.permission.READ_SMS,813);}else error(reply,rid,"درخواست دیگری در جریان است.");
+                  }).show();return;
+            }
+            if("settings".equals(action)){
+                startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));
                 respond(reply,id,new JSONObject());return;
             }
-            if("status".equals(action)){respond(reply,id,new JSONObject().put("notifications",BankNotice.enabled(this)).put("permission",permitted()).put("banks",vault.info()));return;}
+            if("daily".equals(action)){
+                DailyPrompt.set(this,request.optBoolean("active"));
+                respond(reply,id,new JSONObject().put("active",DailyPrompt.active(this)));return;
+            }
+            if("testNotice".equals(action)){
+                respond(reply,id,new JSONObject().put("sent",DailyPrompt.send(this,-1)));return;
+            }
+            if("discover".equals(action)){
+                vault.discovery(request.optBoolean("active"));respond(reply,id,new JSONObject());return;
+            }
+            if("suggestions".equals(action)){
+                respond(reply,id,vault.suggestions());return;
+            }
+            if("notifications".equals(action)){
+                if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+                    {ask(reply,id,Manifest.permission.POST_NOTIFICATIONS,812);return;}
+                else if(!BankNotice.enabled(this)||!DailyPrompt.enabled(this))startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+                respond(reply,id,new JSONObject());return;
+            }
+            if("status".equals(action)){respond(reply,id,new JSONObject().put("suggested",vault.suggestions().getJSONArray("rows").length()>0).put("daily",DailyPrompt.active(this)).put("dailyAllowed",DailyPrompt.enabled(this))
+                .put("backgroundRestricted",android.os.Build.VERSION.SDK_INT>=28&&getSystemService(android.app.ActivityManager.class).isBackgroundRestricted())
+                .put("history",checkSelfPermission(Manifest.permission.READ_SMS)==PackageManager.PERMISSION_GRANTED)
+                .put("notifications",BankNotice.enabled(this)).put("permission",permitted()).put("banks",vault.info()));return;}
             if("permission".equals(action)){
                 if(permitted()){respond(reply,id,new JSONObject().put("granted",true));return;}
                 if(permissionReply!=null){error(reply,id,"درخواست مجوز در حال انجام است.");return;}
@@ -173,7 +229,14 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] grants){
         super.onRequestPermissionsResult(code,names,grants);
-        if(code==812&&web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('nativebankresume'))",null);
+        if((code==812||code==813)&&permissionReply!=null){
+            JavaScriptReplyProxy r=permissionReply;String rid=permissionId;permissionReply=null;permissionId=null;
+            if(code==813){
+                if(checkSelfPermission(Manifest.permission.READ_SMS)==PackageManager.PERMISSION_GRANTED)scan(r,rid,permittedStart);
+                else error(r,rid,"اندروید اجازه خواندن سوابق را نداد. مجوز پیامک یا محدودیت نصب را بررسی کن.");
+            }else respond(r,rid,new JSONObject());
+            return;
+        }
         if(code==SMS_PERMISSION&&permissionReply!=null){
             try{respond(permissionReply,permissionId,new JSONObject().put("granted",permitted()));}catch(Exception ignored){}
             permissionReply=null;permissionId=null;

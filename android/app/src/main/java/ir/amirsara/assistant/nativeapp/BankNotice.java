@@ -33,8 +33,8 @@ final class BankNotice {
                 .putExtra("bank",bank).putExtra("setup","candidate".equals(result)||"auth".equals(result))
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
             PendingIntent tap=PendingIntent.getActivity(c,id.hashCode(),intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-            Notification n=new Notification.Builder(c,CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("امیررضا و سارا • "+("blu".equals(bank)?"بلو":"سامان"))
+            Notification n=new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.hamro_notice)
+                .setContentTitle("همرو • "+("blu".equals(bank)?"بلو":"سامان"))
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
                 .setOnlyAlertOnce(!"imported".equals(result)).setAutoCancel(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(tap).build();

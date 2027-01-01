@@ -655,3 +655,58 @@ html:has(#history-dialog[open]) { overflow:hidden; }
 #apple-connector li{display:list-item;margin-inline-start:1.3rem}
 #note-info{line-height:2}
 #tx-amount{font-size:1.25rem;font-weight:700;direction:ltr;text-align:right}
+
+#bank-guide{width:min(94vw,480px);max-height:90vh;padding:0;border:0;border-radius:24px;background:var(--surface,#fff);color:var(--text,#262549);font:inherit;line-height:1.85;overscroll-behavior:contain}
+#bank-guide::backdrop{background:#221d414d;backdrop-filter:blur(5px)}
+#bank-guide header,#bank-guide footer{position:sticky;background:inherit;z-index:1;padding:.75rem 1rem}
+#bank-guide header{display:flex;align-items:center;justify-content:space-between;top:0;border-bottom:1px solid #8581ab36}
+#bank-guide footer{bottom:0;box-shadow:0 -4px 16px #31247b0d}
+#bank-guide section{padding:.85rem 1rem;border-bottom:1px solid #8581ab36}
+#bank-guide label,#bank-guide small{display:block;margin:.65rem 0}
+#bank-guide .btn{margin:.25rem 0;min-height:42px;white-space:normal}
+#bank-guide input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#7255c7}
+#bank-guide p{font-size:.88rem;margin:4px 0}
+#bg-health,#bg-preview label{background:#9787df18;padding:.65rem;border-radius:14px;font-size:.89rem}
+#bg-out:empty{display:none}
+#bank-guide[aria-busy=true]{cursor:progress}
+
+/* Hamro • two paths meeting */
+:root{--font:Estedad,Shabnam,sans-serif;--pastel-ink:#252843;--pastel-muted:#565776;--pastel-accent:#5147bf;--pastel-line:#dfdff2;--pastel-lilac:#eceaff;--pastel-peach:#ffebe1;--pastel-sky:#f1f0ff;--pastel-mint:#fceee9}
+:root[data-theme=light]{--bg:#f7f8fc;--text:#252843;--text-muted:#62627e;--primary:#574ed5;--primary-hover:#473ec0;--primary-soft:#edecff;--surface-2:#f7f7ff;--border:#e6e5f4;--home-topbar:#fbfbff;--home-canvas:#f7f8fc;--home-glow:#e9e7ff;--transfer-soft:#e5e3ff;--income-soft:#e5f6ef}
+:root[data-theme=dark]{--home-topbar:#202039;--home-canvas:#18192e;--home-glow:#302d59;--primary:#c6c4ff;--primary-hover:#dcd8ff;--primary-soft:#373462;--surface:#24253d;--surface-solid:#24253d;--surface-2:#303052;--bg:#18192e}
+.monogram,.monogram img,.hamro-badge{border-radius:29%;border:0;display:block}
+.brand-title{font-size:1.55rem;font-weight:900;line-height:1.2}
+.brand-sub{font-size:.77rem;letter-spacing:.05em;text-align:right;font-weight:750}
+.topbar-right{gap:.65rem}
+.page-title{font-weight:850}
+@media(min-width:821px){.hamro-badge{display:none}}
+#bank-start:not([hidden]){display:grid;place-items:center;position:relative;font-size:0;background:var(--primary-soft);color:var(--primary);width:40px;height:40px;border-radius:14px;border:none;padding:0}
+#bank-start::before{content:"";width:22px;height:22px;background:currentColor;mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7M10 20q2 3 4 0'/%3E%3C/svg%3E")}
+#bank-start.attention:after{content:'';position:absolute;top:3px;right:4px;width:9px;height:9px;background:#ff9367;border:2px solid var(--surface);border-radius:100%}
+.home-overview .home-hero,.finance-layout .finance-wallet{background:radial-gradient(ellipse 66% 110% at -15% -40%,transparent 80%,#fff3 81% 93%,#fff1 94% 107%,transparent 108%),linear-gradient(124deg,#7976fa,#615ae7 64%,#594fd6);color:#fff;border:0;border-radius:23px;box-shadow:0 10px 24px #5249bc23;padding:1.15rem;gap:.45rem}
+.finance-wallet :is(#home-balance-label,#finance-balance-label),.finance-wallet .home-month-stat>div>span,.finance-wallet :is(#home-balance,#finance-balance,.home-month-stat) .money-unit{color:#faf9ff}
+.home-overview .home-hero :is(#home-balance-label,#home-balance){text-align:start}
+.home-overview .home-hero #home-balance .money-value{justify-content:flex-start;font-weight:850;line-height:1.5}
+.home-hero .home-month{border-top:1px solid #ffffff45;padding-top:.7rem;gap:.5rem}
+.home-month-stat+.home-month-stat{border-inline-start:1px solid #ffffff48;padding-inline-start:.6rem}
+.home-hero .home-month-icon{background:#ffffff21;color:#fff;border-radius:100%}
+.home-hero .home-month-expense{color:#ffdac7}
+.home-overview .home-hero .balance-choice,.finance-layout .finance-wallet .balance-choice{background:#ffffff1a;border:1px solid #ffffff3d;color:#fff}
+.finance-wallet .balance-choice :is(small,.money-unit){color:inherit;opacity:.94}
+.home-overview .home-hero .balance-choice[aria-pressed=true],.finance-layout .finance-wallet .balance-choice[aria-pressed=true]{color:#352c97;background:#fff;box-shadow:none}
+.finance-wallet .slide-step{border-color:transparent;background:#ffffff20;color:white}
+.finance-wallet .balance-choice:focus-visible{outline:2px solid #ffd6bf}
+.home-overview .home-shortcut{background:none;color:var(--text);border-color:transparent;box-shadow:none;gap:.4rem;padding:.45rem .1rem;font-weight:700;font-size:.85rem}
+.home-overview .home-shortcut:hover{background:var(--primary-soft)}
+.home-shortcut .shortcut-icon{width:2.85rem;height:2.85rem;display:grid;place-items:center;border-radius:16px;background:#e6e3ff;color:#4f48c8}
+.home-shortcut:nth-child(even) .shortcut-icon{background:#ffdfcf;color:#654335}
+.shortcut-transfer{font:500 1.6rem/1 Estedad,sans-serif}
+.home-shortcut .shortcut-plus::before{width:19px}.home-shortcut .shortcut-plus::after{height:19px}
+.home-shortcut .shortcut-calendar::before,.home-shortcut .shortcut-goal::before{width:19px;height:19px;border-width:2px}
+.home-shortcut .shortcut-calendar::after{width:18px;height:2px;transform:translateY(-4px)}
+.home-shortcut .shortcut-goal::after{height:9px;width:9px}
+#view-dashboard .plan-glance button.card{background:var(--surface-solid);color:var(--text);border:1px solid var(--border);border-radius:17px}
+#view-dashboard .plan-glance button.card :is(span,small,.money-unit){color:var(--text-muted)}
+#view-dashboard .recent-sheet{border-radius:24px;box-shadow:0 -4px 24px #3532690a}
+body .bnav-item.active,body .nav-item.active{color:var(--primary);background:var(--primary-soft)}
+@media(max-width:390px){.home-overview .home-hero{padding:.9rem}.home-month-icon{display:none}.home-month-stat .money-value{font-size:.81rem}}

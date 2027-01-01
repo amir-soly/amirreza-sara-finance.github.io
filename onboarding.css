@@ -59,3 +59,23 @@
 @media (max-width:480px){.launch-mark{width:130px;height:130px}.launch-progress{margin-top:40px}.launch-footer{margin-top:30px}.role-option{min-height:150px}.role-card h1{font-size:25px}}
 @media (max-height:620px){.launch-mark{width:100px;height:100px}.launch-progress{margin-top:25px}.launch-footer{margin-top:15px}.role-card{padding:0}.role-mark{width:48px;height:48px;margin-bottom:10px}.role-option{min-height:128px;padding:15px 8px}.role-card>p{margin-bottom:16px}}
 @media (prefers-reduced-motion:reduce){.launch-outline,.launch-square,.launch-letter{stroke-dashoffset:0}.launch-diamond{opacity:1}.launch-cover{animation:none}.launch-mark,.launch-name,.launch-sub,.launch-tip-text.slide{animation:none}}
+
+.launch-cover{--intro:1s;background:linear-gradient(145deg,#e9e7ff,#f8f8ff 55%,#edeaff);overflow:hidden;transition:opacity .15s,visibility .15s}
+.launch-cover::before,.launch-cover::after{content:"";inset:auto;position:absolute;width:135vmin;height:135vmin;z-index:-1;mask:none;pointer-events:none;background:transparent;border-radius:43%;border:9vmin solid #7775f614;box-shadow:0 0 0 9vmin #7775f60b;transform:rotate(32deg)}
+.launch-cover::before{bottom:79%;left:37%}.launch-cover::after{top:85%;right:40%;transform:rotate(55deg)}
+.launch-mark{display:block;width:clamp(96px,28vw,142px);height:auto;overflow:visible;filter:drop-shadow(0 10px 16px #7775f61f);animation:none}
+.launch-name{font:900 clamp(2.4rem,10vw,3.55rem)/1.35 Estedad,sans-serif;color:#252843;margin-top:12px}
+.launch-progress{width:min(55vw,235px);margin-top:clamp(35px,8vh,78px)}
+.launch-track{height:7px;background:#dcd8ff;border:none;box-shadow:none;padding:0;border-radius:9px}
+.launch-fill{background:linear-gradient(90deg,#7775f6,#635ce6);box-shadow:none;border-radius:9px}
+.launch-dots span,.launch-dots span.active{width:7px;height:7px;background:#d0ccff}
+.launch-dots span.active{background:#706bf2}
+.role-card .role-mark{border-radius:27%;box-shadow:0 8px 18px #7775f634}
+@media(prefers-reduced-motion:no-preference){
+ .ribbon-a,.ribbon-b{transform-box:fill-box;transform-origin:center;animation:meet calc(var(--intro)*.52) cubic-bezier(.15,.83,.26,1.1) both}
+ .ribbon-a{--x:-115px;--r:-24deg}.ribbon-b{--x:115px;--r:24deg}
+ .ribbon-link{transform-origin:center;animation:join-ribbons calc(var(--intro)*.32) calc(var(--intro)*.24) ease-out both}
+ .launch-name{animation:launch-rise calc(var(--intro)*.3) calc(var(--intro)*.51) both}
+}
+@keyframes meet{from{opacity:0;transform:translateX(var(--x)) rotate(var(--r)) scale(.76)}to{opacity:1;transform:none}}
+@keyframes join-ribbons{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}

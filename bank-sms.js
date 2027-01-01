@@ -15,7 +15,7 @@ function showNative(){
   el('sms-native-panel').hidden=false;
   el('sms-native-status').textContent=!native()?'WebView اندروید نیاز به بروزرسانی دارد':!localInfo.permission?'مجوز دریافت پیامک هنوز فعال نیست':!active?'دریافت خودکار این بانک خاموش است':c.sender?'دریافت خودکار فعال — '+c.sender:'منتظر تأیید فرستنده بانک';
   const labels={queued:'آماده ارسال',imported:'ثبت خودکار موفق',duplicate:'قبلاً ثبت شده',review_required:'احتمال ثبت دستی تکراری',rejected:'پیامک ثبت نشد؛ بررسی دستی لازم است',retry:'در انتظار اینترنت یا سرور',queue_full:'صف پر است؛ وضعیت اتصال را بررسی کن',sender_rejected:'فرستنده رد شد'};
-  Object.assign(labels,{auth:'نیاز به اتصال مجدد',expired:'خارج از بازه ثبت',format:'قالب ناشناخته؛ ثبت نشد'});
+  Object.assign(labels,{sender_changed:'شماره فرستنده متفاوت است، بررسی کن',auth:'نیاز به اتصال مجدد',expired:'خارج از بازه ثبت',format:'قالب ناشناخته؛ ثبت نشد'});
   el('sms-alerts').hidden=!!localInfo.notifications;
   const events=Object.entries(localInfo.banks||{}).flatMap(([b,x])=>(x.events||[]).map(e=>({...e,bank:b}))).sort((x,y)=>y.at-x.at);
   const pending=Object.values(localInfo.banks||{}).reduce((n,x)=>n+(x.pending||0),0);

@@ -16,7 +16,7 @@ jobs:
         run: |
           for n in {1..12}; do
             matched=true
-            for file in index.html sw.js bank-sms.js apple-bank.js assistant.css; do
+            for file in index.html sw.js manifest.json hamro.svg bank-ledger.js bank-assistant.js bank-sms.js apple-bank.js onboarding.css assistant.css; do
               curl -fsSL "https://amir-soly.github.io/amirreza-sara-finance.github.io/$file?rev=$GITHUB_SHA" | cmp - "$file" || matched=false
             done
             if "$matched"; then echo "Live app matches"; exit 0; fi
