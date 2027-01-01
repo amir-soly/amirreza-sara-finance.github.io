@@ -12,6 +12,14 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-save playwright-core@1.55.1
           python3 -m http.server 8787 --bind 127.0.0.1 >/dev/null 2>&1 &
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node checks/ui.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-preview
+          path: |
+            /tmp/*-home.png
+            /tmp/*-launch.png
+          retention-days: 1
       - name: Compare the deployed app with this build
         run: |
           for n in {1..12}; do
