@@ -12,3 +12,14 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-save playwright-core@1.55.1
           python3 -m http.server 8787 --bind 127.0.0.1 >/dev/null 2>&1 &
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node checks/ui.cjs
+      - name: Compare the deployed app with this build
+        run: |
+          for n in {1..12}; do
+            matched=true
+            for file in index.html sw.js bank-sms.js apple-bank.js assistant.css; do
+              curl -fsSL "https://amir-soly.github.io/amirreza-sara-finance.github.io/$file?rev=$GITHUB_SHA" | cmp - "$file" || matched=false
+            done
+            if "$matched"; then echo "Live app matches"; exit 0; fi
+            sleep 12
+          done
+          exit 1

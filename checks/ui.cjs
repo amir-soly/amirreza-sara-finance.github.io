@@ -22,7 +22,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  assert.equal(await page.locator('#ios-bank').count(),mode==='iPhone'?1:0);
  assert.equal(await page.locator('#sms-bank').count(),mode.startsWith('Amir')?1:0);
  if(mobile){
- await page.click('#mobile-quick-tx');await page.fill('#tx-amount','۵٬۰۰۰');
+ await page.click('#home-add-transaction');await page.fill('#tx-amount','۵٬۰۰۰');
  await page.click('#tx-form button[type=submit]');
  assert.ok((await data()).some(t=>t.amountToman===5000));
  }
